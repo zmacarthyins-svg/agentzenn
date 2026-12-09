@@ -215,6 +215,7 @@ app.post("/api/chat", async (req, res) => {
 
 // ─── 6. START SERVER ────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 3000;
-initDB()
-  .then(() => app.listen(PORT, () => console.log(`🚀 Agent Zenn live on port ${PORT}`)))
-  .catch(err => console.error("DB startup error:", err));
+app.listen(PORT, () => console.log(`🚀 Agent Zenn live on port ${PORT}`));
+initDB().catch(err => {
+  console.error("Database startup error. Static pages are available, but account and chat features require PostgreSQL:", err);
+});
