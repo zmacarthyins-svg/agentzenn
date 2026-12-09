@@ -165,12 +165,12 @@ app.put("/api/admin/clients/:id", requireAdmin, async (req, res) => {
   res.json({ success: true });
 });
 
-// ─── 5. LIVE AI CHAT ROUTE (OPENAI RESPONSES API) ───────────────────────────
+// ─── 5. LIVE AI CHAT ROUTE (GROQ / OPENAI COMPATIBLE) ──────────────────────
 app.post("/api/chat", async (req, res) => {
   try {
     const { session_id, message } = req.body;
     if (!session_id || !message?.trim()) {
-      return res.status(400).json({ error: "Message cannot be empty." });
+      return res.status(400).json({ error: "Session and message are required." });
     }
 
     // Save user message
@@ -187,14 +187,18 @@ app.post("/api/chat", async (req, res) => {
     );
     const history = histRes.rows.reverse();
 
-    // Call OpenAI Responses API
-    const response = await openai.responses.create({
+    // Call Groq (OpenAI-compatible Chat Completions API)
+    const completion = await openai.chat.completions.create({
       model: OPENAI_MODEL,
-      instructions: AGENT_ZENN_PROMPT,
-      input: history
+      messages: [
+        { role: "system", content: AGENT_ZENN_PROMPT },
+        ...history
+      ]
     });
 
-    const reply = response.output_text || "I’m having a quick moment — try asking again shortly.";
+    const reply =
+      completion.choices?.[0]?.message?.content?.trim() ||
+      "I’m having a quick moment — try asking again shortly.";
 
     // Save assistant reply
     await pool.query(
