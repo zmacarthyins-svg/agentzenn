@@ -18,6 +18,19 @@
     .auth-tab.active { background: var(--cyan); color: #fff; border-color: var(--cyan); }
     .form-group { margin-bottom: 0.9rem; }
     .err-msg { color: #dc2626; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.75rem; display: none; }
+    .ok-msg { color: #059669; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.75rem; display: none; }
+    .otp-input {
+      text-align: center; font-size: 1.5rem; font-weight: 800; letter-spacing: 0.35em;
+    }
+    .verify-actions {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 0.85rem; font-size: 0.85rem;
+    }
+    .link-btn {
+      background: none; border: none; color: var(--cyan); font-weight: 700;
+      cursor: pointer; padding: 0; font-family: inherit; font-size: 0.85rem;
+    }
+    .link-btn:disabled { opacity: 0.5; cursor: not-allowed; }
   </style>
   <script src="/aichat.js" defer></script>
 </head>
@@ -37,16 +50,18 @@
   <main class="auth-wrap">
     <div class="card">
       <h1 style="font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 0.25rem;">Welcome to Agent Zenn</h1>
-      <p class="text-muted" style="text-align: center; font-size: 0.9rem; margin-bottom: 1.25rem;">Access your personal coverage file &amp; quotes.</p>
+      <p id="auth-subtitle" class="text-muted" style="text-align: center; font-size: 0.9rem; margin-bottom: 1.25rem;">Access your personal coverage file &amp; quotes.</p>
 
-      <div class="auth-tabs">
-        <button id="tab-login" class="auth-tab active" onclick="setMode('login')">Sign In</button>
-        <button id="tab-signup" class="auth-tab" onclick="setMode('signup')">Create Account</button>
+      <div id="auth-tabs" class="auth-tabs">
+        <button id="tab-login" type="button" class="auth-tab active" onclick="setMode('login')">Sign In</button>
+        <button id="tab-signup" type="button" class="auth-tab" onclick="setMode('signup')">Create Account</button>
       </div>
 
       <div id="auth-error" class="err-msg"></div>
+      <div id="auth-success" class="ok-msg"></div>
 
-      <form onsubmit="handleAuth(event)">
+      <!-- STEP 1: Sign In / Create Account -->
+      <form id="auth-form" onsubmit="handleAuth(event)">
         <div id="signup-fields" style="display: none;">
           <div class="form-group">
             <label class="form-label">Full Name</label>
@@ -70,11 +85,57 @@
 
         <button id="submit-btn" type="submit" class="btn full-width">Sign In</button>
       </form>
+
+      <!-- STEP 2: 6-Digit Email Code Verification -->
+      <form id="verify-form" style="display: none;" onsubmit="handleVerify(event)">
+        <div class="form-group">
+          <label class="form-label">6-Digit Verification Code</label>
+          <input
+            id="auth-code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            class="form-input otp-input"
+            placeholder="000000"
+            required
+          />
+        </div>
+
+        <button id="verify-btn" type="submit" class="btn full-width">Verify &amp; Continue</button>
+
+        <div class="verify-actions">
+          <button type="button" class="link-btn" onclick="backToAuth()">← Use different email</button>
+          <button id="resend-btn" type="button" class="link-btn" onclick="handleResend()">Resend Code</button>
+        </div>
+      </form>
     </div>
   </main>
 
   <script>
     let mode = "login";
+    let pendingEmail = "";
+
+    function showError(msg) {
+      const errBox = document.getElementById("auth-error");
+      const okBox = document.getElementById("auth-success");
+      okBox.style.display = "none";
+      errBox.textContent = msg;
+      errBox.style.display = "block";
+    }
+
+    function showSuccess(msg) {
+      const errBox = document.getElementById("auth-error");
+      const okBox = document.getElementById("auth-success");
+      errBox.style.display = "none";
+      okBox.textContent = msg;
+      okBox.style.display = "block";
+    }
+
+    function clearMessages() {
+      document.getElementById("auth-error").style.display = "none";
+      document.getElementById("auth-success").style.display = "none";
+    }
 
     function setMode(m) {
       mode = m;
@@ -83,22 +144,46 @@
       document.getElementById("signup-fields").style.display = m === "signup" ? "block" : "none";
       document.getElementById("auth-name").required = (m === "signup");
       document.getElementById("submit-btn").textContent = m === "signup" ? "Create Free Account" : "Sign In";
-      document.getElementById("auth-error").style.display = "none";
+      clearMessages();
+    }
+
+    function showVerifyStep(email, message) {
+      pendingEmail = email;
+      document.getElementById("auth-tabs").style.display = "none";
+      document.getElementById("auth-form").style.display = "none";
+      document.getElementById("verify-form").style.display = "block";
+      document.getElementById("auth-subtitle").textContent = `Enter the 6-digit code sent to ${email}`;
+      document.getElementById("auth-code").value = "";
+      document.getElementById("auth-code").focus();
+      showSuccess(message || "We sent a 6-digit code to your email.");
+    }
+
+    function backToAuth() {
+      pendingEmail = "";
+      document.getElementById("verify-form").style.display = "none";
+      document.getElementById("auth-tabs").style.display = "grid";
+      document.getElementById("auth-form").style.display = "block";
+      document.getElementById("auth-subtitle").textContent = "Access your personal coverage file & quotes.";
+      clearMessages();
     }
 
     async function handleAuth(e) {
       e.preventDefault();
-      const errBox = document.getElementById("auth-error");
-      errBox.style.display = "none";
+      clearMessages();
+
+      const submitBtn = document.getElementById("submit-btn");
+      const originalText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Please wait...";
 
       const endpoint = mode === "signup" ? "/api/auth/signup" : "/api/auth/login";
       const payload = {
-        email: document.getElementById("auth-email").value,
+        email: document.getElementById("auth-email").value.trim(),
         password: document.getElementById("auth-password").value
       };
       if (mode === "signup") {
-        payload.fullName = document.getElementById("auth-name").value;
-        payload.phone = document.getElementById("auth-phone").value;
+        payload.fullName = document.getElementById("auth-name").value.trim();
+        payload.phone = document.getElementById("auth-phone").value.trim();
       }
 
       try {
@@ -107,18 +192,92 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+
         if (!res.ok) {
-          errBox.textContent = data.error || "Something went wrong.";
-          errBox.style.display = "block";
+          showError(data.error || "Something went wrong.");
           return;
         }
+
+        if (data.requiresVerification) {
+          showVerifyStep(data.email || payload.email, data.message);
+          return;
+        }
+
+        if (data.token) {
+          ["token", "az_token", "agentzenn_token"].forEach(key => localStorage.removeItem(key));
+          localStorage.setItem("az_token", data.token);
+          window.location.href = "dashboard.html";
+        }
+      } catch {
+        showError("Cannot reach server. Make sure Node is running.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
+    }
+
+    async function handleVerify(e) {
+      e.preventDefault();
+      clearMessages();
+
+      const verifyBtn = document.getElementById("verify-btn");
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = "Verifying...";
+
+      const code = document.getElementById("auth-code").value.trim();
+
+      try {
+        const res = await fetch("/api/auth/verify-code", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: pendingEmail, code })
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          showError(data.error || "Invalid or expired code.");
+          return;
+        }
+
         ["token", "az_token", "agentzenn_token"].forEach(key => localStorage.removeItem(key));
         localStorage.setItem("az_token", data.token);
         window.location.href = "dashboard.html";
       } catch {
-        errBox.textContent = "Cannot reach server. Make sure Node is running.";
-        errBox.style.display = "block";
+        showError("Cannot reach server. Please try again.");
+      } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = "Verify & Continue";
+      }
+    }
+
+    async function handleResend() {
+      if (!pendingEmail) return;
+      clearMessages();
+
+      const resendBtn = document.getElementById("resend-btn");
+      resendBtn.disabled = true;
+      resendBtn.textContent = "Sending...";
+
+      try {
+        const res = await fetch("/api/auth/resend-code", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: pendingEmail })
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          showError(data.error || "Unable to resend code.");
+          return;
+        }
+
+        showSuccess(data.message || "A fresh 6-digit code has been sent to your email.");
+      } catch {
+        showError("Cannot reach server. Please try again.");
+      } finally {
+        resendBtn.disabled = false;
+        resendBtn.textContent = "Resend Code";
       }
     }
   </script>

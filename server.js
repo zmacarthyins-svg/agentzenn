@@ -1,4 +1,5 @@
 require("dotenv").config();
+const crypto = require("crypto");
 const express = require("express");
 const path = require("path");
 const bcrypt = require("bcryptjs");
@@ -23,10 +24,12 @@ let openai;
 const JWT_SECRET = process.env.JWT_SECRET;
 const ADMIN_SECRET = process.env.ADMIN_SECRET;
 const OPENAI_MODEL = process.env.OPENAI_MODEL || "openai/gpt-oss-20b";
+const RESEND_API_KEY = process.env.RESEND_API_KEY;
+const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "Agent Zenn <onboarding@resend.dev>";
 
 const AGENT_ZENN_PROMPT = `You are Agent Zenn’s AI assistant. Calm, friendly, clear. Explain insurance concepts in plain English with light dry humor. You are not licensed. Do not give binding or state-specific legal advice. When unsure, ask a clarifying question and suggest speaking with a licensed agent.`;
 
-// Auto-create tables on startup
+// Auto-create tables and columns on startup
 async function initDB() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
@@ -40,6 +43,12 @@ async function initDB() {
     );
   `);
 
+  // Safe migrations for email verification & 2-step codes
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN DEFAULT FALSE");
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_code_hash TEXT");
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_expires_at TIMESTAMPTZ");
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_sent_at TIMESTAMPTZ");
+
   await pool.query(`
     CREATE TABLE IF NOT EXISTS chat_messages (
       id SERIAL PRIMARY KEY,
@@ -52,6 +61,70 @@ async function initDB() {
   `);
   await pool.query("ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE CASCADE");
   console.log("✅ Database tables ready.");
+}
+
+// ─── EMAIL VERIFICATION / 2-STEP CODE HELPER ────────────────────────────────
+async function sendVerificationCode(toEmail, fullName, code, purpose = "verify") {
+  if (!RESEND_API_KEY) {
+    throw new Error("RESEND_API_KEY is not set in Render environment variables.");
+  }
+
+  const subject =
+    purpose === "signup"
+      ? "Confirm your Agent Zenn account"
+      : "Your Agent Zenn sign-in code";
+
+  const heading =
+    purpose === "signup"
+      ? "Confirm Your Email"
+      : "2-Step Verification Code";
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #0f172a;">
+      <h2 style="margin-bottom: 8px;">${heading}</h2>
+      <p>Hi ${fullName || "there"},</p>
+      <p>Enter this 6-digit code on Agent Zenn to continue:</p>
+      <div style="font-size: 32px; font-weight: 800; letter-spacing: 8px; background: #f1f5f9; padding: 16px; text-align: center; border-radius: 10px; margin: 20px 0;">
+        ${code}
+      </div>
+      <p style="font-size: 13px; color: #64748b;">This code expires in 15 minutes. If you didn't request this, you can safely ignore this email.</p>
+    </div>
+  `;
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${RESEND_API_KEY}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from: RESEND_FROM_EMAIL,
+      to: [toEmail],
+      subject,
+      html
+    })
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    console.error("Resend email error:", errText);
+    throw new Error("Unable to send verification email.");
+  }
+}
+
+async function issueOtpForUser(userId, email, fullName, purpose) {
+  const code = String(crypto.randomInt(100000, 1000000));
+  const codeHash = await bcrypt.hash(code, 10);
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+
+  await pool.query(
+    `UPDATE users
+     SET otp_code_hash = $1, otp_expires_at = $2, otp_sent_at = NOW()
+     WHERE id = $3`,
+    [codeHash, expiresAt, userId]
+  );
+
+  await sendVerificationCode(email, fullName, code, purpose);
 }
 
 // ─── 2. AUTH MIDDLEWARE ─────────────────────────────────────────────────────
@@ -85,7 +158,7 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-// ─── 3. SIGN UP & SIGN IN ROUTES ────────────────────────────────────────────
+// ─── 3. SIGN UP, SIGN IN & 2-STEP VERIFICATION ROUTES ───────────────────────
 app.post("/api/auth/signup", async (req, res) => {
   try {
     const { fullName, email, password, phone } = req.body;
@@ -125,18 +198,23 @@ app.post("/api/auth/signup", async (req, res) => {
     };
 
     const result = await pool.query(
-      `INSERT INTO users (full_name, email, password_hash, client_data)
-       VALUES ($1, $2, $3, $4) RETURNING id, full_name, email, role`,
+      `INSERT INTO users (full_name, email, password_hash, client_data, email_verified)
+       VALUES ($1, $2, $3, $4, FALSE) RETURNING id, full_name, email, role`,
       [fullName.trim(), cleanEmail, hash, starterData]
     );
 
     const user = result.rows[0];
-    const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: "7d" });
-    res.json({ token, user });
+    await issueOtpForUser(user.id, user.email, user.full_name, "signup");
+
+    res.json({
+      requiresVerification: true,
+      email: user.email,
+      message: "We sent a 6-digit confirmation code to your email."
+    });
   } catch (err) {
     if (err.code === "23505") return res.status(400).json({ error: "An account with that email already exists." });
     console.error(err);
-    res.status(500).json({ error: "Sign up failed." });
+    res.status(500).json({ error: err.message || "Sign up failed." });
   }
 });
 
@@ -152,11 +230,82 @@ app.post("/api/auth/login", async (req, res) => {
       return res.status(401).json({ error: "Invalid email or password." });
     }
 
-    const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: "7d" });
-    res.json({ token, user: { id: user.id, full_name: user.full_name, email: user.email, role: user.role } });
+    await issueOtpForUser(user.id, user.email, user.full_name, "login");
+
+    res.json({
+      requiresVerification: true,
+      email: user.email,
+      message: "We sent a 6-digit verification code to your email."
+    });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Sign in failed." });
+    res.status(500).json({ error: err.message || "Sign in failed." });
+  }
+});
+
+app.post("/api/auth/verify-code", async (req, res) => {
+  try {
+    const { email, code } = req.body;
+    const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+    const cleanCode = typeof code === "string" ? code.trim() : "";
+
+    if (!cleanEmail || !cleanCode) {
+      return res.status(400).json({ error: "Email and 6-digit code are required." });
+    }
+
+    const result = await pool.query("SELECT * FROM users WHERE email = $1", [cleanEmail]);
+    const user = result.rows[0];
+
+    if (!user || !user.otp_code_hash || !user.otp_expires_at) {
+      return res.status(400).json({ error: "No active verification code. Please sign in again." });
+    }
+
+    if (new Date(user.otp_expires_at) < new Date()) {
+      return res.status(400).json({ error: "That code has expired. Click Resend Code." });
+    }
+
+    const valid = await bcrypt.compare(cleanCode, user.otp_code_hash);
+    if (!valid) {
+      return res.status(401).json({ error: "Incorrect code. Please check your email and try again." });
+    }
+
+    await pool.query(
+      `UPDATE users
+       SET email_verified = TRUE, otp_code_hash = NULL, otp_expires_at = NULL
+       WHERE id = $1`,
+      [user.id]
+    );
+
+    const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: "7d" });
+    res.json({
+      token,
+      user: { id: user.id, full_name: user.full_name, email: user.email, role: user.role }
+    });
+  } catch (err) {
+    console.error("Verify code error:", err);
+    res.status(500).json({ error: "Unable to verify code." });
+  }
+});
+
+app.post("/api/auth/resend-code", async (req, res) => {
+  try {
+    const { email } = req.body;
+    const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+    if (!cleanEmail) return res.status(400).json({ error: "Email is required." });
+
+    const result = await pool.query("SELECT * FROM users WHERE email = $1", [cleanEmail]);
+    const user = result.rows[0];
+    if (!user) return res.status(404).json({ error: "Account not found." });
+
+    if (user.otp_sent_at && Date.now() - new Date(user.otp_sent_at).getTime() < 60 * 1000) {
+      return res.status(429).json({ error: "Please wait 60 seconds before requesting a new code." });
+    }
+
+    await issueOtpForUser(user.id, user.email, user.full_name, user.email_verified ? "login" : "signup");
+    res.json({ message: "A fresh 6-digit code has been sent to your email." });
+  } catch (err) {
+    console.error("Resend code error:", err);
+    res.status(500).json({ error: err.message || "Unable to resend code." });
   }
 });
 
