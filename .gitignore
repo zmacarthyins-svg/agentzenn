@@ -1,0 +1,10 @@
+# Dependencies
+node_modules/
+
+# Environment variables (keeps your Groq & database keys private)
+.env
+.env*
+
+# Logs & OS files
+*.log
+.DS_Store

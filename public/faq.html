@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQs &amp; Plain-English Definitions — Agent Zenn</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- Uses your mobile-friendly style.css -->
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .search-wrap {
+      position: relative;
+      margin-bottom: 1.25rem;
+    }
+    .search-wrap i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+    .search-input {
+      width: 100%;
+      padding: 0.85rem 1rem 0.85rem 2.6rem;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text-primary);
+      outline: none;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+    .search-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px var(--cyan-light);
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .tab-pill {
+      background: #ffffff;
+      border: 1px solid var(--bg-card-border);
+      color: var(--text-muted);
+      padding: 0.65rem 1.1rem;
+      border-radius: 30px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-pill:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .tab-pill.active {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 4px 12px var(--cyan-glow);
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .faq-item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+      transition: border-color 0.2s ease;
+    }
+    .faq-item.open {
+      border-color: var(--cyan);
+    }
+    .faq-q {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .faq-q-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .faq-q i.chev {
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .faq-item.open .faq-q i.chev {
+      transform: rotate(180deg);
+      color: var(--cyan);
+    }
+
+    .faq-body {
+      display: none;
+      padding: 0 1.25rem 1.2rem 1.25rem;
+      border-top: 1px solid #f1f5f9;
+    }
+    .faq-item.open .faq-body {
+      display: block;
+    }
+    .faq-answer {
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      margin-top: 0.85rem;
+      line-height: 1.65;
+    }
+
+    .scenario-box {
+      margin-top: 0.9rem;
+      background: #f0f9ff;
+      border-left: 4px solid var(--cyan);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-size: 0.9rem;
+      color: #0f172a;
+      line-height: 1.55;
+    }
+    .scenario-box.life-scene {
+      background: #eef2ff;
+      border-left-color: #6366f1;
+    }
+    .scenario-box.def-scene {
+      background: #f0fdf4;
+      border-left-color: var(--emerald);
+    }
+    .scenario-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+    .scenario-box.life-scene .scenario-label { color: #4f46e5; }
+    .scenario-box.def-scene .scenario-label { color: var(--emerald); }
+
+    /* Definitions Grid */
+    .def-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+    .def-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 1.25rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .def-term {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .count-note {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 480px) {
+      .faq-q {
+        padding: 1rem;
+        font-size: 0.95rem;
+      }
+      .faq-body {
+        padding: 0 1rem 1rem 1rem;
+      }
+      .def-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Backgrounds -->
+  <div class="bg"></div>
+  <div class="bg bg2"></div>
+  <div class="bg bg3"></div>
+
+  <!-- Header -->
+  <header class="az-header">
+    <div class="row">
+      <a href="dashboard.html" class="brand">
+        <span class="name"><i class="fa-solid fa-shield-halved me-2"></i>Agent Zenn</span>
+      </a>
+      <div class="header-cta">
+        <a href="dashboard.html" class="btn btn-outline"><i class="fa-solid fa-arrow-left me-1"></i> Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="page-container">
+
+    <div style="margin-bottom: 1.25rem;">
+      <span class="badge badge-cyan" style="margin-bottom: 6px;">No Jargon Allowed</span>
+      <h1 style="font-size: clamp(1.5rem, 4vw, 2.1rem); font-weight: 800;">Insurance FAQs &amp; Plain-English Definitions</h1>
+      <p class="text-muted" style="font-size: 0.95rem; margin-top: 4px;">
+        Real answers in normal human English—with zero fine-print headaches.
+      </p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-wrap">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input id="search-box" type="text" class="search-input" placeholder="Search a question or word (like flood, IUL, rental, borrow)..." oninput="renderContent()" />
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="tab-bar">
+      <button class="tab-pill active" data-tab="auto-home" onclick="switchTab('auto-home')">
+        <i class="fa-solid fa-car me-1"></i> Auto &amp; Home (20)
+      </button>
+      <button class="tab-pill" data-tab="life" onclick="switchTab('life')">
+        <i class="fa-solid fa-heart-pulse me-1"></i> Life &amp; Wealth (20)
+      </button>
+      <button class="tab-pill" data-tab="definitions" onclick="switchTab('definitions')">
+        <i class="fa-solid fa-book-open me-1"></i> Plain-English Definitions (20)
+      </button>
+    </div>
+
+    <div id="result-count" class="count-note"></div>
+
+    <!-- Content Area -->
+    <div id="content-root"></div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>&copy; 2026 Agent Zenn. All rights reserved. | Answers. Not Sales.</p>
+  </footer>
+
+  <script>
+    // ─── 1. AUTO & HOME FAQS (20 TOTAL: 10 AUTO + 10 HOME) ───────────────────
+    const AUTO_HOME_FAQS = [
+      {
+        tag: "Auto",
+        q: "What does 'full coverage' actually mean?",
+        a: "Fun fact: 'full coverage' isn't even a real word on an insurance contract. People just say it when they mean a policy that fixes other people's cars AND fixes their own car—plus extras like a rental car and towing.",
+        s: "You slide on wet leaves and hit a mailbox, then a deer jumps on your hood the next week. With 'full coverage,' your car gets fixed both times and you get a rental while it's in the shop. With basic liability, you're taking the bus."
+      },
+      {
+        tag: "Auto",
+        q: "If my friend borrows my car and wrecks it, whose insurance pays?",
+        a: "Yours. Insurance follows the car, not the person driving it. So before you hand your keys to your cousin who 'drives great,' remember your rate is riding in the passenger seat with them.",
+        s: "Your friend borrows your SUV to pick up wings and backs into a parked truck. Your auto policy pays first. Your friend's insurance only steps in if the bill is bigger than your limits."
+      },
+      {
+        tag: "Auto",
+        q: "What is the difference between Collision and Comprehensive?",
+        a: "Easy rule: if you hit something (or something hits you while driving), that's Collision. If weird life stuff happens to your car—like hail, theft, fire, or a deer—that's Comprehensive.",
+        s: "You back into a pole at the grocery store = Collision. A tree branch falls on your windshield while you're inside buying milk = Comprehensive."
+      },
+      {
+        tag: "Auto",
+        q: "Why do I need more than the state minimum?",
+        a: "State minimums were made back when a brand-new truck didn't cost as much as a small house. If you total someone's new SUV and your limit runs out, the other driver can come after your paycheck for the rest.",
+        s: "Your state minimum pays $25,000 for another person's car. You accidentally total a $55,000 pickup. Your insurance pays $25,000, waves goodbye, and leaves you with a $30,000 bill."
+      },
+      {
+        tag: "Auto",
+        q: "Will my price go up if I have an accident?",
+        a: "If it was your fault, usually yes—insurance companies have long memories (about 3 to 5 years). If someone else hit you, it usually hurts less or not at all, unless you have Accident Forgiveness on your policy.",
+        s: "You rear-end someone at a red light. When your policy renews in six months, your monthly bill jumps up because the company now thinks you like bumper cars."
+      },
+      {
+        tag: "Auto",
+        q: "Does my car insurance cover a rental car?",
+        a: "Usually yes if you already carry coverage for your own car, and you're renting a normal passenger car on vacation. Still, always double-check before you tell the rental counter clerk 'no thanks' with confidence.",
+        s: "You rent a sedan for a weekend trip and someone scrapes the door in a hotel parking lot. Your own auto policy steps in—minus your deductible—just like it was your own car."
+      },
+      {
+        tag: "Auto",
+        q: "Does my regular car insurance cover DoorDash, Uber, or a U-Haul?",
+        a: "Nope. Regular car insurance is for personal driving, not making money on the road or driving a giant moving truck. If you deliver food or drive passengers without telling your insurer, they can flat-out say no to a claim.",
+        s: "You're dropping off a $14 burrito order and get into a fender bender. If you didn't add a delivery/rideshare option, your insurer can refuse to pay for a single scratch."
+      },
+      {
+        tag: "Auto",
+        q: "What is Uninsured Motorist coverage?",
+        a: "It's protection against the folks driving around with hopes, prayers, and zero insurance. It also helps if someone hits you and speeds off into the sunset.",
+        s: "A driver runs a stop sign, smashes your door, and drives away. Uninsured Motorist steps in to help pay your medical bills and car repairs so you're not stuck paying for a stranger's bad choices."
+      },
+      {
+        tag: "Auto",
+        q: "Why is my car insurance more expensive than my neighbor's?",
+        a: "Even on the same street, prices depend on your car, your driving record, your age, your credit history, and how often your exact car model gets stolen or wrecked.",
+        s: "You drive a sporty coupe with two speeding tickets. Your neighbor drives a sleepy 10-year-old minivan and hasn't had a ticket since 2004. Same street, very different bills."
+      },
+      {
+        tag: "Auto",
+        q: "Should I pick a high deductible or a low deductible?",
+        a: "A higher deductible lowers your monthly bill, but means you pay more out of pocket if you wreck. Pick the number you could actually pay tomorrow without crying.",
+        s: "You pick a $1,000 deductible to save $20 a month. Next month you crack your bumper ($2,500 repair). You pay $1,000 first, and insurance pays $1,500. If you don't have $1,000 sitting around, a $500 deductible feels a lot better."
+      },
+      {
+        tag: "Home",
+        q: "Does homeowners insurance cover flooding?",
+        a: "Short answer: no. If water comes from the sky through a hole a storm punched in your roof, that's usually covered. If water rises up from the ground and walks through your front door, you need separate Flood Insurance.",
+        s: "A hurricane dumps 12 inches of rain and the creek down the street floods your living room. Regular home insurance won't pay a dime—only a Flood policy will."
+      },
+      {
+        tag: "Home",
+        q: "What is Water Backup, and why isn't it automatic?",
+        a: "Water Backup covers nasty water coming back UP through your drains, toilets, or sump pump. Most basic home policies leave it out unless you specifically add it—which is why I keep it on Standard and Top Tier quotes.",
+        s: "A heavy storm overwhelms the city drain and dirty water backs up into your downstairs bathroom and ruins the floor. With a $5,000+ Water Backup add-on, you're covered. Without it, you're buying a mop and paying out of pocket."
+      },
+      {
+        tag: "Home",
+        q: "Why is my house insured for a different price than what I paid for it?",
+        a: "Insurance doesn't care what your land is worth or what Zillow says. It only cares how much lumber, nails, and workers cost to rebuild your house from scratch today.",
+        s: "You bought your house for $240,000, but building materials jumped in price and rebuilding it today costs $310,000. Your policy should be closer to $310,000 so you aren't left with half a house after a fire."
+      },
+      {
+        tag: "Home",
+        q: "Are my jewelry, guns, and tools automatically covered?",
+        a: "Only up to a pretty small cap—often around $1,000 to $2,500 total for theft. If you have a nice wedding ring, a tool chest, or a collection, you need to list them separately so they're actually protected.",
+        s: "Someone breaks in and steals a $4,500 ring. A basic policy might hand you $1,500 and call it a day. With a jewelry add-on, you get the full $4,500."
+      },
+      {
+        tag: "Home",
+        q: "Why do insurance companies care so much about my roof's age?",
+        a: "Because a tired roof is basically an open invitation for rain. Once a shingle roof hits 15 to 20 years old, companies either charge more, pay less on claims, or say no until it's replaced.",
+        s: "A hailstorm damages a 3-year-old roof and a 22-year-old roof on the same block. The newer roof gets full replacement money; the 22-year-old roof might only get a partial payout because it was already worn out."
+      },
+      {
+        tag: "Home",
+        q: "Does home insurance cover termites, mold, or old rusty pipes?",
+        a: "No. Home insurance is for sudden surprises, not slow wear and tear. If a pipe bursts today, that's a surprise. If a pipe has been dripping quietly since 2019, that's maintenance.",
+        s: "A washing machine hose snaps and floods your hallway = usually covered. A slow leak under the sink rots the cabinet over two years = not covered."
+      },
+      {
+        tag: "Home",
+        q: "What if someone slips and gets hurt at my house?",
+        a: "That's what Personal Liability on your home policy is for. It helps pay medical bills and legal costs if a guest gets hurt on your property and decides to blame you.",
+        s: "Your friend trips over a loose front step at your cookout and breaks their wrist. Your home policy's liability and medical payments coverage steps in so you don't have to drain your savings."
+      },
+      {
+        tag: "Home",
+        q: "Do pools, trampolines, or certain dogs really affect my policy?",
+        a: "Yes. To you, it's backyard fun and a sweet puppy. To an insurance company, it's a lawsuit waiting to happen. Always tell your agent up front so there are no ugly surprises later.",
+        s: "You add an unfenced pool and never tell your insurer. A neighbor's kid gets hurt in it. If you hid it, the company can deny the claim or drop your policy."
+      },
+      {
+        tag: "Home",
+        q: "If my car gets stolen from my driveway, does home insurance pay?",
+        a: "No—cars belong to car insurance, even when they're parked in your garage. However, if someone steals your laptop or tools OUT of your car, home insurance is actually the one that covers your personal stuff.",
+        s: "A thief steals your car with your golf clubs in the trunk. Your Auto policy pays for the car; your Home (or Renters) policy pays for the golf clubs."
+      },
+      {
+        tag: "Home",
+        q: "What is 'Personal Property' coverage on a home policy?",
+        a: "Imagine flipping your house upside down and shaking it. Everything that falls out—couches, clothes, TVs, dishes, shoes—is your Personal Property.",
+        s: "A kitchen fire fills your home with heavy smoke and ruins your furniture and clothes. Dwelling coverage fixes the walls; Personal Property buys you new clothes and a new couch."
+      }
+    ];
+
+    // ─── 2. LIFE & WEALTH FAQS (20 TOTAL) ────────────────────────────────────
+    const LIFE_FAQS = [
+      {
+        tag: "Life Basics",
+        q: "Is life insurance only for paying for a funeral?",
+        a: "Not even close. Yes, it handles funerals, but it also replaces your paycheck, pays off a house, helps you while you're still alive if you get really sick, and can even build tax-advantaged cash for retirement.",
+        s: "Maya buys a policy not just for burial costs, but so her kids can keep the house and go to college—and so she can tap into her cash value in 15 years to help start a business."
+      },
+      {
+        tag: "Term vs Perm",
+        q: "What is the difference between Term and Permanent life insurance?",
+        a: "Think of Term like renting an apartment—it's cheaper, but it ends when the lease is up (10, 20, or 30 years). Permanent (like Whole Life or an IUL) is like owning the house—it stays for life and builds cash equity.",
+        s: "A 20-year Term policy covers your mortgage years for a low price. An IUL costs more per month, but it never expires and builds a pot of money you can actually use."
+      },
+      {
+        tag: "Term",
+        q: "What does 'Convertible Term' mean?",
+        a: "It means you can trade your temporary Term policy in for a Permanent policy later WITHOUT having to take a new health exam. Even if your health changes, they have to say yes.",
+        s: "You buy a cheap Convertible Term policy at age 32. At age 44 you develop high blood pressure and want lifetime coverage. Because it's convertible, you switch it to permanent coverage with zero health questions."
+      },
+      {
+        tag: "Living Benefits",
+        q: "What are 'Living Benefits'?",
+        a: "It's life insurance you don't have to pass away to use. If you get hit with a serious illness—like a heart attack, stroke, cancer, or chronic condition—you can pull money out of your own policy early.",
+        s: "Carlos has a $250,000 policy with Living Benefits. He suffers a major stroke and can't work for a year. He accesses part of his benefit tax-free to pay his rent and medical bills while he recovers."
+      },
+      {
+        tag: "IUL",
+        q: "What is an IUL (Indexed Universal Life) in plain English?",
+        a: "It's permanent life insurance with a built-in savings bucket that grows based on a stock market index (like the S&P 500)—without actually putting your money IN the stock market.",
+        s: "When the S&P 500 has a great year, your cash bucket earns strong interest (up to a cap). When the market tanks, your bucket hits a 0% floor and doesn't lose a dime from the crash."
+      },
+      {
+        tag: "IUL",
+        q: "Can I lose my money in an IUL if the stock market crashes?",
+        a: "No market loss! Because your money isn't directly in stocks, an IUL has a '0% floor.' Zero is your hero on bad market years—you just stay flat instead of watching your savings drop 25%.",
+        s: "The stock market drops 20% this year. Your coworker's 401(k) loses $20,000. Your IUL cash value earns 0% for that year and keeps every dollar you already built."
+      },
+      {
+        tag: "IUL",
+        q: "How does borrowing from my own IUL work?",
+        a: "Once you build up cash value, you can borrow against it without asking a bank, checking your credit score, or explaining why you want it. Even better, your full cash value can often keep earning interest while you borrow.",
+        s: "You have $18,000 built up in your IUL and need $10,000 to buy equipment for your side business. You pull a policy loan in a few days—no bank loan officer, no credit pull, and you pay it back on your own schedule."
+      },
+      {
+        tag: "IUL",
+        q: "Why does an IUL cost more than Term insurance?",
+        a: "Because with Term, you're just paying for a 'what if'—if you outlive it, you get $0 back. With an IUL, part of your payment covers your life insurance and the rest goes straight into YOUR cash value bucket to grow.",
+        s: "Paying $40/mo for Term is like paying rent—it's gone every month. Paying $200/mo into an IUL is like paying a mortgage where a big chunk builds your own equity."
+      },
+      {
+        tag: "IUL",
+        q: "What is a 'Floor' and a 'Cap' on an IUL?",
+        a: "The Floor (usually 0%) is the lowest interest you can earn in a bad market year. The Cap (say, 10% or 11%) is the highest interest you can earn in a crazy-good market year. It's the trade-off for never losing to a crash.",
+        s: "If your cap is 10% and the market jumps 18%, you get 10%. Next year the market crashes -15%, and you get 0% instead of losing money. Slow, steady, no heartburn."
+      },
+      {
+        tag: "Final Expense",
+        q: "What is Final Expense insurance?",
+        a: "It's a smaller, permanent Whole Life policy (usually $10,000 to $50,000) made specifically to cover a funeral, cremation, medical bills, and give your family breathing room without passing around a GoFundMe.",
+        s: "Grandma locks in a $25,000 Final Expense policy. When she passes, the check arrives quickly so the family can focus on celebrating her life instead of scrambling for credit cards."
+      },
+      {
+        tag: "Final Expense",
+        q: "Does a Final Expense policy price ever go up?",
+        a: "Nope. Once you're approved, your monthly price is locked in for life and your coverage amount never shrinks—as long as you keep making your payments.",
+        s: "You lock in $64/mo at age 62. At age 82, even if inflation makes eggs cost $12 a dozen, your policy is still $64/mo."
+      },
+      {
+        tag: "Add-On",
+        q: "What is Accidental Death coverage, and why add it?",
+        a: "It's an affordable add-on that pays EXTRA money (often double!) if you pass away because of an accident—like a car crash or a fall—instead of an illness.",
+        s: "You have a $25,000 policy and add Accidental for $6 more a month. If you pass away in a car accident, your family receives $50,000 instead of $25,000."
+      },
+      {
+        tag: "Income",
+        q: "How much life insurance do I actually need? (3x, 5x, 10x)",
+        a: "A simple rule for Income Replacement is 3x, 5x, or 10x your yearly pay. That gives your family 3, 5, or 10 full years of your paycheck so their world doesn't fall apart overnight.",
+        s: "You make $50,000 a year. A 5x policy ($250,000) gives your family five full years of your income to keep paying the bills and figure out their next chapter."
+      },
+      {
+        tag: "Work Policy",
+        q: "Isn't the life insurance from my job enough?",
+        a: "Job insurance is a nice bonus, not a full plan. It's usually only 1x your pay, and the biggest catch: if you quit, get laid off, or get too sick to work, you usually lose it.",
+        s: "Devon leaves his job for a better opportunity and forgets his work policy doesn't come with him. Having his own personal policy means his family stays covered no matter who signs his paycheck."
+      },
+      {
+        tag: "Approval",
+        q: "Do I have to get poked with needles to get life insurance?",
+        a: "Most of the time, no! Many modern carriers approve you online or over the phone in minutes using simple health questions—no nurse showing up at your kitchen table with a syringe.",
+        s: "Tasha hates needles. She answers 10 simple health questions online and gets approved for $250,000 of coverage the same afternoon without a single blood draw."
+      },
+      {
+        tag: "Annuity",
+        q: "What is an Annuity in plain English?",
+        a: "Think of an Annuity as building your own personal pension. You put money in (all at once or over time), it grows protected from market losses, and later it pays you a steady paycheck—even for life.",
+        s: "You roll $100,000 from an old job's 401(k) into a Fixed Indexed Annuity. It grows safely for 10 years, then pays you a steady yearly check every single year of retirement."
+      },
+      {
+        tag: "Wealth",
+        q: "What is the difference between an IUL and an Annuity?",
+        a: "An IUL is mainly for protecting your family NOW while building tax-free cash you can borrow from. An Annuity is mainly for growing a nest egg and turning it into guaranteed retirement income later.",
+        s: "Want a death benefit + borrowable cash while you're working? Look at an IUL. Want a safe place to park retirement money that pays you a yearly check in 5, 10, or 20 years? Look at an Annuity."
+      },
+      {
+        tag: "Taxes",
+        q: "Do my kids or family have to pay taxes on my life insurance payout?",
+        a: "No! Life insurance death benefits are generally 100% income-tax-free to your family. If the policy says $250,000, they get $250,000—the IRS doesn't get a slice.",
+        s: "Compare leaving $200,000 in a regular 401(k) (where taxes take a bite) vs. leaving a $200,000 life insurance payout (your family keeps the whole $200,000)."
+      },
+      {
+        tag: "Safety",
+        q: "What happens if my life insurance company goes out of business?",
+        a: "Insurance companies are heavily regulated and checked by financial rating agencies. On top of that, every state has a Guaranty Association that steps in to protect policyholders if a company ever fails.",
+        s: "It's similar to how banks have FDIC protection—you're not just trusting a logo; there are state safety nets standing behind your policy."
+      },
+      {
+        tag: "Timing",
+        q: "When is the best time to buy life insurance?",
+        a: "Yesterday—or today, since time machines still aren't on Amazon. Life insurance prices are based on your age and health right now, so it will never be cheaper than it is today.",
+        s: "Waiting 5 years to buy a policy doesn't just make you 5 years older—it also gives new health issues (like high blood pressure or diabetes) a chance to show up and bump the price."
+      }
+    ];
+
+    // ─── 3. PLAIN-ENGLISH DEFINITIONS (20 KEY TERMS) ─────────────────────────
+    const DEFINITIONS = [
+      {
+        term: "Premium",
+        def: "The regular bill you pay (monthly, quarterly, or yearly) to keep your insurance turned on. No premium, no protection.",
+        s: "Your $148/month car insurance payment is your premium—basically your subscription fee to not pay for a totaled car out of pocket."
+      },
+      {
+        term: "Deductible",
+        def: "The chunk of money YOU pay first when something goes wrong, before the insurance company opens their wallet.",
+        s: "A storm does $4,000 of damage to your roof and your deductible is $1,000. You pay $1,000; your insurer pays the other $3,000."
+      },
+      {
+        term: "Declarations Page (Dec Page)",
+        def: "The cheat sheet at the front of your policy. It lists who is covered, what is covered, your limits, your deductibles, and how much you pay.",
+        s: "When a mortgage lender or a new agent asks for your 'Dec Page,' they just want that 2-page summary—not the 60-page rulebook."
+      },
+      {
+        term: "Liability",
+        def: "Coverage that pays for OTHER people's stuff or medical bills when something is your fault. It does not fix your own things.",
+        s: "You accidentally rear-end a delivery van. Liability pays to fix the van and the driver's sore neck."
+      },
+      {
+        term: "Limits (like 100/300/100)",
+        def: "The max amount your insurance company will pay on a claim. Once the bill passes your limit, the extra cost lands on you.",
+        s: "100/300/100 on Auto means up to $100k per hurt person, $300k total for all hurt people in one crash, and $100k for damaged cars or property."
+      },
+      {
+        term: "Actual Cash Value (ACV)",
+        def: "What your stuff is worth TODAY after age and wear-and-tear—basically garage-sale value, not brand-new store price.",
+        s: "Your 5-year-old TV gets fried by lightning. You paid $800 for it, but used it's worth $250. ACV hands you $250."
+      },
+      {
+        term: "Replacement Cost",
+        def: "The money it takes to go to the store and buy a brand-new version of what you lost, without subtracting for age.",
+        s: "Same 5-year-old TV gets fried. Replacement Cost pays you enough to go buy a brand-new similar TV today."
+      },
+      {
+        term: "Rider / Endorsement / Addendum",
+        def: "Three fancy words for the exact same thing: an extra add-on you attach to a basic policy to cover something special.",
+        s: "Adding Water Backup to your home policy, or adding Accidental Death to your life policy, is a rider/endorsement."
+      },
+      {
+        term: "Claim",
+        def: "Officially raising your hand and asking the insurance company to pay for a covered loss.",
+        s: "A hailstorm dents your hood, so you call your carrier to open a claim and get the repair paid for."
+      },
+      {
+        term: "Lapse",
+        def: "When your policy shuts off because a payment was missed past the grace period. Insurance companies really dislike lapses and often charge more when you come back.",
+        s: "Your debit card expired, you forgot to update autopay for two months, and your car insurance cancels. That gap is a lapse."
+      },
+      {
+        term: "Beneficiary",
+        def: "The person (or people) you pick to receive your life insurance payout. Keep this updated—especially after marriages, divorces, or new babies.",
+        s: "You name your two kids 50/50 as beneficiaries so the check goes straight to them without getting stuck in probate court."
+      },
+      {
+        term: "Death Benefit",
+        def: "The big tax-free dollar amount your life insurance policy pays your beneficiary when you pass away.",
+        s: "On a $250,000 policy, $250,000 is the death benefit."
+      },
+      {
+        term: "Cash Value",
+        def: "The savings bucket growing inside a permanent life insurance policy (like an IUL or Whole Life). Term policies don't have one.",
+        s: "After paying into your IUL for several years, you've built $14,800 in Cash Value sitting there ready for emergencies or retirement."
+      },
+      {
+        term: "Living Benefits",
+        def: "Policy features that let you use part of your life insurance money while you're still alive if you face a serious illness.",
+        s: "If you're diagnosed with cancer or have a heart attack, Living Benefits send cash directly to you to cover bills while you heal."
+      },
+      {
+        term: "Policy Loan (Borrow Amount)",
+        def: "Cash you borrow from your own permanent life insurance policy's cash value—no credit check, no bank approval.",
+        s: "Your IUL shows $12,500 available to borrow. You take $5,000 to cover a home repair and pay it back whenever it fits your budget."
+      },
+      {
+        term: "Convertible Term",
+        def: "A temporary life policy that comes with a built-in upgrade button—letting you switch to permanent coverage later with no new health exam.",
+        s: "You start with affordable Term in your 30s, then hit the 'convert' button in your 40s to lock in permanent coverage for life."
+      },
+      {
+        term: "Floor & Cap",
+        def: "Guardrails on an IUL or Indexed Annuity. The Floor stops you from losing money in a market crash; the Cap is the top interest rate you can earn in a boom year.",
+        s: "With a 0% Floor and 10.5% Cap, you earn up to 10.5% in good years and 0% (never negative) in bad years."
+      },
+      {
+        term: "Underwriting",
+        def: "The behind-the-scenes review where the insurance company checks your info (driving record, roof age, or health answers) to decide your final price.",
+        s: "Think of underwriting like a background check for risk—clean history usually means a nicer price."
+      },
+      {
+        term: "Escrow",
+        def: "A side account your mortgage company uses to collect a little bit of your home insurance and property taxes inside your monthly house payment.",
+        s: "Instead of paying $1,650 for home insurance all at once each year, your lender collects ~$137/month in escrow and pays the insurer for you."
+      },
+      {
+        term: "Annuity",
+        def: "A contract with an insurance company built to grow your retirement money safely and turn it into steady yearly or monthly paychecks later.",
+        s: "You put savings into an annuity today so that in 10 years, it starts sending you a reliable yearly payout you can't outlive."
+      }
+    ];
+
+    let currentTab = "auto-home";
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      renderContent();
+    }
+
+    function toggleFaq(el) {
+      el.closest(".faq-item").classList.toggle("open");
+    }
+
+    function renderContent() {
+      const q = (document.getElementById("search-box").value || "").trim().toLowerCase();
+      const root = document.getElementById("content-root");
+      const countEl = document.getElementById("result-count");
+
+      if (currentTab === "definitions") {
+        const filtered = DEFINITIONS.filter(d =>
+          !q ||
+          d.term.toLowerCase().includes(q) ||
+          d.def.toLowerCase().includes(q) ||
+          d.s.toLowerCase().includes(q)
+        );
+        countEl.textContent = `Showing ${filtered.length} of ${DEFINITIONS.length} plain-English definitions`;
+
+        if (!filtered.length) {
+          root.innerHTML = `<div class="card" style="text-align:center;">No matching definitions found. Try another word!</div>`;
+          return;
+        }
+
+        root.innerHTML = `
+          <div class="def-grid">
+            ${filtered.map(d => `
+              <div class="def-card">
+                <div>
+                  <div class="def-term"><i class="fa-solid fa-bookmark me-2" style="color: var(--emerald); font-size: 0.9rem;"></i>${d.term}</div>
+                  <p style="font-size: 0.93rem; color: var(--text-primary); line-height: 1.6;">${d.def}</p>
+                </div>
+                <div class="scenario-box def-scene">
+                  <span class="scenario-label">Real-Life Example</span>
+                  ${d.s}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      const list = currentTab === "life" ? LIFE_FAQS : AUTO_HOME_FAQS;
+      const sceneClass = currentTab === "life" ? "life-scene" : "";
+      const filtered = list.filter(item =>
+        !q ||
+        item.q.toLowerCase().includes(q) ||
+        item.a.toLowerCase().includes(q) ||
+        item.s.toLowerCase().includes(q) ||
+        item.tag.toLowerCase().includes(q)
+      );
+
+      countEl.textContent = `Showing ${filtered.length} of ${list.length} questions — tap any question to read`;
+
+      if (!filtered.length) {
+        root.innerHTML = `<div class="card" style="text-align:center;">No matching questions found. Try another keyword!</div>`;
+        return;
+      }
+
+      root.innerHTML = `
+        <div class="faq-list">
+          ${filtered.map((item, idx) => `
+            <div class="faq-item ${idx === 0 && !q ? 'open' : ''}">
+              <button class="faq-q" onclick="toggleFaq(this)">
+                <div class="faq-q-left">
+                  <span class="badge ${currentTab === 'life' ? 'badge-cyan' : item.tag === 'Home' ? 'badge-green' : 'badge-cyan'}">${item.tag}</span>
+                  <span>${item.q}</span>
+                </div>
+                <i class="fa-solid fa-chevron-down chev"></i>
+              </button>
+              <div class="faq-body">
+                <p class="faq-answer">${item.a}</p>
+                <div class="scenario-box ${sceneClass}">
+                  <span class="scenario-label">Real-Life Example</span>
+                  ${item.s}
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    // Boot
+    renderContent();
+  </script>
+</body>
+</html>

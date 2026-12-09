@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Policy Declarations — Agent Zenn</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- Uses your mobile-friendly style.css -->
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Declarations Page Styling */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .filter-pill {
+      background: #ffffff;
+      border: 1px solid var(--bg-card-border);
+      color: var(--text-muted);
+      padding: 0.6rem 1.1rem;
+      border-radius: 30px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .filter-pill:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .filter-pill.active {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 4px 12px var(--cyan-glow);
+    }
+
+    .dec-sheet {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-top: 5px solid var(--cyan);
+      border-radius: 16px;
+      padding: 1.75rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+    }
+    .dec-sheet.dec-home { border-top-color: var(--emerald); }
+    .dec-sheet.dec-life { border-top-color: #6366f1; }
+
+    .dec-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 2px solid #e2e8f0;
+      margin-bottom: 1.25rem;
+    }
+    .dec-kicker {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .dec-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+    .dec-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Meta Grid */
+    .dec-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.85rem;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .meta-cell span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .meta-cell strong {
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+
+    /* IUL / Permanent Growth & Cash Value Box */
+    .iul-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+    .iul-card {
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      border: 1px solid #c7d2fe;
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .iul-card.iul-na {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+    }
+    .iul-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #4f46e5;
+      margin-bottom: 4px;
+    }
+    .iul-card.iul-na .iul-label {
+      color: var(--text-muted);
+    }
+    .iul-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+    .iul-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Subsections inside Dec Page */
+    .dec-subhead {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 1.25rem 0 0.65rem 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Coverage Schedule Table */
+    .dec-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+    }
+    .dec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .dec-table th {
+      text-align: left;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .dec-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text-primary);
+    }
+    .dec-table tr:last-child td {
+      border-bottom: none;
+    }
+    .dec-table td.num, .dec-table th.num {
+      text-align: right;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .info-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 1rem;
+    }
+    .info-chip {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.86rem;
+    }
+
+    .empty-dec {
+      text-align: center;
+      padding: 2rem 1rem;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .dec-sheet {
+        padding: 1.2rem;
+      }
+      .dec-title {
+        font-size: 1.25rem;
+      }
+      .dec-actions {
+        width: 100%;
+      }
+      .dec-actions .btn,
+      .dec-actions .btn-sm {
+        flex: 1;
+        text-align: center;
+        justify-content: center;
+      }
+    }
+
+    @media print {
+      .no-print, .az-header, .bg, .footer { display: none !important; }
+      body { background: #ffffff; }
+      .page-container { padding: 0; max-width: 100%; }
+      .dec-sheet { box-shadow: none; break-inside: avoid; border: 1px solid #94a3b8; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Backgrounds -->
+  <div class="bg"></div>
+  <div class="bg bg2"></div>
+  <div class="bg bg3"></div>
+
+  <!-- Header -->
+  <header class="az-header">
+    <div class="row">
+      <a href="dashboard.html" class="brand">
+        <span class="name"><i class="fa-solid fa-shield-halved me-2"></i>Agent Zenn</span>
+      </a>
+      <div class="header-cta" style="display: flex; gap: 8px;">
+        <a href="dashboard.html" class="btn btn-outline"><i class="fa-solid fa-arrow-left me-1"></i> Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="page-container">
+
+    <div class="dashboard-header-bar no-print" style="flex-wrap: wrap;">
+      <div>
+        <span class="badge badge-cyan" style="margin-bottom: 6px;">Portfolio &amp; Declarations</span>
+        <h1 style="font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 800;">Policy Declarations Pages</h1>
+        <p class="text-muted" style="font-size: 0.92rem;">Review your coverages on file and download your official documents.</p>
+      </div>
+      <button class="btn btn-outline" onclick="window.print()">
+        <i class="fa-solid fa-print me-1"></i> Print / Save PDF
+      </button>
+    </div>
+
+    <!-- Section Switcher Pills -->
+    <div class="filter-bar no-print" id="section-tabs">
+      <button class="filter-pill active" data-target="all" onclick="filterSection('all')">All Sections</button>
+      <button class="filter-pill" data-target="auto" onclick="filterSection('auto')"><i class="fa-solid fa-car me-1"></i> Auto</button>
+      <button class="filter-pill" data-target="home" onclick="filterSection('home')"><i class="fa-solid fa-house me-1"></i> Home</button>
+      <button class="filter-pill" data-target="life" onclick="filterSection('life')"><i class="fa-solid fa-heart-pulse me-1"></i> Life</button>
+    </div>
+
+    <!-- Declarations Pages Render Here -->
+    <div id="declarations-root"></div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>&copy; 2026 Agent Zenn. All rights reserved. | Honest, Clear &amp; Calm Insurance Guidance</p>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ─── CLIENT DECLARATIONS DATA (Swap for live API fetch later) ───────────
+    const clientPolicies = {
+      namedInsured: "Jordan Taylor",
+      garagingAddress: "412 Oak Ridge Ln, Charlotte, NC 28202",
+
+      auto: {
+        id: "auto",
+        title: "Auto Insurance Declarations",
+        percent: 100,
+        statusLabel: "Declaration Page on File",
+        carrier: "Progressive",
+        policyNumber: "AZ-90482173",
+        term: "06/15/2026 – 12/15/2026 (6 Months)",
+        monthlyApprox: "$148.00 / mo",
+        dueDate: "15th of each month",
+        decPdfPath: "downloads/auto-declarations.pdf",
+        drivers: [
+          { name: "Jordan Taylor", role: "Named Insured", status: "Active" }
+        ],
+        vehicles: [
+          { yearMakeModel: "2021 Honda CR-V EX", vin: "2HKRW1H55MH401928", ownership: "Financed", use: "Commute" }
+        ],
+        coverages: [
+          { name: "Bodily Injury Liability", limit: "$100,000 / $300,000", deductible: "None" },
+          { name: "Property Damage Liability", limit: "$100,000", deductible: "None" },
+          { name: "Uninsured / Underinsured Motorist", limit: "$100,000 / $300,000", deductible: "None" },
+          { name: "Comprehensive", limit: "Actual Cash Value", deductible: "$500" },
+          { name: "Collision", limit: "Actual Cash Value", deductible: "$500" },
+          { name: "Roadside Assistance & Rental", limit: "$40/day (Max $1,200)", deductible: "None" }
+        ],
+        notes: ["Multi-policy bundle discount applied", "Paperless billing active"]
+      },
+
+      home: {
+        id: "home",
+        title: "Homeowners Declarations",
+        percent: 50,
+        statusLabel: "Basic Quote Info on File",
+        carrier: "Pending / Quote Stage",
+        policyNumber: "In Progress",
+        term: "12-Month Policy Term (Est.)",
+        monthlyApprox: "$137.00 / mo (Est.)",
+        dueDate: "1st of each month",
+        decPdfPath: "",
+        propertyDetails: [
+          { label: "Property Type", value: "Primary Home" },
+          { label: "Roof Age", value: "6 Years" },
+          { label: "Jewelry > $1,000", value: "No" },
+          { label: "Tools / Guns / Collectibles", value: "No" },
+          { label: "Home Business", value: "No" },
+          { label: "Prior Claims", value: "None reported" }
+        ],
+        coverages: [
+          { name: "Coverage A — Dwelling", limit: "$325,000 (Est.)", deductible: "$1,000" },
+          { name: "Coverage B — Other Structures", limit: "$32,500", deductible: "$1,000" },
+          { name: "Coverage C — Personal Property", limit: "$162,500", deductible: "$1,000" },
+          { name: "Coverage D — Loss of Use", limit: "$65,000", deductible: "None" },
+          { name: "Coverage E — Personal Liability", limit: "$300,000", deductible: "None" },
+          { name: "Coverage F — Medical Payments", limit: "$5,000", deductible: "None" }
+        ],
+        notes: ["Upload your current Home Declarations Page to bring this section to 100%."]
+      },
+
+      // ─── LIFE POLICY (Supports "IUL", "Whole Life", or "Term") ─────────────
+      // Tip: Change policyType to "Term" to see N/A growth + Convertible badge,
+      //      or set percent: 0 to see the empty state.
+      life: {
+        id: "life",
+        title: "Life Insurance Declarations",
+        percent: 100,
+        statusLabel: "Declaration Page on File",
+        policyType: "IUL", // "IUL" | "Whole Life" | "Term"
+        carrier: "National Life Group",
+        policyNumber: "LF-7782904",
+        deathBenefit: "$250,000",
+        termLength: "Permanent (Lifetime)", // e.g. "20-Year Level Term" if Term
+        monthlyApprox: "$165.00 / mo",
+        dueDate: "22nd of each month",
+        decPdfPath: "downloads/life-declarations.pdf",
+
+        // IUL / Permanent Growth & Cash Value Fields (Auto-set to N/A if Term)
+        interestRate: "6.50% Est. Annual",
+        floorCap: "0% Floor / 10.5% Cap (S&P 500)",
+        cashValue: "$14,820",
+        borrowAmount: "$12,590",
+        loanDetails: "Participating / Tax-Advantaged Loan Access",
+        surrenderValue: "$13,100",
+
+        // Term Convertibility Fields (Shown clearly for Term; N/A for Permanent)
+        isConvertible: "N/A (Already Permanent)", // For Term: "Yes" or "No"
+        conversionDeadline: "N/A",                // For Term: e.g. "Up to Age 70 or Year 15"
+
+        beneficiaries: [
+          { name: "Morgan Taylor", relation: "Primary (100%)" }
+        ],
+        coverages: [
+          { name: "Base Death Benefit", limit: "$250,000", detail: "Income-tax-free to beneficiary" },
+          { name: "Terminal Illness Rider (Living Benefit)", limit: "Included", detail: "Access up to 90% if diagnosed" },
+          { name: "Chronic Illness Rider (Living Benefit)", limit: "Included", detail: "Tax-free monthly access" },
+          { name: "Critical Illness Rider (Living Benefit)", limit: "Included", detail: "Heart attack, stroke, cancer" },
+          { name: "Overloan Protection Rider", limit: "Included", detail: "Protects policy from lapsing on loans" }
+        ],
+        notes: [
+          "Cash value grows tax-deferred with downside market protection (0% floor).",
+          "Policy loans can be used for emergencies, business, or retirement income."
+        ]
+      }
+    };
+
+    // ─── RENDER HELPERS ─────────────────────────────────────────────────────
+    function badgeForPercent(pct) {
+      if (pct === 100) return `<span class="badge badge-green">100% Complete</span>`;
+      if (pct > 0) return `<span class="badge badge-cyan">${pct}% Complete</span>`;
+      return `<span class="badge badge-dark">0% Complete</span>`;
+    }
+
+    function downloadButton(pdfPath, label) {
+      if (pdfPath) {
+        return `
+          <a href="${pdfPath}" download class="btn btn-emerald" style="min-height: 38px; padding: 0.45rem 1rem; font-size: 0.85rem;">
+            <i class="fa-solid fa-file-arrow-down me-1"></i> Download Dec Page
+          </a>
+        `;
+      }
+      return `
+        <button class="btn-sm" onclick="showToast('No ${label} Declarations PDF uploaded yet.')">
+          <i class="fa-solid fa-clock me-1"></i> PDF Pending
+        </button>
+      `;
+    }
+
+    function renderAuto(p) {
+      return `
+        <section class="dec-sheet" id="auto" data-section="auto">
+          <div class="dec-header">
+            <div>
+              <div class="dec-kicker">Policy Declarations • Personal Auto</div>
+              <h2 class="dec-title"><i class="fa-solid fa-car text-cyan me-2"></i>${p.title}</h2>
+              <p class="text-muted" style="font-size: 0.88rem; margin-top: 2px;">Named Insured: <strong>${clientPolicies.namedInsured}</strong> • ${clientPolicies.garagingAddress}</p>
+            </div>
+            <div class="dec-actions no-print">
+              ${badgeForPercent(p.percent)}
+              ${downloadButton(p.decPdfPath, 'Auto')}
+            </div>
+          </div>
+
+          <div class="dec-meta-grid">
+            <div class="meta-cell"><span>Carrier</span><strong>${p.carrier}</strong></div>
+            <div class="meta-cell"><span>Policy Number</span><strong>${p.policyNumber}</strong></div>
+            <div class="meta-cell"><span>Policy Period</span><strong>${p.term}</strong></div>
+            <div class="meta-cell"><span>Approx. Monthly</span><strong class="text-cyan">${p.monthlyApprox}</strong></div>
+            <div class="meta-cell"><span>Payment Due</span><strong>${p.dueDate}</strong></div>
+          </div>
+
+          <div class="dec-subhead"><i class="fa-solid fa-users text-cyan"></i> Listed Drivers</div>
+          <div class="info-chip-list">
+            ${p.drivers.map(d => `<div class="info-chip"><strong>${d.name}</strong> <span class="text-muted">• ${d.role} (${d.status})</span></div>`).join("")}
+          </div>
+
+          <div class="dec-subhead"><i class="fa-solid fa-car-side text-cyan"></i> Covered Vehicles</div>
+          <div class="dec-table-wrap">
+            <table class="dec-table">
+              <thead>
+                <tr><th>Vehicle</th><th>VIN</th><th>Ownership</th><th>Primary Use</th></tr>
+              </thead>
+              <tbody>
+                ${p.vehicles.map(v => `
+                  <tr>
+                    <td><strong>${v.yearMakeModel}</strong></td>
+                    <td style="font-family: monospace;">${v.vin}</td>
+                    <td>${v.ownership}</td>
+                    <td>${v.use}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="dec-subhead"><i class="fa-solid fa-shield-halved text-cyan"></i> Coverage &amp; Deductible Schedule</div>
+          <div class="dec-table-wrap">
+            <table class="dec-table">
+              <thead>
+                <tr><th>Coverage</th><th class="num">Limit</th><th class="num">Deductible</th></tr>
+              </thead>
+              <tbody>
+                ${p.coverages.map(c => `
+                  <tr>
+                    <td>${c.name}</td>
+                    <td class="num">${c.limit}</td>
+                    <td class="num">${c.deductible}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          ${p.notes.length ? `
+            <div class="dec-subhead"><i class="fa-solid fa-circle-info text-cyan"></i> Discounts &amp; Notes</div>
+            <div class="info-chip-list">
+              ${p.notes.map(n => `<div class="info-chip"><i class="fa-solid fa-check me-1" style="color: var(--emerald);"></i>${n}</div>`).join("")}
+            </div>
+          ` : ""}
+        </section>
+      `;
+    }
+
+    function renderHome(p) {
+      return `
+        <section class="dec-sheet dec-home" id="home" data-section="home">
+          <div class="dec-header">
+            <div>
+              <div class="dec-kicker">Policy Declarations • Property &amp; Home</div>
+              <h2 class="dec-title"><i class="fa-solid fa-house me-2" style="color: var(--emerald);"></i>${p.title}</h2>
+              <p class="text-muted" style="font-size: 0.88rem; margin-top: 2px;">Insured Location: <strong>${clientPolicies.garagingAddress}</strong></p>
+            </div>
+            <div class="dec-actions no-print">
+              ${badgeForPercent(p.percent)}
+              ${downloadButton(p.decPdfPath, 'Home')}
+            </div>
+          </div>
+
+          <div class="dec-meta-grid">
+            <div class="meta-cell"><span>Carrier</span><strong>${p.carrier}</strong></div>
+            <div class="meta-cell"><span>Policy Number</span><strong>${p.policyNumber}</strong></div>
+            <div class="meta-cell"><span>Status</span><strong>${p.statusLabel}</strong></div>
+            <div class="meta-cell"><span>Approx. Monthly</span><strong style="color: var(--emerald);">${p.monthlyApprox}</strong></div>
+            <div class="meta-cell"><span>Payment Due</span><strong>${p.dueDate}</strong></div>
+          </div>
+
+          <div class="dec-subhead"><i class="fa-solid fa-clipboard-list" style="color: var(--emerald);"></i> Property Profile on File</div>
+          <div class="info-chip-list">
+            ${p.propertyDetails.map(item => `<div class="info-chip"><span class="text-muted">${item.label}:</span> <strong>${item.value}</strong></div>`).join("")}
+          </div>
+
+          <div class="dec-subhead"><i class="fa-solid fa-shield-halved" style="color: var(--emerald);"></i> Coverage Summary</div>
+          <div class="dec-table-wrap">
+            <table class="dec-table">
+              <thead>
+                <tr><th>Coverage</th><th class="num">Limit</th><th class="num">Deductible</th></tr>
+              </thead>
+              <tbody>
+                ${p.coverages.map(c => `
+                  <tr>
+                    <td>${c.name}</td>
+                    <td class="num">${c.limit}</td>
+                    <td class="num">${c.deductible}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          ${p.notes.length ? `
+            <div class="info-chip-list">
+              ${p.notes.map(n => `<div class="info-chip"><i class="fa-solid fa-circle-info text-cyan me-1"></i>${n}</div>`).join("")}
+            </div>
+          ` : ""}
+        </section>
+      `;
+    }
+
+    function renderLife(p) {
+      const hasData = p.percent > 0 && p.coverages.length > 0;
+      const isTerm = (p.policyType || "").toLowerCase() === "term";
+
+      // Automatically show N/A for cash-value metrics when policy is Term
+      const interestDisplay = isTerm ? "N/A" : (p.interestRate || "N/A");
+      const floorCapDisplay = isTerm ? "Term policies do not build cash value" : (p.floorCap || "");
+      const cashValDisplay = isTerm ? "N/A" : (p.cashValue || "$0");
+      const surrenderDisplay = isTerm ? "Pure death benefit protection" : `Surrender Value: ${p.surrenderValue || "—"}`;
+      const borrowDisplay = isTerm ? "N/A" : (p.borrowAmount || "$0");
+      const loanDetailDisplay = isTerm ? "Not applicable to Term" : (p.loanDetails || "");
+      const convertibleDisplay = isTerm ? (p.isConvertible || "Check Policy") : "N/A (Permanent)";
+      const convSubDisplay = isTerm ? (p.conversionDeadline || "Ask Agent Zenn") : "Already permanent coverage";
+
+      return `
+        <section class="dec-sheet dec-life" id="life" data-section="life">
+          <div class="dec-header">
+            <div>
+              <div class="dec-kicker">Policy Declarations • Life Protection (${p.policyType || "Life"})</div>
+              <h2 class="dec-title"><i class="fa-solid fa-heart-pulse me-2" style="color: #6366f1;"></i>${p.title}</h2>
+              <p class="text-muted" style="font-size: 0.88rem; margin-top: 2px;">Named Insured: <strong>${clientPolicies.namedInsured}</strong></p>
+            </div>
+            <div class="dec-actions no-print">
+              ${badgeForPercent(p.percent)}
+              ${downloadButton(p.decPdfPath, 'Life')}
+            </div>
+          </div>
+
+          ${hasData ? `
+            <!-- Policy Overview -->
+            <div class="dec-meta-grid">
+              <div class="meta-cell"><span>Carrier</span><strong>${p.carrier}</strong></div>
+              <div class="meta-cell"><span>Policy Type</span><strong style="color: #4f46e5;">${p.policyType}</strong></div>
+              <div class="meta-cell"><span>Policy Number</span><strong>${p.policyNumber}</strong></div>
+              <div class="meta-cell"><span>Death Benefit</span><strong>${p.deathBenefit}</strong></div>
+              <div class="meta-cell"><span>Approx. Monthly</span><strong style="color: #4f46e5;">${p.monthlyApprox}</strong></div>
+              <div class="meta-cell"><span>Payment Due</span><strong>${p.dueDate}</strong></div>
+            </div>
+
+            <!-- IUL Growth, Borrowable Cash Value & Term Convertibility -->
+            <div class="dec-subhead"><i class="fa-solid fa-chart-line" style="color: #6366f1;"></i> Policy Growth, Cash Value &amp; Options</div>
+            <div class="iul-grid">
+              <div class="iul-card ${isTerm ? 'iul-na' : ''}">
+                <div class="iul-label"><i class="fa-solid fa-percent me-1"></i> Interest / Growth Rate</div>
+                <div class="iul-value">${interestDisplay}</div>
+                <div class="iul-sub">${floorCapDisplay}</div>
+              </div>
+
+              <div class="iul-card ${isTerm ? 'iul-na' : ''}">
+                <div class="iul-label"><i class="fa-solid fa-piggy-bank me-1"></i> Cash Value</div>
+                <div class="iul-value">${cashValDisplay}</div>
+                <div class="iul-sub">${surrenderDisplay}</div>
+              </div>
+
+              <div class="iul-card ${isTerm ? 'iul-na' : ''}">
+                <div class="iul-label"><i class="fa-solid fa-hand-holding-dollar me-1"></i> Available Borrow Amount</div>
+                <div class="iul-value" style="${!isTerm ? 'color: var(--emerald);' : ''}">${borrowDisplay}</div>
+                <div class="iul-sub">${loanDetailDisplay}</div>
+              </div>
+
+              <div class="iul-card ${!isTerm ? 'iul-na' : ''}">
+                <div class="iul-label"><i class="fa-solid fa-arrows-rotate me-1"></i> Term Convertible?</div>
+                <div class="iul-value">${convertibleDisplay}</div>
+                <div class="iul-sub">${convSubDisplay}</div>
+              </div>
+            </div>
+
+            <!-- Beneficiaries -->
+            ${p.beneficiaries && p.beneficiaries.length ? `
+              <div class="dec-subhead"><i class="fa-solid fa-user-group" style="color: #6366f1;"></i> Beneficiaries</div>
+              <div class="info-chip-list">
+                ${p.beneficiaries.map(b => `<div class="info-chip"><strong>${b.name}</strong> <span class="text-muted">• ${b.relation}</span></div>`).join("")}
+              </div>
+            ` : ""}
+
+            <!-- Benefits & Living Benefits Schedule -->
+            <div class="dec-subhead"><i class="fa-solid fa-shield-heart" style="color: #6366f1;"></i> Benefits &amp; Living Riders</div>
+            <div class="dec-table-wrap">
+              <table class="dec-table">
+                <thead>
+                  <tr><th>Benefit / Rider</th><th>Details</th><th class="num">Amount / Status</th></tr>
+                </thead>
+                <tbody>
+                  ${p.coverages.map(c => `
+                    <tr>
+                      <td><strong>${c.name}</strong></td>
+                      <td class="text-muted">${c.detail || "—"}</td>
+                      <td class="num">${c.limit}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+
+            ${p.notes && p.notes.length ? `
+              <div class="dec-subhead"><i class="fa-solid fa-circle-info" style="color: #6366f1;"></i> Policy Highlights</div>
+              <div class="info-chip-list">
+                ${p.notes.map(n => `<div class="info-chip"><i class="fa-solid fa-check me-1" style="color: var(--emerald);"></i>${n}</div>`).join("")}
+              </div>
+            ` : ""}
+          ` : `
+            <div class="empty-dec">
+              <i class="fa-solid fa-heart-pulse" style="font-size: 2rem; color: #6366f1; margin-bottom: 10px;"></i>
+              <h3 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 4px;">${p.statusLabel}</h3>
+              <p class="text-muted" style="font-size: 0.9rem; max-width: 460px; margin: 0 auto 1rem auto;">
+                Whenever you're ready to explore Income Replacement, Wealth Building (IUL), or Final Expense options—or add an existing policy—we'll display your full declarations here.
+              </p>
+              <a href="quotes.html" class="btn no-print">Explore Life Options</a>
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    // ─── FILTER & HASH ROUTING ──────────────────────────────────────────────
+    function filterSection(target) {
+      document.querySelectorAll(".filter-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.target === target);
+      });
+
+      document.querySelectorAll(".dec-sheet").forEach(sec => {
+        if (target === "all" || sec.dataset.section === target) {
+          sec.style.display = "block";
+        } else {
+          sec.style.display = "none";
+        }
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2800);
+    }
+
+    function init() {
+      const root = document.getElementById("declarations-root");
+      root.innerHTML =
+        renderAuto(clientPolicies.auto) +
+        renderHome(clientPolicies.home) +
+        renderLife(clientPolicies.life);
+
+      // Respect #auto, #home, or #life links coming from dashboard.html
+      const hash = window.location.hash.replace("#", "").toLowerCase();
+      if (["auto", "home", "life"].includes(hash)) {
+        filterSection(hash);
+      }
+    }
+const _live = JSON.parse(localStorage.getItem("agentzenn_live_client") || "null");
+if (_live?.policies) Object.assign(clientPolicies, _live.policies);
+    init();
+  </script>
+</body>
+</html>

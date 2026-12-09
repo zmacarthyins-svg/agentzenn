@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Dashboard — Agent Zenn</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- Uses your existing style.css -->
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Page-specific helpers */
+    .quick-actions-grid {
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+    .lines-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .line-btn {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--bg-card-border);
+      border-radius: 16px;
+      padding: 1.25rem;
+      transition: all 0.2s ease;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.03);
+    }
+    .line-btn:hover {
+      transform: translateY(-3px);
+      border-color: var(--cyan);
+      box-shadow: 0 10px 24px var(--cyan-glow);
+    }
+    .line-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .line-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--cyan-light);
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+    .masked {
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+    .section-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal-box {
+      background: #ffffff;
+      border: 1px solid var(--bg-card-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      width: 92%;
+      max-width: 460px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .form-group {
+      margin-bottom: 0.9rem;
+    }
+    .due-pill {
+      display: inline-block;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin: 2px 4px 2px 0;
+    }
+    @media (max-width: 640px) {
+      .welcome-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Backgrounds -->
+  <div class="bg"></div>
+  <div class="bg bg2"></div>
+  <div class="bg bg3"></div>
+
+  <!-- Header -->
+  <header class="az-header">
+    <div class="row">
+      <a href="index.html" class="brand">
+        <span class="name"><i class="fa-solid fa-shield-halved me-2"></i>Agent Zenn</span>
+      </a>
+      <div class="header-cta">
+        <a href="index.html" class="btn btn-outline"><i class="fa-solid fa-house me-1"></i> Home</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard -->
+  <main class="page-container">
+
+    <!-- 1. Welcome & Overall Profile Completion % -->
+    <section class="card welcome-card">
+      <div>
+        <span class="badge badge-cyan" style="margin-bottom: 8px;">Member Dashboard</span>
+        <h1 style="font-size: 1.8rem; font-weight: 800;">Welcome back, <span id="welcome-name">Client</span></h1>
+        <p class="text-muted" style="font-size: 0.95rem; margin-top: 4px;">
+          View your coverage files, downloads, and account summary in one place.
+        </p>
+      </div>
+
+      <div class="points-badge">
+        <i class="fa-solid fa-chart-pie text-cyan" style="font-size: 1.6rem;"></i>
+        <div>
+          <div class="points-val" id="overall-pct-badge">0%</div>
+          <div class="points-lbl">Profile Complete</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Overall Progress Bar -->
+    <section class="card" style="padding: 1.15rem 1.5rem;">
+      <div class="progress-info">
+        <strong>Overall Insurance Profile Progress</strong>
+        <span id="overall-pct-label">0% Complete (Auto, Home, Life)</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="overall-progress-fill" style="width: 0%;"></div>
+      </div>
+    </section>
+
+    <!-- 2. Top Partner Offer Placeholder -->
+    <section class="ad-banner" id="partner-top">
+      <span class="ad-tag">PARTNER OFFER</span>
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div>
+          <h3 style="font-size: 1.05rem; font-weight: 800;">Featured Partner Offer</h3>
+          <p class="text-muted" style="font-size: 0.88rem;">Partner offer details will be uploaded here.</p>
+        </div>
+        <button class="btn btn-sm" onclick="showToast('Partner offer coming soon!')">Learn More</button>
+      </div>
+    </section>
+
+    <!-- 3. Quick Actions (Now ABOVE Your Coverage Sections) -->
+    <p class="section-title">Quick Actions</p>
+    <section class="quick-actions-grid">
+      <a href="quotes.html" class="qa-item" style="text-decoration: none; color: inherit;">
+        <i class="fa-solid fa-file-invoice-dollar text-cyan"></i>
+        <strong>Quotes</strong>
+        <span class="text-muted" style="font-size: 0.78rem;">View &amp; Compare Options</span>
+      </a>
+
+      <button class="qa-item" onclick="openModal('agent-modal')">
+        <i class="fa-solid fa-calendar-check text-cyan"></i>
+        <strong>Speak with an Agent</strong>
+        <span class="text-muted" style="font-size: 0.78rem;">Live Chat / Calendly</span>
+      </button>
+
+      <a href="details.html" class="qa-item" style="text-decoration: none; color: inherit;">
+        <i class="fa-solid fa-folder-open" style="color: var(--emerald);"></i>
+        <strong>View Portfolio</strong>
+        <span class="text-muted" style="font-size: 0.78rem;">All Section Details</span>
+      </a>
+
+      <a href="faq.html" class="qa-item" style="text-decoration: none; color: inherit;">
+        <i class="fa-solid fa-circle-question text-cyan"></i>
+        <strong>FAQs</strong>
+        <span class="text-muted" style="font-size: 0.78rem;">Knowledge Page</span>
+      </a>
+
+      <button class="qa-item" onclick="openModal('changes-modal')">
+        <i class="fa-solid fa-pen-to-square text-amber"></i>
+        <strong>Make Changes</strong>
+        <span class="text-muted" style="font-size: 0.78rem;">Updates, Payments &amp; Drivers</span>
+      </button>
+
+      <button class="qa-item" onclick="openModal('support-modal')">
+        <i class="fa-solid fa-headset" style="color: var(--emerald);"></i>
+        <strong>Support Chat</strong>
+        <span class="text-muted" style="font-size: 0.78rem;">Message Support</span>
+      </button>
+    </section>
+
+    <!-- 4. Auto, Home & Life Section Buttons (Link to details.html) -->
+    <p class="section-title">Your Coverage Sections</p>
+    <section class="lines-grid" id="coverage-buttons">
+      <!-- Rendered dynamically from clientProfile below -->
+    </section>
+
+    <!-- 5. Profile Summary (2-Column: Protected Info + Coverage/Billing Summary) -->
+    <section class="grid-2col">
+
+      <!-- Left Card: Basic Info with Password-Protected Show/Hide -->
+      <div class="card">
+        <div class="card-header">
+          <h2 style="font-size: 1.15rem; font-weight: 800;">
+            <i class="fa-solid fa-user-shield text-cyan me-2"></i>Profile Summary
+          </h2>
+          <button id="reveal-toggle-btn" class="btn-sm" onclick="handleRevealClick()">
+            <i class="fa-solid fa-eye me-1"></i> Show Info
+          </button>
+        </div>
+
+        <div class="profile-details">
+          <div class="detail-row">
+            <span class="text-muted">Full Name</span>
+            <strong id="ps-name">—</strong>
+          </div>
+          <div class="detail-row">
+            <span class="text-muted">Address</span>
+            <strong id="ps-address" class="masked">••••••••••••</strong>
+          </div>
+          <div class="detail-row">
+            <span class="text-muted">Mailing Address</span>
+            <strong id="ps-mailing" class="masked">••••••••••••</strong>
+          </div>
+          <div class="detail-row">
+            <span class="text-muted">Email on File</span>
+            <strong id="ps-email" class="masked">••••••••••••</strong>
+          </div>
+          <div class="detail-row">
+            <span class="text-muted">Phone on File</span>
+            <strong id="ps-phone" class="masked">••••••••••••</strong>
+          </div>
+          <div class="detail-row" style="border-bottom: none; padding-bottom: 0;">
+            <span class="text-muted">Member Since</span>
+            <strong id="ps-since">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Card: Coverages on File, Monthly Approx & Due Dates -->
+      <div class="card">
+        <div class="card-header">
+          <h2 style="font-size: 1.15rem; font-weight: 800;">
+            <i class="fa-solid fa-file-invoice-dollar me-2" style="color: var(--emerald);"></i>Coverages &amp; Billing
+          </h2>
+          <span class="badge badge-green">On File</span>
+        </div>
+
+        <div class="profile-details">
+          <div class="detail-row">
+            <span class="text-muted">Auto Info Complete</span>
+            <strong id="sum-auto-pct">0%</strong>
+          </div>
+          <div class="detail-row">
+            <span class="text-muted">Home Info Complete</span>
+            <strong id="sum-home-pct">0%</strong>
+          </div>
+          <div class="detail-row">
+            <span class="text-muted">Life Info Complete</span>
+            <strong id="sum-life-pct">0%</strong>
+          </div>
+          <div class="detail-row">
+            <span class="text-muted">Approx. Monthly Total</span>
+            <strong id="sum-monthly" class="text-cyan" style="font-size: 1.1rem;">$0.00 / mo</strong>
+          </div>
+          <div style="padding-top: 4px;">
+            <span class="text-muted" style="display: block; font-size: 0.9rem; margin-bottom: 6px;">Payment Due Dates</span>
+            <div id="sum-due-dates"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 6. Bottom Partner Offer Placeholder -->
+    <section class="ad-banner" id="partner-bottom" style="margin-top: 0.5rem;">
+      <span class="ad-tag">PARTNER OFFER</span>
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div>
+          <h3 style="font-size: 1.05rem; font-weight: 800;">Additional Partner Offer</h3>
+          <p class="text-muted" style="font-size: 0.88rem;">Reserved slot for your partner perks and offers.</p>
+        </div>
+        <button class="btn btn-emerald" style="padding: 0.55rem 1.1rem; font-size: 0.88rem;" onclick="showToast('Partner offer coming soon!')">View Offer</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>&copy; 2026 Agent Zenn. All rights reserved. | Honest, Clear &amp; Calm Insurance Guidance</p>
+  </footer>
+
+  <!-- MODAL 1: Password Prompt to Reveal Profile Info -->
+  <div id="password-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="font-weight: 800;"><i class="fa-solid fa-lock text-cyan me-2"></i>Enter Password to Reveal</h3>
+        <button class="btn-icon" onclick="closeModal('password-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="verifyPassword(event)">
+        <div class="form-group">
+          <label class="form-label">Account Password</label>
+          <input type="password" id="reveal-pwd-input" class="form-input" placeholder="Enter your password" required />
+          <small class="text-muted" id="pwd-error" style="color: #dc2626; display: none; margin-top: 4px;">Incorrect password. Try again.</small>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('password-modal')">Cancel</button>
+          <button type="submit" class="btn">Unlock Info</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Speak with an Agent (Live Chat / Calendly) -->
+  <div id="agent-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="font-weight: 800;"><i class="fa-solid fa-calendar-check text-cyan me-2"></i>Speak with an Agent</h3>
+        <button class="btn-icon" onclick="closeModal('agent-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 1rem;">
+        Choose how you'd like to connect with Agent Zenn:
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <!-- Replace with your Calendly link when ready -->
+        <a href="https://calendly.com" target="_blank" class="btn full-width">
+          <i class="fa-solid fa-calendar-days me-2"></i> Schedule Appointment (Calendly)
+        </a>
+        <button class="btn btn-emerald full-width" onclick="closeModal('agent-modal'); openModal('support-modal');">
+          <i class="fa-solid fa-comments me-2"></i> Start Live Chat
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Make Changes (Routes to Your Email for Now) -->
+  <div id="changes-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="font-weight: 800;"><i class="fa-solid fa-pen-to-square text-amber me-2"></i>Request a Change</h3>
+        <button class="btn-icon" onclick="closeModal('changes-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="submitChangeRequest(event)">
+        <div class="form-group">
+          <label class="form-label">What do you need to change?</label>
+          <select id="change-type" class="form-input" required>
+            <option value="Change Account Info">Change Account Info</option>
+            <option value="Make a Payment">Make a Payment</option>
+            <option value="Add / Remove Driver">Add / Remove Driver</option>
+            <option value="Add / Remove Resident">Add / Remove Resident</option>
+            <option value="Add / Remove Vehicle">Add / Remove Vehicle</option>
+            <option value="Other Policy Change">Other Policy Change</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Details</label>
+          <textarea id="change-details" rows="4" class="form-input" placeholder="Tell us what you'd like updated..." required></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('changes-modal')">Cancel</button>
+          <button type="submit" class="btn btn-emerald">Send Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Support Chat -->
+  <div id="support-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="font-weight: 800;"><i class="fa-solid fa-headset me-2" style="color: var(--emerald);"></i>Support Chat</h3>
+        <button class="btn-icon" onclick="closeModal('support-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="bubble" style="font-size: 0.92rem;">
+        Hi! Drop your question below and our support team will follow up right away.
+      </div>
+      <form onsubmit="sendSupportMsg(event)">
+        <div class="form-group">
+          <textarea id="support-msg" rows="3" class="form-input" placeholder="Type your message..." required></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('support-modal')">Close</button>
+          <button type="submit" class="btn">Send Message</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ─── CLIENT DATA (Swap this block for live API fetch later) ─────────────
+    // Completion levels per section:
+    //   100 = Dec page uploaded/downloaded OR full coverage fill-in complete
+    //    50 = Basic info needed for a quote
+    //    25 = Some info, not enough to complete a quote
+    //     0 = Nothing on file OR "Wish not to complete at this time"
+    const clientProfile = {
+      password: "zenn123", // Demo password for Show/Hide reveal
+      name: "Jordan Taylor",
+      address: "412 Oak Ridge Ln, Charlotte, NC 28202",
+      mailingAddress: "Same as Physical Address",
+      email: "jordan.taylor@example.com",
+      phone: "(704) 555-0194",
+      memberSince: "December 2026",
+      approxMonthly: 285.00,
+      dueDates: [
+        { line: "Auto", day: "15th of each month" },
+        { line: "Home", day: "1st of each month" },
+        { line: "Life", day: "22nd of each month" }
+      ],
+      sections: {
+        auto: {
+          label: "Auto",
+          icon: "fa-car",
+          percent: 100, // 100 | 50 | 25 | 0
+          statusText: "Declaration Page on File"
+        },
+        home: {
+          label: "Home",
+          icon: "fa-house",
+          percent: 50,
+          statusText: "Basic Quote Info on File"
+        },
+        life: {
+          label: "Life",
+          icon: "fa-heart-pulse",
+          percent: 0,
+          statusText: "Wish not to complete at this time"
+        }
+      }
+    };
+
+    let isInfoRevealed = false;
+
+    // ─── RENDER DASHBOARD ───────────────────────────────────────────────────
+    function renderDashboard() {
+      const s = clientProfile.sections;
+      const overallPct = Math.round((s.auto.percent + s.home.percent + s.life.percent) / 3);
+
+      // Welcome & Overall Progress
+      document.getElementById("welcome-name").textContent = clientProfile.name;
+      document.getElementById("overall-pct-badge").textContent = overallPct + "%";
+      document.getElementById("overall-pct-label").textContent = `${overallPct}% Complete (Auto, Home, Life)`;
+      document.getElementById("overall-progress-fill").style.width = overallPct + "%";
+
+      // Auto / Home / Life Section Buttons -> details.html
+      const btnContainer = document.getElementById("coverage-buttons");
+      btnContainer.innerHTML = Object.entries(s).map(([key, item]) => {
+        const badgeClass = item.percent === 100 ? "badge-green" : item.percent > 0 ? "badge-cyan" : "badge-dark";
+        return `
+          <a href="details.html#${key}" class="line-btn">
+            <div class="line-top">
+              <div class="line-icon"><i class="fa-solid ${item.icon}"></i></div>
+              <span class="badge ${badgeClass}">${item.percent}% Complete</span>
+            </div>
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 800;">${item.label}</h3>
+              <p class="text-muted" style="font-size: 0.85rem; margin-top: 2px;">${item.statusText}</p>
+            </div>
+            <div style="font-size: 0.85rem; font-weight: 700; color: var(--cyan);">
+              View ${item.label} Details <i class="fa-solid fa-arrow-right ms-3" style="margin-left: 4px;"></i>
+            </div>
+          </a>
+        `;
+      }).join("");
+
+      // Profile Summary (Non-sensitive + Masked Sensitive)
+      document.getElementById("ps-name").textContent = clientProfile.name;
+      document.getElementById("ps-since").textContent = clientProfile.memberSince;
+      updateSensitiveFields();
+
+      // Coverages & Billing Summary
+      document.getElementById("sum-auto-pct").textContent = `${s.auto.percent}% (${s.auto.statusText})`;
+      document.getElementById("sum-home-pct").textContent = `${s.home.percent}% (${s.home.statusText})`;
+      document.getElementById("sum-life-pct").textContent = `${s.life.percent}% (${s.life.statusText})`;
+      document.getElementById("sum-monthly").textContent = `$${clientProfile.approxMonthly.toFixed(2)} / mo`;
+
+      document.getElementById("sum-due-dates").innerHTML = clientProfile.dueDates
+        .map(d => `<span class="due-pill">${d.line}: ${d.day}</span>`)
+        .join("");
+    }
+
+    // ─── SHOW / HIDE PASSWORD PROTECTION ────────────────────────────────────
+    function updateSensitiveFields() {
+      const fields = [
+        { id: "ps-address", val: clientProfile.address },
+        { id: "ps-mailing", val: clientProfile.mailingAddress },
+        { id: "ps-email", val: clientProfile.email },
+        { id: "ps-phone", val: clientProfile.phone }
+      ];
+
+      fields.forEach(f => {
+        const el = document.getElementById(f.id);
+        if (isInfoRevealed) {
+          el.textContent = f.val;
+          el.classList.remove("masked");
+        } else {
+          el.textContent = "••••••••••••";
+          el.classList.add("masked");
+        }
+      });
+
+      const btn = document.getElementById("reveal-toggle-btn");
+      btn.innerHTML = isInfoRevealed
+        ? '<i class="fa-solid fa-eye-slash me-1"></i> Hide Info'
+        : '<i class="fa-solid fa-eye me-1"></i> Show Info';
+    }
+
+    function handleRevealClick() {
+      if (isInfoRevealed) {
+        isInfoRevealed = false;
+        updateSensitiveFields();
+        showToast("Profile info hidden.");
+      } else {
+        document.getElementById("reveal-pwd-input").value = "";
+        document.getElementById("pwd-error").style.display = "none";
+        openModal("password-modal");
+      }
+    }
+
+    function verifyPassword(e) {
+      e.preventDefault();
+      const entered = document.getElementById("reveal-pwd-input").value;
+      if (entered === clientProfile.password) {
+        isInfoRevealed = true;
+        updateSensitiveFields();
+        closeModal("password-modal");
+        showToast("Profile info unlocked.");
+      } else {
+        document.getElementById("pwd-error").style.display = "block";
+      }
+    }
+
+    // ─── FORMS & MODALS ─────────────────────────────────────────────────────
+    function submitChangeRequest(e) {
+      e.preventDefault();
+      const type = document.getElementById("change-type").value;
+      const details = document.getElementById("change-details").value;
+      const subject = encodeURIComponent(`Agent Zenn Change Request: ${type} (${clientProfile.name})`);
+      const body = encodeURIComponent(`Client: ${clientProfile.name}\nRequest Type: ${type}\n\nDetails:\n${details}`);
+      window.location.href = `mailto:admin@agentzenn.com?subject=${subject}&body=${body}`;
+      closeModal("changes-modal");
+      showToast("Opening email to send your request...");
+    }
+
+    function sendSupportMsg(e) {
+      e.preventDefault();
+      document.getElementById("support-msg").value = "";
+      closeModal("support-modal");
+      showToast("Support message sent! We'll be right with you.");
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2800);
+    }
+const _live = JSON.parse(localStorage.getItem("agentzenn_live_client") || "null");
+if (_live?.profile) Object.assign(clientProfile, _live.profile);
+    // Boot
+    renderDashboard();
+  </script>
+</body>
+</html>
