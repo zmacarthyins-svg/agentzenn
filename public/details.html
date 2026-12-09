@@ -246,6 +246,7 @@
       .dec-sheet { box-shadow: none; break-inside: avoid; border: 1px solid #94a3b8; }
     }
   </style>
+  <script src="/member-data.js" defer></script>
   <script src="/aichat.js" defer></script>
 </head>
 <body>
@@ -303,112 +304,67 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ─── CLIENT DECLARATIONS DATA (Swap for live API fetch later) ───────────
     const clientPolicies = {
-      namedInsured: "Jordan Taylor",
-      garagingAddress: "412 Oak Ridge Ln, Charlotte, NC 28202",
+      namedInsured: "",
+      garagingAddress: "",
 
       auto: {
         id: "auto",
         title: "Auto Insurance Declarations",
-        percent: 100,
-        statusLabel: "Declaration Page on File",
-        carrier: "Progressive",
-        policyNumber: "AZ-90482173",
-        term: "06/15/2026 – 12/15/2026 (6 Months)",
-        monthlyApprox: "$148.00 / mo",
-        dueDate: "15th of each month",
-        decPdfPath: "downloads/auto-declarations.pdf",
-        drivers: [
-          { name: "Jordan Taylor", role: "Named Insured", status: "Active" }
-        ],
-        vehicles: [
-          { yearMakeModel: "2021 Honda CR-V EX", vin: "2HKRW1H55MH401928", ownership: "Financed", use: "Commute" }
-        ],
-        coverages: [
-          { name: "Bodily Injury Liability", limit: "$100,000 / $300,000", deductible: "None" },
-          { name: "Property Damage Liability", limit: "$100,000", deductible: "None" },
-          { name: "Uninsured / Underinsured Motorist", limit: "$100,000 / $300,000", deductible: "None" },
-          { name: "Comprehensive", limit: "Actual Cash Value", deductible: "$500" },
-          { name: "Collision", limit: "Actual Cash Value", deductible: "$500" },
-          { name: "Roadside Assistance & Rental", limit: "$40/day (Max $1,200)", deductible: "None" }
-        ],
-        notes: ["Multi-policy bundle discount applied", "Paperless billing active"]
+        percent: 0,
+        statusLabel: "No policy on file",
+        carrier: "",
+        policyNumber: "",
+        term: "",
+        monthlyApprox: "",
+        dueDate: "",
+        decPdfPath: "",
+        drivers: [],
+        vehicles: [],
+        coverages: [],
+        notes: []
       },
 
       home: {
         id: "home",
         title: "Homeowners Declarations",
-        percent: 50,
-        statusLabel: "Basic Quote Info on File",
-        carrier: "Pending / Quote Stage",
-        policyNumber: "In Progress",
-        term: "12-Month Policy Term (Est.)",
-        monthlyApprox: "$137.00 / mo (Est.)",
-        dueDate: "1st of each month",
+        percent: 0,
+        statusLabel: "No policy on file",
+        carrier: "",
+        policyNumber: "",
+        term: "",
+        monthlyApprox: "",
+        dueDate: "",
         decPdfPath: "",
-        propertyDetails: [
-          { label: "Property Type", value: "Primary Home" },
-          { label: "Roof Age", value: "6 Years" },
-          { label: "Jewelry > $1,000", value: "No" },
-          { label: "Tools / Guns / Collectibles", value: "No" },
-          { label: "Home Business", value: "No" },
-          { label: "Prior Claims", value: "None reported" }
-        ],
-        coverages: [
-          { name: "Coverage A — Dwelling", limit: "$325,000 (Est.)", deductible: "$1,000" },
-          { name: "Coverage B — Other Structures", limit: "$32,500", deductible: "$1,000" },
-          { name: "Coverage C — Personal Property", limit: "$162,500", deductible: "$1,000" },
-          { name: "Coverage D — Loss of Use", limit: "$65,000", deductible: "None" },
-          { name: "Coverage E — Personal Liability", limit: "$300,000", deductible: "None" },
-          { name: "Coverage F — Medical Payments", limit: "$5,000", deductible: "None" }
-        ],
-        notes: ["Upload your current Home Declarations Page to bring this section to 100%."]
+        propertyDetails: [],
+        coverages: [],
+        notes: []
       },
 
-      // ─── LIFE POLICY (Supports "IUL", "Whole Life", or "Term") ─────────────
-      // Tip: Change policyType to "Term" to see N/A growth + Convertible badge,
-      //      or set percent: 0 to see the empty state.
       life: {
         id: "life",
         title: "Life Insurance Declarations",
-        percent: 100,
-        statusLabel: "Declaration Page on File",
-        policyType: "IUL", // "IUL" | "Whole Life" | "Term"
-        carrier: "National Life Group",
-        policyNumber: "LF-7782904",
-        deathBenefit: "$250,000",
-        termLength: "Permanent (Lifetime)", // e.g. "20-Year Level Term" if Term
-        monthlyApprox: "$165.00 / mo",
-        dueDate: "22nd of each month",
-        decPdfPath: "downloads/life-declarations.pdf",
-
-        // IUL / Permanent Growth & Cash Value Fields (Auto-set to N/A if Term)
-        interestRate: "6.50% Est. Annual",
-        floorCap: "0% Floor / 10.5% Cap (S&P 500)",
-        cashValue: "$14,820",
-        borrowAmount: "$12,590",
-        loanDetails: "Participating / Tax-Advantaged Loan Access",
-        surrenderValue: "$13,100",
-
-        // Term Convertibility Fields (Shown clearly for Term; N/A for Permanent)
-        isConvertible: "N/A (Already Permanent)", // For Term: "Yes" or "No"
-        conversionDeadline: "N/A",                // For Term: e.g. "Up to Age 70 or Year 15"
-
-        beneficiaries: [
-          { name: "Morgan Taylor", relation: "Primary (100%)" }
-        ],
-        coverages: [
-          { name: "Base Death Benefit", limit: "$250,000", detail: "Income-tax-free to beneficiary" },
-          { name: "Terminal Illness Rider (Living Benefit)", limit: "Included", detail: "Access up to 90% if diagnosed" },
-          { name: "Chronic Illness Rider (Living Benefit)", limit: "Included", detail: "Tax-free monthly access" },
-          { name: "Critical Illness Rider (Living Benefit)", limit: "Included", detail: "Heart attack, stroke, cancer" },
-          { name: "Overloan Protection Rider", limit: "Included", detail: "Protects policy from lapsing on loans" }
-        ],
-        notes: [
-          "Cash value grows tax-deferred with downside market protection (0% floor).",
-          "Policy loans can be used for emergencies, business, or retirement income."
-        ]
+        percent: 0,
+        statusLabel: "No policy on file",
+        policyType: "",
+        carrier: "",
+        policyNumber: "",
+        deathBenefit: "",
+        termLength: "",
+        monthlyApprox: "",
+        dueDate: "",
+        decPdfPath: "",
+        interestRate: "",
+        floorCap: "",
+        cashValue: "",
+        borrowAmount: "",
+        loanDetails: "",
+        surrenderValue: "",
+        isConvertible: "",
+        conversionDeadline: "",
+        beneficiaries: [],
+        coverages: [],
+        notes: []
       }
     };
 
@@ -700,7 +656,22 @@
       setTimeout(() => { t.style.display = "none"; }, 2800);
     }
 
-    function init() {
+    async function init() {
+      try {
+        const member = await window.AgentZennMember.loadMemberData();
+        if (member.policies) {
+          Object.assign(clientPolicies, member.policies);
+          ["auto", "home", "life"].forEach(key => {
+            if (member.policies[key]) {
+              Object.assign(clientPolicies[key], member.policies[key]);
+            }
+          });
+        }
+      } catch (error) {
+        showToast(error.message);
+        return;
+      }
+
       const root = document.getElementById("declarations-root");
       root.innerHTML =
         renderAuto(clientPolicies.auto) +
@@ -713,8 +684,6 @@
         filterSection(hash);
       }
     }
-const _live = JSON.parse(localStorage.getItem("agentzenn_live_client") || "null");
-if (_live?.policies) Object.assign(clientPolicies, _live.policies);
     init();
   </script>
 </body>

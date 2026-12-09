@@ -267,7 +267,10 @@ localStorage.setItem("az_session_id", sessionId);
     const typingBubble = appendMessage("Thinking...", "bot");
 
     try {
-      const token = localStorage.getItem("token") || localStorage.getItem("az_token");
+      const token =
+        localStorage.getItem("az_token") ||
+        localStorage.getItem("token") ||
+        localStorage.getItem("agentzenn_token");
       const headers = { "Content-Type": "application/json" };
       if (token) headers["Authorization"] = "Bearer " + token;
 

@@ -54,13 +54,13 @@
           </div>
           <div class="form-group">
             <label class="form-label">Phone (Optional)</label>
-            <input id="auth-phone" type="tel" class="form-input" placeholder="(555) 123-4567" />
+            <input id="auth-phone" type="tel" class="form-input" placeholder="Phone number" />
           </div>
         </div>
 
         <div class="form-group">
           <label class="form-label">Email Address</label>
-          <input id="auth-email" type="email" class="form-input" placeholder="you@example.com" required />
+          <input id="auth-email" type="email" class="form-input" placeholder="Email address" required />
         </div>
 
         <div class="form-group">
@@ -113,7 +113,8 @@
           errBox.style.display = "block";
           return;
         }
-        localStorage.setItem("agentzenn_token", data.token);
+        ["token", "az_token", "agentzenn_token"].forEach(key => localStorage.removeItem(key));
+        localStorage.setItem("az_token", data.token);
         window.location.href = "dashboard.html";
       } catch {
         errBox.textContent = "Cannot reach server. Make sure Node is running.";

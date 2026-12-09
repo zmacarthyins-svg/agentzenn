@@ -312,6 +312,7 @@
       .tier-card { box-shadow: none; break-inside: avoid; padding: 0.9rem; }
     }
   </style>
+  <script src="/member-data.js" defer></script>
   <script src="/aichat.js" defer></script>
 </head>
 <body>
@@ -371,11 +372,11 @@
   <script>
     // ─── CLIENT QUOTES DATA (Input on your back end / replace with live fetch) ──
     const clientQuotes = {
-      clientName: "Jordan Taylor",
+      clientName: "",
 
       // 1. AUTO: Full Coverage | Standard (with Add-on diffs) | Basic (Liability)
       auto: {
-        subtitle: "2021 Honda CR-V EX • Carrier: Progressive",
+        subtitle: "",
         pdfPath: "downloads/auto-quote-comparison.pdf",
         tiers: [
           {
@@ -449,7 +450,7 @@
 
       // 2. HOME: Top Tier | Standard ($5k Water Backup + Add-on diffs) | Basic (Fire Only)
       home: {
-        subtitle: "412 Oak Ridge Ln • Primary Home",
+        subtitle: "",
         pdfPath: "downloads/home-quote-comparison.pdf",
         tiers: [
           {
@@ -867,8 +868,6 @@
         </div>
       `;
     }
-const _live = JSON.parse(localStorage.getItem("agentzenn_live_client") || "null");
-if (_live?.quotes) Object.assign(clientQuotes, _live.quotes);
     // ─── RENDER ALL SECTIONS ────────────────────────────────────────────────
     function renderAll() {
       const root = document.getElementById("quotes-root");
@@ -997,8 +996,32 @@ if (_live?.quotes) Object.assign(clientQuotes, _live.quotes);
       setTimeout(() => { t.style.display = "none"; }, 2800);
     }
 
-    // Boot
-    renderAll();
+    async function initQuotes() {
+      try {
+        const member = await window.AgentZennMember.loadMemberData();
+        const quotes = member.quotes;
+        const hasCompleteQuotes =
+          quotes?.auto?.tiers?.length &&
+          quotes?.home?.tiers?.length &&
+          quotes?.life?.finalExpense?.tiers?.length &&
+          quotes?.life?.incomeReplacement?.tiers?.length &&
+          quotes?.life?.wealth?.tiers?.length;
+
+        if (!hasCompleteQuotes) {
+          document.getElementById("quotes-root").innerHTML =
+            '<div class="card"><strong>No quotes are on file.</strong><p class="text-muted">Your saved quotes will appear here when they are added to your account.</p></div>';
+          return;
+        }
+        Object.assign(clientQuotes, quotes);
+        clientQuotes.clientName = member.profile.name || "";
+        renderAll();
+      } catch (error) {
+        document.getElementById("quotes-root").innerHTML =
+          `<div class="card"><strong>Quotes unavailable.</strong><p class="text-muted">${error.message}</p></div>`;
+      }
+    }
+
+    initQuotes();
   </script>
 </body>
 </html>

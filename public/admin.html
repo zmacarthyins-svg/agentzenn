@@ -233,20 +233,19 @@
         </h2>
         <div class="form-grid">
           <div><label class="mini-label">Full Name</label><input id="p-name" class="mini-input" /></div>
-          <div><label class="mini-label">Show/Hide Reveal Password</label><input id="p-password" class="mini-input" /></div>
           <div><label class="mini-label">Email on File</label><input id="p-email" class="mini-input" /></div>
           <div><label class="mini-label">Phone on File</label><input id="p-phone" class="mini-input" /></div>
           <div><label class="mini-label">Physical Address</label><input id="p-address" class="mini-input" /></div>
           <div><label class="mini-label">Mailing Address</label><input id="p-mailing" class="mini-input" /></div>
-          <div><label class="mini-label">Member Since</label><input id="p-since" class="mini-input" placeholder="e.g. December 2026" /></div>
+          <div><label class="mini-label">Member Since</label><input id="p-since" class="mini-input" /></div>
           <div><label class="mini-label">Approx. Monthly Total ($)</label><input id="p-monthly" type="number" step="0.01" class="mini-input" /></div>
         </div>
 
         <h3 style="font-size: 0.9rem; font-weight: 800; margin: 1rem 0 0.6rem 0; color: var(--text-muted); text-transform: uppercase;">Payment Due Dates</h3>
         <div class="form-grid">
-          <div><label class="mini-label">Auto Due Date</label><input id="p-due-auto" class="mini-input" placeholder="e.g. 15th of each month" /></div>
-          <div><label class="mini-label">Home Due Date</label><input id="p-due-home" class="mini-input" placeholder="e.g. 1st of each month" /></div>
-          <div><label class="mini-label">Life Due Date</label><input id="p-due-life" class="mini-input" placeholder="e.g. 22nd of each month" /></div>
+          <div><label class="mini-label">Auto Due Date</label><input id="p-due-auto" class="mini-input" /></div>
+          <div><label class="mini-label">Home Due Date</label><input id="p-due-home" class="mini-input" /></div>
+          <div><label class="mini-label">Life Due Date</label><input id="p-due-life" class="mini-input" /></div>
         </div>
       </div>
 
@@ -331,7 +330,7 @@
           <div><label class="mini-label">Approx. Monthly</label><input id="d-home-mo" class="mini-input" /></div>
           <div><label class="mini-label">Dec Page PDF Path</label><input id="d-home-pdf" class="mini-input" placeholder="downloads/home-dec.pdf" /></div>
           <div><label class="mini-label">Property Type</label><input id="d-home-type" class="mini-input" placeholder="Primary / Rental / Mobile Home" /></div>
-          <div><label class="mini-label">Roof Age</label><input id="d-home-roof" class="mini-input" placeholder="e.g. 6 Years" /></div>
+          <div><label class="mini-label">Roof Age</label><input id="d-home-roof" class="mini-input" /></div>
         </div>
         <div>
           <label class="mini-label">Home Coverages (One per line: Name | Limit | Deductible)</label>
@@ -403,125 +402,82 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ─── DEFAULT CLIENT TEMPLATE ────────────────────────────────────────────
-    function createDefaultClient(name = "Jordan Taylor") {
+    function createDefaultClient(name = "") {
+      const emptyTier = (tierKey, badge) => ({
+        tierKey,
+        badge,
+        name: "",
+        tagline: "",
+        monthly: 0,
+        quarterly: 0,
+        yearly: 0,
+        limits: "",
+        deductible: "",
+        included: [],
+        excluded: [],
+        addons: []
+      });
+
       return {
         id: "client-" + Date.now(),
         profile: {
-          password: "zenn123",
           name,
-          address: "412 Oak Ridge Ln, Charlotte, NC 28202",
-          mailingAddress: "Same as Physical Address",
-          email: "client@example.com",
-          phone: "(704) 555-0194",
-          memberSince: "December 2026",
-          approxMonthly: 285.00,
-          dueDates: [
-            { line: "Auto", day: "15th of each month" },
-            { line: "Home", day: "1st of each month" },
-            { line: "Life", day: "22nd of each month" }
-          ],
+          address: "",
+          mailingAddress: "",
+          email: "",
+          phone: "",
+          memberSince: "",
+          approxMonthly: 0,
+          dueDates: [],
           sections: {
-            auto: { label: "Auto", icon: "fa-car", percent: 100, statusText: "Declaration Page on File" },
-            home: { label: "Home", icon: "fa-house", percent: 50, statusText: "Basic Quote Info on File" },
-            life: { label: "Life", icon: "fa-heart-pulse", percent: 100, statusText: "Declaration Page on File" }
+            auto: { label: "Auto", icon: "fa-car", percent: 0, statusText: "No information on file" },
+            home: { label: "Home", icon: "fa-house", percent: 0, statusText: "No information on file" },
+            life: { label: "Life", icon: "fa-heart-pulse", percent: 0, statusText: "No information on file" }
           }
         },
         policies: {
           namedInsured: name,
-          garagingAddress: "412 Oak Ridge Ln, Charlotte, NC 28202",
+          garagingAddress: "",
           auto: {
-            id: "auto", title: "Auto Insurance Declarations", percent: 100, statusLabel: "Declaration Page on File",
-            carrier: "Progressive", policyNumber: "AZ-90482173", term: "06/15/2026 – 12/15/2026 (6 Months)",
-            monthlyApprox: "$148.00 / mo", dueDate: "15th of each month", decPdfPath: "downloads/auto-declarations.pdf",
-            drivers: [{ name, role: "Named Insured", status: "Active" }],
-            vehicles: [{ yearMakeModel: "2021 Honda CR-V EX", vin: "2HKRW1H55MH401928", ownership: "Financed", use: "Commute" }],
-            coverages: [
-              { name: "Bodily Injury Liability", limit: "$100,000 / $300,000", deductible: "None" },
-              { name: "Property Damage Liability", limit: "$100,000", deductible: "None" },
-              { name: "Comprehensive", limit: "Actual Cash Value", deductible: "$500" },
-              { name: "Collision", limit: "Actual Cash Value", deductible: "$500" }
-            ],
-            notes: ["Multi-policy bundle discount applied"]
+            id: "auto", title: "Auto Insurance Declarations", percent: 0, statusLabel: "No policy on file",
+            carrier: "", policyNumber: "", term: "", monthlyApprox: "", dueDate: "", decPdfPath: "",
+            drivers: [], vehicles: [], coverages: [], notes: []
           },
           home: {
-            id: "home", title: "Homeowners Declarations", percent: 50, statusLabel: "Basic Quote Info on File",
-            carrier: "Pending / Quote Stage", policyNumber: "In Progress", term: "12-Month Policy Term",
-            monthlyApprox: "$137.00 / mo", dueDate: "1st of each month", decPdfPath: "",
-            propertyDetails: [
-              { label: "Property Type", value: "Primary Home" },
-              { label: "Roof Age", value: "6 Years" }
-            ],
-            coverages: [
-              { name: "Coverage A — Dwelling", limit: "$325,000", deductible: "$1,000" },
-              { name: "Coverage C — Personal Property", limit: "$162,500", deductible: "$1,000" },
-              { name: "Water Backup", limit: "$5,000", deductible: "$1,000" }
-            ],
-            notes: []
+            id: "home", title: "Homeowners Declarations", percent: 0, statusLabel: "No policy on file",
+            carrier: "", policyNumber: "", term: "", monthlyApprox: "", dueDate: "", decPdfPath: "",
+            propertyDetails: [], coverages: [], notes: []
           },
           life: {
-            id: "life", title: "Life Insurance Declarations", percent: 100, statusLabel: "Declaration Page on File",
-            policyType: "IUL", carrier: "National Life Group", policyNumber: "LF-7782904",
-            deathBenefit: "$250,000", termLength: "Permanent (Lifetime)", monthlyApprox: "$165.00 / mo",
-            dueDate: "22nd of each month", decPdfPath: "downloads/life-declarations.pdf",
-            interestRate: "6.50% Est. Annual", floorCap: "0% Floor / 10.5% Cap (S&P 500)",
-            cashValue: "$14,820", borrowAmount: "$12,590", loanDetails: "Participating / Tax-Advantaged Loan Access",
-            surrenderValue: "$13,100", isConvertible: "N/A (Already Permanent)", conversionDeadline: "N/A",
-            beneficiaries: [{ name: "Primary Beneficiary", relation: "Primary (100%)" }],
-            coverages: [
-              { name: "Base Death Benefit", limit: "$250,000", detail: "Income-tax-free to beneficiary" },
-              { name: "Terminal / Chronic / Critical Riders", limit: "Included", detail: "Living Benefits" }
-            ],
-            notes: ["0% market loss floor protects accumulated cash value."]
+            id: "life", title: "Life Insurance Declarations", percent: 0, statusLabel: "No policy on file",
+            policyType: "", carrier: "", policyNumber: "", deathBenefit: "", termLength: "",
+            monthlyApprox: "", dueDate: "", decPdfPath: "", interestRate: "", floorCap: "",
+            cashValue: "", borrowAmount: "", loanDetails: "", surrenderValue: "",
+            isConvertible: "", conversionDeadline: "", beneficiaries: [], coverages: [], notes: []
           }
         },
         quotes: {
           clientName: name,
           auto: {
-            subtitle: "2021 Honda CR-V EX • Progressive",
-            pdfPath: "downloads/auto-quote-comparison.pdf",
-            tiers: [
-              { tierKey: "top", badge: "Top Tier", name: "Full Coverage", tagline: "No matter what happens, this car is covered.", monthly: 188, quarterly: 552, yearly: 2160, limits: "100/300/100 Limits", deductible: "$500 Deductible", included: ["100/300/100 Liability", "Comp & Collision", "Rental & Roadside"], excluded: [], addons: [] },
-              { tierKey: "standard", badge: "Standard", name: "Standard Coverage", tagline: "Solid protection without extras.", monthly: 148, quarterly: 435, yearly: 1705, limits: "50/100/50 Limits", deductible: "$1,000 Deductible", included: ["50/100/50 Liability", "Comp & Collision"], excluded: ["Rental Car", "Roadside"], addons: [{ label: "Add Rental", diff: "+$14 / mo" }, { label: "Add Roadside", diff: "+$8 / mo" }] },
-              { tierKey: "basic", badge: "Basic", name: "Basic Liability", tagline: "State-minimum legal protection only.", monthly: 92, quarterly: 270, yearly: 1060, limits: "State Minimum", deductible: "No Comp / Coll", included: ["Liability Only"], excluded: ["Own Vehicle Repairs", "Rental"], addons: [] }
-            ]
+            subtitle: "", pdfPath: "",
+            tiers: [emptyTier("top", "Top Tier"), emptyTier("standard", "Standard"), emptyTier("basic", "Basic")]
           },
           home: {
-            subtitle: "Primary Home Comparison",
-            pdfPath: "downloads/home-quote-comparison.pdf",
-            tiers: [
-              { tierKey: "top", badge: "Top Tier", name: "Max Protection", tagline: "Max coverage, earthquake, jewelry, pools & dogs.", monthly: 215, quarterly: 635, yearly: 2490, limits: "Max Dwelling + Full Contents", deductible: "$1,000 Deductible", included: ["Max Dwelling", "Water Backup ($25k)", "Earthquake & Jewelry Addenda", "Detached Buildings, Pools & Dogs"], excluded: [], addons: [] },
-              { tierKey: "standard", badge: "Standard", name: "Standard Home", tagline: "Bare-min personal property + $5k water backup.", monthly: 142, quarterly: 420, yearly: 1650, limits: "Home Value + Bare Min", deductible: "$1,500 Deductible", included: ["Slightly Above Home Value", "Personal Property (Bare Min)", "Water Backup ($5,000)"], excluded: ["Addendums", "Earthquake"], addons: [{ label: "Add Jewelry ($5k)", diff: "+$12 / mo" }, { label: "Upgrade Water Backup", diff: "+$9 / mo" }] },
-              { tierKey: "basic", badge: "Basic", name: "Basic Fire Policy", tagline: "Fire-only protection.", monthly: 89, quarterly: 264, yearly: 1030, limits: "Fire Only", deductible: "$2,500 Deductible", included: ["Fire & Lightning"], excluded: ["Water Backup", "Addendums"], addons: [] }
-            ]
+            subtitle: "", pdfPath: "",
+            tiers: [emptyTier("top", "Top Tier"), emptyTier("standard", "Standard"), emptyTier("basic", "Basic")]
           },
           life: {
             finalExpense: {
-              subtitle: "Permanent Whole Life • Rate locked for life",
-              pdfPath: "downloads/final-expense-quotes.pdf",
-              tiers: [
-                { tierKey: "top", badge: "$50,000", name: "Large & Memorial ($50k)", tagline: "Full celebration & extra for family.", monthly: 118, quarterly: 348, yearly: 1365, included: ["$50,000 Tax-Free Benefit", "Rate Locked for Life"], accidentalDiff: "+$11 / mo", accidentalTotal: "$129 / mo with Accidental" },
-                { tierKey: "standard", badge: "$25,000", name: "Standard Service ($25k)", tagline: "Traditional funeral & bills.", monthly: 64, quarterly: 189, yearly: 740, included: ["$25,000 Tax-Free Benefit", "Rate Locked for Life"], accidentalDiff: "+$6 / mo", accidentalTotal: "$70 / mo with Accidental" },
-                { tierKey: "basic", badge: "$10,000", name: "Small Service ($10k)", tagline: "Simple service or cremation.", monthly: 32, quarterly: 95, yearly: 370, included: ["$10,000 Tax-Free Benefit", "Rate Locked for Life"], accidentalDiff: "+$4 / mo", accidentalTotal: "$36 / mo with Accidental" }
-              ]
+              subtitle: "", pdfPath: "",
+              tiers: [emptyTier("top", "Option 1"), emptyTier("standard", "Option 2"), emptyTier("basic", "Option 3")]
             },
             incomeReplacement: {
-              subtitle: "Convertible Term Options",
-              pdfPath: "downloads/income-replacement-quotes.pdf",
-              tiers: [
-                { tierKey: "top", badge: "10x Income", name: "10x Replacement", tagline: "10 full years of income.", monthly: 68, quarterly: 201, yearly: 785, limits: "$520,000", deductible: "Convertible: Yes", included: ["10x Income Protection", "Living Benefits"], accidentalDiff: "+$12 / mo", accidentalTotal: "$80 / mo with Accidental" },
-                { tierKey: "standard", badge: "5x Income", name: "5x Replacement", tagline: "5 years of breathing room.", monthly: 41, quarterly: 121, yearly: 472, limits: "$260,000", deductible: "Convertible: Yes", included: ["5x Income Protection", "Living Benefits"], accidentalDiff: "+$8 / mo", accidentalTotal: "$49 / mo with Accidental" },
-                { tierKey: "basic", badge: "3x Income", name: "3x Replacement", tagline: "3-year safety net.", monthly: 29, quarterly: 86, yearly: 334, limits: "$156,000", deductible: "Convertible: Yes", included: ["3x Income Protection", "Living Benefits"], accidentalDiff: "+$6 / mo", accidentalTotal: "$35 / mo with Accidental" }
-              ]
+              subtitle: "", pdfPath: "",
+              tiers: [emptyTier("top", "Option 1"), emptyTier("standard", "Option 2"), emptyTier("basic", "Option 3")]
             },
             wealth: {
-              subtitle: "IUL & Fixed Indexed Annuities • Focus on Build-Up",
-              pdfPath: "downloads/wealth-buildup-quotes.pdf",
-              tiers: [
-                { tierKey: "top", badge: "Annuity • Max", name: "Fixed Indexed Annuity", tagline: "Max retirement payout & 0% floor.", monthly: 500, quarterly: 1500, yearly: 6000, interestRate: "7.2% Est. • 0% Floor", buildupHighlight: "20-Yr Est. Build-Up: ~$258,000", payouts: { yr5: "$2,850 / yr", yr10: "$7,400 / yr", yr20: "$21,600 / yr" }, included: ["0% Market Loss Floor", "Lifetime Yearly Payout Option"] },
-                { tierKey: "standard", badge: "IUL • Growth", name: "Wealth Builder IUL", tagline: "Tax-free cash value + borrow access.", monthly: 300, quarterly: 900, yearly: 3600, interestRate: "6.5% Est. • 0% Floor", buildupHighlight: "20-Yr Est. Cash Value: ~$134,000", payouts: { yr5: "$1,450 / yr", yr10: "$4,200 / yr", yr20: "$13,800 / yr" }, included: ["Borrowable Cash Value", "Permanent Life + Living Benefits"] },
-                { tierKey: "basic", badge: "Annuity • Starter", name: "Starter Growth Annuity", tagline: "Steady tax-deferred build-up.", monthly: 175, quarterly: 525, yearly: 2100, interestRate: "6.2% Est. • 0% Floor", buildupHighlight: "20-Yr Est. Build-Up: ~$84,500", payouts: { yr5: "$950 / yr", yr10: "$2,550 / yr", yr20: "$7,900 / yr" }, included: ["Tax-Deferred Growth", "Flexible Payout Start"] }
-              ]
+              subtitle: "", pdfPath: "",
+              tiers: [emptyTier("top", "Option 1"), emptyTier("standard", "Option 2"), emptyTier("basic", "Option 3")]
             }
           }
         }
@@ -538,7 +494,7 @@
         try { clients = JSON.parse(raw); } catch (e) { clients = []; }
       }
       if (!clients.length) {
-        clients = [createDefaultClient("Jordan Taylor")];
+        clients = [createDefaultClient()];
       }
       const savedActive = localStorage.getItem("agentzenn_active_id");
       activeId = clients.some(c => c.id === savedActive) ? savedActive : clients[0].id;
@@ -592,7 +548,6 @@
 
       // Tab 1: Profile
       document.getElementById("p-name").value = p.name || "";
-      document.getElementById("p-password").value = p.password || "zenn123";
       document.getElementById("p-email").value = p.email || "";
       document.getElementById("p-phone").value = p.phone || "";
       document.getElementById("p-address").value = p.address || "";
@@ -654,7 +609,7 @@
           <div class="sub-heading">
             <span>${title}</span>
             <div style="display:flex; gap:8px; flex-wrap:wrap; width: 100%; max-width: 520px;">
-              <input id="qsub-${groupId}" class="mini-input" style="flex:1;" value="${subtitle || ""}" placeholder="Subtitle (e.g. Vehicle / Carrier)" />
+              <input id="qsub-${groupId}" class="mini-input" style="flex:1;" value="${subtitle || ""}" placeholder="Subtitle" />
               <input id="qpdf-${groupId}" class="mini-input" style="flex:1;" value="${pdfPath || ""}" placeholder="downloads/quote.pdf" />
             </div>
           </div>
@@ -730,7 +685,6 @@
 
       // 1. Save Profile
       p.name = document.getElementById("p-name").value.trim() || "Client";
-      p.password = document.getElementById("p-password").value.trim() || "zenn123";
       p.email = document.getElementById("p-email").value.trim();
       p.phone = document.getElementById("p-phone").value.trim();
       p.address = document.getElementById("p-address").value.trim();

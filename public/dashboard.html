@@ -110,6 +110,7 @@
       }
     }
   </style>
+  <script src="/member-data.js" defer></script>
   <script src="/aichat.js" defer></script>
 </head>
 <body>
@@ -418,45 +419,19 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ─── CLIENT DATA (Swap this block for live API fetch later) ─────────────
-    // Completion levels per section:
-    //   100 = Dec page uploaded/downloaded OR full coverage fill-in complete
-    //    50 = Basic info needed for a quote
-    //    25 = Some info, not enough to complete a quote
-    //     0 = Nothing on file OR "Wish not to complete at this time"
     const clientProfile = {
-      password: "zenn123", // Demo password for Show/Hide reveal
-      name: "Jordan Taylor",
-      address: "412 Oak Ridge Ln, Charlotte, NC 28202",
-      mailingAddress: "Same as Physical Address",
-      email: "jordan.taylor@example.com",
-      phone: "(704) 555-0194",
-      memberSince: "December 2026",
-      approxMonthly: 285.00,
-      dueDates: [
-        { line: "Auto", day: "15th of each month" },
-        { line: "Home", day: "1st of each month" },
-        { line: "Life", day: "22nd of each month" }
-      ],
+      name: "",
+      address: "",
+      mailingAddress: "",
+      email: "",
+      phone: "",
+      memberSince: "",
+      approxMonthly: 0,
+      dueDates: [],
       sections: {
-        auto: {
-          label: "Auto",
-          icon: "fa-car",
-          percent: 100, // 100 | 50 | 25 | 0
-          statusText: "Declaration Page on File"
-        },
-        home: {
-          label: "Home",
-          icon: "fa-house",
-          percent: 50,
-          statusText: "Basic Quote Info on File"
-        },
-        life: {
-          label: "Life",
-          icon: "fa-heart-pulse",
-          percent: 0,
-          statusText: "Wish not to complete at this time"
-        }
+        auto: { label: "Auto", icon: "fa-car", percent: 0, statusText: "No information on file" },
+        home: { label: "Home", icon: "fa-house", percent: 0, statusText: "No information on file" },
+        life: { label: "Life", icon: "fa-heart-pulse", percent: 0, statusText: "No information on file" }
       }
     };
 
@@ -548,16 +523,34 @@
       }
     }
 
-    function verifyPassword(e) {
+    async function verifyPassword(e) {
       e.preventDefault();
       const entered = document.getElementById("reveal-pwd-input").value;
-      if (entered === clientProfile.password) {
-        isInfoRevealed = true;
-        updateSensitiveFields();
-        closeModal("password-modal");
-        showToast("Profile info unlocked.");
-      } else {
+      try {
+        const response = await fetch("/api/auth/verify-reveal", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${window.AgentZennMember.getToken()}`
+          },
+          body: JSON.stringify({ password: entered })
+        });
+        const data = await response.json().catch(() => ({}));
+
+        if (response.ok && data.valid) {
+          isInfoRevealed = true;
+          updateSensitiveFields();
+          closeModal("password-modal");
+          showToast("Profile info unlocked.");
+        } else {
+          document.getElementById("pwd-error").style.display = "block";
+          document.getElementById("pwd-error").textContent =
+            data.error || "Incorrect password. Try again.";
+        }
+      } catch (error) {
         document.getElementById("pwd-error").style.display = "block";
+        document.getElementById("pwd-error").textContent =
+          "Unable to verify your password. Please try again.";
       }
     }
 
@@ -594,10 +587,17 @@
       t.style.display = "block";
       setTimeout(() => { t.style.display = "none"; }, 2800);
     }
-const _live = JSON.parse(localStorage.getItem("agentzenn_live_client") || "null");
-if (_live?.profile) Object.assign(clientProfile, _live.profile);
-    // Boot
-    renderDashboard();
+    async function initDashboard() {
+      try {
+        const member = await window.AgentZennMember.loadMemberData();
+        Object.assign(clientProfile, member.profile);
+        renderDashboard();
+      } catch (error) {
+        showToast(error.message);
+      }
+    }
+
+    initDashboard();
   </script>
 </body>
 </html>
