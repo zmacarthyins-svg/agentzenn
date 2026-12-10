@@ -787,3 +787,74 @@ body {
     text-align: center;
   }
 }
+
+/* All controls that act as buttons use the same blue treatment. */
+button,
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+.btn,
+.btn-emerald,
+.btn-outline,
+.btn-sm,
+.btn-icon,
+.qa-item,
+.tab-pill,
+.filter-pill,
+.sub-pill,
+.auth-tab,
+.link-btn,
+.faq-q,
+.tab-btn,
+.action {
+  background: var(--cyan) !important;
+  border-color: var(--cyan) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px var(--cyan-glow) !important;
+}
+
+button:hover,
+input[type="button"]:hover,
+input[type="submit"]:hover,
+input[type="reset"]:hover,
+.btn:hover,
+.btn-emerald:hover,
+.btn-outline:hover,
+.btn-sm:hover,
+.btn-icon:hover,
+.qa-item:hover,
+.tab-pill:hover,
+.filter-pill:hover,
+.sub-pill:hover,
+.auth-tab:hover,
+.link-btn:hover,
+.faq-q:hover,
+.tab-btn:hover,
+.action:hover {
+  background: #0369a1 !important;
+  border-color: #0369a1 !important;
+  color: #ffffff !important;
+}
+
+button:active,
+input[type="button"]:active,
+input[type="submit"]:active,
+input[type="reset"]:active,
+.btn:active,
+.btn-emerald:active,
+.btn-outline:active,
+.btn-sm:active,
+.btn-icon:active,
+.qa-item:active,
+.tab-pill:active,
+.filter-pill:active,
+.sub-pill:active,
+.auth-tab:active,
+.link-btn:active,
+.faq-q:active,
+.tab-btn:active,
+.action:active {
+  background: #075985 !important;
+  border-color: #075985 !important;
+  color: #ffffff !important;
+}
