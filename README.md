@@ -25,8 +25,8 @@ file with:
 
 The server initializes its database tables before accepting requests. `/admin.html`
 requires the dedicated admin username/password configured by `ADMIN_USERNAME`
-and `ADMIN_PASSWORD`. The login can be changed from the portal's **Change Login**
-button. Creating a client from the admin portal creates a
+and `ADMIN_PASSWORD`. Update these values through Render and redeploy. Creating
+a client from the admin portal creates a
 client account, generates a temporary password, and emails it through Resend.
 Admins can upload a PDF, JSON, TXT, or CSV declaration to extract auto, home,
 and life policy fields into the declarations editor. Extracted values are

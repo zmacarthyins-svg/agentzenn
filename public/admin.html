@@ -190,9 +190,6 @@
         <button type="button" class="btn btn-outline" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem;" onclick="signOutAdmin()">
           <i class="fa-solid fa-right-from-bracket me-1"></i> Sign Out
         </button>
-        <button type="button" class="btn btn-outline" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem;" onclick="changeAdminCredentials()">
-          <i class="fa-solid fa-key me-1"></i> Change Login
-        </button>
       </div>
     </div>
   </header>
@@ -1022,32 +1019,6 @@
     function signOutAdmin() {
       ["token", "az_token", "agentzenn_token"].forEach(key => localStorage.removeItem(key));
       window.location.href = "auth.html?return=admin.html";
-    }
-
-    async function changeAdminCredentials() {
-      const username = prompt("New admin username:");
-      if (!username || !username.trim()) return;
-      const password = prompt("New admin password (at least 8 characters):");
-      if (!password) return;
-      const token = localStorage.getItem("az_token") || localStorage.getItem("token") || localStorage.getItem("agentzenn_token");
-
-      try {
-        const res = await fetch("/api/admin/credentials", {
-          method: "PUT",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ username: username.trim(), password })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || "Unable to update admin login.");
-
-        showToast(`Admin username changed to ${data.username}. Sign in again with the new password.`);
-        signOutAdmin();
-      } catch (err) {
-        showToast(err.message);
-      }
     }
 
     async function requireAdminSession() {

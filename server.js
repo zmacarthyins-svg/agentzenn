@@ -331,39 +331,6 @@ app.get("/api/admin/session", requireAdmin, async (req, res) => {
   res.json({ username: req.user.username, role: "admin" });
 });
 
-app.put("/api/admin/credentials", requireAdmin, async (req, res) => {
-  try {
-    const username = typeof req.body.username === "string" ? req.body.username.trim().toLowerCase() : "";
-    const password = typeof req.body.password === "string" ? req.body.password : "";
-
-    if (!username || username.length < 3) {
-      return res.status(400).json({ error: "Username must be at least 3 characters." });
-    }
-    if (!/^[a-z0-9_.-]+$/i.test(username)) {
-      return res.status(400).json({ error: "Use only letters, numbers, dots, underscores, or hyphens." });
-    }
-    if (password.length < 8) {
-      return res.status(400).json({ error: "Password must be at least 8 characters." });
-    }
-
-    const passwordHash = await bcrypt.hash(password, 10);
-    await pool.query(
-      `UPDATE admin_credentials
-       SET username = $1, password_hash = $2, updated_at = NOW()
-       WHERE id = 1`,
-      [username, passwordHash]
-    );
-
-    res.json({ success: true, username });
-  } catch (err) {
-    if (err.code === "23505") {
-      return res.status(409).json({ error: "That username is already in use." });
-    }
-    console.error("Admin credentials update error:", err);
-    res.status(500).json({ error: "Unable to update admin credentials." });
-  }
-});
-
 // ─── 3. SIGN UP, SIGN IN & 2-STEP VERIFICATION ROUTES ───────────────────────
 app.post("/api/auth/signup", async (req, res) => {
   try {
