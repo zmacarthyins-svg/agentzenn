@@ -25,7 +25,7 @@ const JWT_SECRET = process.env.JWT_SECRET;
 const ADMIN_SECRET = process.env.ADMIN_SECRET;
 const OPENAI_MODEL = process.env.OPENAI_MODEL || "openai/gpt-oss-20b";
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "Agent Zenn <onboarding@resend.dev>";
+const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "Agent Zenn <admin@agentzenn.com>";
 
 const AGENT_ZENN_PROMPT = `You are Agent Zenn’s AI assistant. Calm, friendly, clear. Explain insurance concepts in plain English with light dry humor. You are not licensed. Do not give binding or state-specific legal advice. When unsure, ask a clarifying question and suggest speaking with a licensed agent.`;
 
