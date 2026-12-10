@@ -36,7 +36,7 @@
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 14px;
       font-weight: 600;
-      cursor: pointer;
+      cursor: grab;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
       transition: transform 0.15s ease, background 0.15s ease;
       touch-action: none;
@@ -173,6 +173,7 @@
   btn.id = "az-chat-btn";
   btn.type = "button";
   btn.textContent = "Ask Agent Zenn";
+  btn.title = "Drag to move, click to open";
 
   const box = document.createElement("div");
   box.id = "az-chat-box";
@@ -272,7 +273,7 @@
 
   restoreBubblePosition();
 
-  btn.addEventListener("pointerdown", (event) => {
+  function startBubbleDrag(event) {
     if (event.button !== 0) return;
 
     const position = getBubblePosition();
@@ -282,12 +283,14 @@
       offsetY: event.clientY - position.top
     };
     didDrag = false;
+    event.preventDefault();
     btn.setPointerCapture(event.pointerId);
-  });
+  }
 
-  btn.addEventListener("pointermove", (event) => {
+  function moveBubble(event) {
     if (!dragState || dragState.pointerId !== event.pointerId) return;
 
+    event.preventDefault();
     const position = getBubblePosition();
     const nextLeft = event.clientX - dragState.offsetX;
     const nextTop = event.clientY - dragState.offsetY;
@@ -298,22 +301,30 @@
 
     setBubblePosition(nextLeft, nextTop);
     positionChatBox();
-  });
+  }
 
-  btn.addEventListener("pointerup", (event) => {
+  function finishBubbleDrag(event) {
     if (!dragState || dragState.pointerId !== event.pointerId) return;
 
     btn.releasePointerCapture(event.pointerId);
     dragState = null;
     btn.classList.remove("az-dragging");
     saveBubblePosition();
-  });
+    window.setTimeout(() => {
+      didDrag = false;
+    }, 0);
+  }
 
-  btn.addEventListener("pointercancel", () => {
+  function cancelBubbleDrag() {
     dragState = null;
     didDrag = false;
     btn.classList.remove("az-dragging");
-  });
+  }
+
+  btn.addEventListener("pointerdown", startBubbleDrag);
+  window.addEventListener("pointermove", moveBubble, { passive: false });
+  window.addEventListener("pointerup", finishBubbleDrag);
+  window.addEventListener("pointercancel", cancelBubbleDrag);
 
   window.addEventListener("resize", () => {
     const position = getBubblePosition();
