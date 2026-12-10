@@ -39,10 +39,16 @@
       cursor: pointer;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
       transition: transform 0.15s ease, background 0.15s ease;
+      touch-action: none;
+      user-select: none;
     }
     #az-chat-btn:hover {
       background: #1f2937;
       transform: translateY(-1px);
+    }
+    #az-chat-btn.az-dragging {
+      cursor: grabbing;
+      transform: none;
     }
     #az-chat-box {
       display: none;
@@ -53,6 +59,7 @@
       width: 360px;
       max-width: calc(100vw - 32px);
       height: 480px;
+      max-height: calc(100vh - 16px);
       background: #ffffff;
       border: 1px solid #e5e7eb;
       border-radius: 14px;
@@ -197,6 +204,123 @@
   const input = document.getElementById("az-chat-input");
   const sendBtn = document.getElementById("az-chat-send");
   const messages = document.getElementById("az-chat-messages");
+  const positionStorageKey = "az_chat_bubble_position";
+  let dragState = null;
+  let didDrag = false;
+
+  function clamp(value, min, max) {
+    return Math.min(Math.max(value, min), Math.max(min, max));
+  }
+
+  function getBubblePosition() {
+    const rect = btn.getBoundingClientRect();
+    return { left: rect.left, top: rect.top };
+  }
+
+  function setBubblePosition(left, top) {
+    const rect = btn.getBoundingClientRect();
+    const maxLeft = window.innerWidth - rect.width;
+    const maxTop = window.innerHeight - rect.height;
+
+    btn.style.left = `${clamp(left, 0, maxLeft)}px`;
+    btn.style.top = `${clamp(top, 0, maxTop)}px`;
+    btn.style.right = "auto";
+    btn.style.bottom = "auto";
+  }
+
+  function positionChatBox() {
+    if (box.style.display !== "flex") return;
+
+    const bubbleRect = btn.getBoundingClientRect();
+    const boxWidth = box.offsetWidth;
+    const boxHeight = box.offsetHeight;
+    const gap = 12;
+    const left = bubbleRect.right + gap + boxWidth <= window.innerWidth
+      ? bubbleRect.right + gap
+      : clamp(bubbleRect.left - boxWidth - gap, 8, window.innerWidth - boxWidth - 8);
+    const top = clamp(
+      bubbleRect.bottom - boxHeight,
+      8,
+      window.innerHeight - boxHeight - 8
+    );
+
+    box.style.left = `${left}px`;
+    box.style.top = `${top}px`;
+    box.style.right = "auto";
+    box.style.bottom = "auto";
+  }
+
+  function restoreBubblePosition() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(positionStorageKey));
+      if (
+        saved &&
+        Number.isFinite(saved.left) &&
+        Number.isFinite(saved.top)
+      ) {
+        setBubblePosition(saved.left, saved.top);
+      }
+    } catch {
+      localStorage.removeItem(positionStorageKey);
+    }
+  }
+
+  function saveBubblePosition() {
+    const position = getBubblePosition();
+    localStorage.setItem(positionStorageKey, JSON.stringify(position));
+  }
+
+  restoreBubblePosition();
+
+  btn.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+
+    const position = getBubblePosition();
+    dragState = {
+      pointerId: event.pointerId,
+      offsetX: event.clientX - position.left,
+      offsetY: event.clientY - position.top
+    };
+    didDrag = false;
+    btn.setPointerCapture(event.pointerId);
+  });
+
+  btn.addEventListener("pointermove", (event) => {
+    if (!dragState || dragState.pointerId !== event.pointerId) return;
+
+    const position = getBubblePosition();
+    const nextLeft = event.clientX - dragState.offsetX;
+    const nextTop = event.clientY - dragState.offsetY;
+    if (Math.abs(nextLeft - position.left) > 2 || Math.abs(nextTop - position.top) > 2) {
+      didDrag = true;
+      btn.classList.add("az-dragging");
+    }
+
+    setBubblePosition(nextLeft, nextTop);
+    positionChatBox();
+  });
+
+  btn.addEventListener("pointerup", (event) => {
+    if (!dragState || dragState.pointerId !== event.pointerId) return;
+
+    btn.releasePointerCapture(event.pointerId);
+    dragState = null;
+    btn.classList.remove("az-dragging");
+    saveBubblePosition();
+  });
+
+  btn.addEventListener("pointercancel", () => {
+    dragState = null;
+    didDrag = false;
+    btn.classList.remove("az-dragging");
+  });
+
+  window.addEventListener("resize", () => {
+    const position = getBubblePosition();
+    setBubblePosition(position.left, position.top);
+    positionChatBox();
+  });
+
   const sessionId =
   localStorage.getItem("az_session_id") ||
   ("az_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9));
@@ -204,9 +328,17 @@ localStorage.setItem("az_session_id", sessionId);
   const history = [];
 
   btn.addEventListener("click", () => {
+    if (didDrag) {
+      didDrag = false;
+      return;
+    }
+
     const isOpen = box.style.display === "flex";
     box.style.display = isOpen ? "none" : "flex";
-    if (!isOpen) input.focus();
+    if (!isOpen) {
+      positionChatBox();
+      input.focus();
+    }
   });
 
   closeBtn.addEventListener("click", () => {
