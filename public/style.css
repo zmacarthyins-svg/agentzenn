@@ -858,3 +858,19 @@ input[type="reset"]:active,
   border-color: #075985 !important;
   color: #ffffff !important;
 }
+
+.link-btn,
+.link-btn:hover,
+.link-btn:active {
+  appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--cyan) !important;
+  padding: 0;
+  text-decoration: none;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}

@@ -157,10 +157,14 @@
     @media (max-width: 960px) {
       .tiers-edit-grid { grid-template-columns: 1fr; }
     }
+
+    body.admin-gate {
+      visibility: hidden;
+    }
   </style>
   <script src="/aichat.js" defer></script>
 </head>
-<body>
+<body class="admin-gate">
 
   <div class="bg"></div>
   <div class="bg bg2"></div>
@@ -183,6 +187,12 @@
         <a href="quotes.html" target="_blank" class="btn btn-outline" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem;">
           <i class="fa-solid fa-tags me-1"></i> Quotes
         </a>
+        <button type="button" class="btn btn-outline" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem;" onclick="signOutAdmin()">
+          <i class="fa-solid fa-right-from-bracket me-1"></i> Sign Out
+        </button>
+        <button type="button" class="btn btn-outline" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem;" onclick="changeAdminCredentials()">
+          <i class="fa-solid fa-key me-1"></i> Change Login
+        </button>
       </div>
     </div>
   </header>
@@ -200,6 +210,10 @@
       </div>
 
       <div class="admin-bar-group">
+        <label class="btn btn-outline" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem; cursor: pointer;">
+          <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Extract Policy Data
+          <input id="policy-upload" type="file" accept=".pdf,.json,.txt,.csv,application/pdf,text/plain,text/csv,application/json" onchange="extractPolicyData(this)" style="display: none;" />
+        </label>
         <label class="btn btn-outline" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem; cursor: pointer;">
           <i class="fa-solid fa-upload me-1"></i> Import JSON
           <input type="file" accept=".json" onchange="importClientFile(this)" style="display: none;" />
@@ -392,7 +406,7 @@
         <strong>Editing:</strong> <span id="editing-name-label" style="color: #38bdf8;">—</span>
         <span style="color: #94a3b8; font-size: 0.8rem; margin-left: 8px;">(Saves directly to consumer pages)</span>
       </div>
-      <button class="btn btn-emerald" onclick="saveCurrentClient()">
+      <button class="btn btn-emerald" onclick="saveCurrentClientFromButton()">
         <i class="fa-solid fa-floppy-disk me-2"></i> Save Client File
       </button>
     </div>
@@ -488,14 +502,30 @@
     let clients = [];
     let activeId = null;
 
-    function loadAll() {
-      const raw = localStorage.getItem("agentzenn_clients_db");
-      if (raw) {
-        try { clients = JSON.parse(raw); } catch (e) { clients = []; }
-      }
+    async function loadAll() {
+      const token = localStorage.getItem("az_token") || localStorage.getItem("token") || localStorage.getItem("agentzenn_token");
+      const res = await fetch("/api/admin/clients", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json().catch(() => []);
+      if (!res.ok) throw new Error(data.error || "Unable to load client accounts.");
+
+      clients = data.map(row => ({
+        ...row.client_data,
+        id: String(row.id),
+        profile: {
+          ...row.client_data.profile,
+          name: row.full_name,
+          email: row.email
+        }
+      }));
+
       if (!clients.length) {
-        clients = [createDefaultClient()];
+        document.getElementById("client-select").innerHTML = '<option value="">No client accounts</option>';
+        document.getElementById("editing-name-label").textContent = "No client selected";
+        return;
       }
+
       const savedActive = localStorage.getItem("agentzenn_active_id");
       activeId = clients.some(c => c.id === savedActive) ? savedActive : clients[0].id;
       syncActiveToConsumer();
@@ -529,16 +559,48 @@
       showToast("Switched to " + getActive().profile.name);
     }
 
-    function createNewClient() {
+    async function createNewClient() {
       const name = prompt("Enter the new client's full name:");
       if (!name || !name.trim()) return;
-      const nc = createDefaultClient(name.trim());
-      clients.push(nc);
-      activeId = nc.id;
-      syncActiveToConsumer();
-      populateClientSelect();
-      fillFormsFromClient(nc);
-      showToast("Created file for " + nc.profile.name);
+      const email = prompt("Enter the new client's email address:");
+      if (!email || !email.trim()) return;
+      const phone = prompt("Enter the new client's phone number (optional):") || "";
+      const token = localStorage.getItem("az_token") || localStorage.getItem("token") || localStorage.getItem("agentzenn_token");
+
+      try {
+        const res = await fetch("/api/admin/clients", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ name: name.trim(), email: email.trim(), phone: phone.trim() })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Unable to create the client account.");
+
+        const row = data.client;
+        const nc = {
+          ...row.client_data,
+          id: String(row.id),
+          profile: {
+            ...row.client_data.profile,
+            name: row.full_name,
+            email: row.email
+          }
+        };
+        clients.push(nc);
+        activeId = nc.id;
+        syncActiveToConsumer();
+        populateClientSelect();
+        fillFormsFromClient(nc);
+        window.alert(
+          `Account created for ${row.full_name}.\n\nTemporary password:\n${data.temporaryPassword}\n\nIt was also emailed to ${row.email}.`
+        );
+        showToast("Created account for " + row.full_name);
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     // ─── POPULATE FORMS ─────────────────────────────────────────────────────
@@ -598,6 +660,81 @@
 
       // Tab 3: Quotes Editor
       renderQuotesEditor(c.quotes);
+    }
+
+    function applyExtractedPolicies(policies) {
+      const c = getActive();
+      if (!c) throw new Error("Create or select a client before applying extracted data.");
+
+      const auto = policies.auto || {};
+      const home = policies.home || {};
+      const life = policies.life || {};
+      const mergeText = (extracted, existing) => extracted || existing || "";
+      const mergeArray = (extracted, existing) =>
+        Array.isArray(extracted) && extracted.length ? extracted : existing;
+
+      c.policies.auto = {
+        ...c.policies.auto,
+        carrier: mergeText(auto.carrier, c.policies.auto.carrier),
+        policyNumber: mergeText(auto.policyNumber, c.policies.auto.policyNumber),
+        term: mergeText(auto.term, c.policies.auto.term),
+        monthlyApprox: mergeText(auto.monthlyApprox, c.policies.auto.monthlyApprox),
+        vehicles: mergeArray(auto.vehicles, c.policies.auto.vehicles),
+        coverages: mergeArray(auto.coverages, c.policies.auto.coverages)
+      };
+      c.policies.home = {
+        ...c.policies.home,
+        carrier: mergeText(home.carrier, c.policies.home.carrier),
+        policyNumber: mergeText(home.policyNumber, c.policies.home.policyNumber),
+        monthlyApprox: mergeText(home.monthlyApprox, c.policies.home.monthlyApprox),
+        propertyDetails: mergeArray(home.propertyDetails, c.policies.home.propertyDetails),
+        coverages: mergeArray(home.coverages, c.policies.home.coverages)
+      };
+      c.policies.life = {
+        ...c.policies.life,
+        policyType: mergeText(life.policyType, c.policies.life.policyType),
+        carrier: mergeText(life.carrier, c.policies.life.carrier),
+        policyNumber: mergeText(life.policyNumber, c.policies.life.policyNumber),
+        deathBenefit: mergeText(life.deathBenefit, c.policies.life.deathBenefit),
+        monthlyApprox: mergeText(life.monthlyApprox, c.policies.life.monthlyApprox),
+        interestRate: mergeText(life.interestRate, c.policies.life.interestRate),
+        floorCap: mergeText(life.floorCap, c.policies.life.floorCap),
+        cashValue: mergeText(life.cashValue, c.policies.life.cashValue),
+        borrowAmount: mergeText(life.borrowAmount, c.policies.life.borrowAmount),
+        isConvertible: mergeText(life.isConvertible, c.policies.life.isConvertible),
+        conversionDeadline: mergeText(life.conversionDeadline, c.policies.life.conversionDeadline),
+        coverages: mergeArray(life.coverages, c.policies.life.coverages)
+      };
+
+      fillFormsFromClient(c);
+      switchTab("tab-details");
+      showToast("Extracted data added to the declarations forms. Review it before saving.");
+    }
+
+    async function extractPolicyData(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+
+      const token = localStorage.getItem("az_token") || localStorage.getItem("token") || localStorage.getItem("agentzenn_token");
+      const formData = new FormData();
+      formData.append("document", file);
+
+      try {
+        showToast("Extracting policy data...");
+        const res = await fetch("/api/admin/extract-policies", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+          body: formData
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Unable to extract policy data.");
+
+        applyExtractedPolicies(data.policies);
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        input.value = "";
+      }
     }
 
     // ─── RENDER 3-TIER QUOTES EDITOR ────────────────────────────────────────
@@ -677,8 +814,9 @@
       return (text || "").split("\n").map(l => l.trim()).filter(Boolean);
     }
 
-    function saveCurrentClient() {
+    async function saveCurrentClient() {
       const c = getActive();
+      if (!c) throw new Error("Create or select a client before saving.");
       const p = c.profile;
       const d = c.policies;
       const q = c.quotes;
@@ -804,12 +942,34 @@
 
       syncActiveToConsumer();
       populateClientSelect();
+
+      const token = localStorage.getItem("az_token") || localStorage.getItem("token") || localStorage.getItem("agentzenn_token");
+      const res = await fetch(`/api/admin/clients/${encodeURIComponent(c.id)}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ client_data: c })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Unable to save the client file.");
+
       showToast("Saved! Refresh Dashboard, Declarations, or Quotes to see updates.");
     }
 
+    function saveCurrentClientFromButton() {
+      saveCurrentClient().catch(err => showToast(err.message));
+    }
+
     // ─── EXPORT / IMPORT JSON ───────────────────────────────────────────────
-    function exportClientFile() {
-      saveCurrentClient();
+    async function exportClientFile() {
+      try {
+        await saveCurrentClient();
+      } catch (err) {
+        showToast(err.message);
+        return;
+      }
       const c = getActive();
       const safe = (c.profile.name || "client").toLowerCase().replace(/[^a-z0-9]+/g, "-");
       const blob = new Blob([JSON.stringify(c, null, 2)], { type: "application/json" });
@@ -859,7 +1019,63 @@
       setTimeout(() => { t.style.display = "none"; }, 3000);
     }
 
-    loadAll();
+    function signOutAdmin() {
+      ["token", "az_token", "agentzenn_token"].forEach(key => localStorage.removeItem(key));
+      window.location.href = "auth.html?return=admin.html";
+    }
+
+    async function changeAdminCredentials() {
+      const username = prompt("New admin username:");
+      if (!username || !username.trim()) return;
+      const password = prompt("New admin password (at least 8 characters):");
+      if (!password) return;
+      const token = localStorage.getItem("az_token") || localStorage.getItem("token") || localStorage.getItem("agentzenn_token");
+
+      try {
+        const res = await fetch("/api/admin/credentials", {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ username: username.trim(), password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Unable to update admin login.");
+
+        showToast(`Admin username changed to ${data.username}. Sign in again with the new password.`);
+        signOutAdmin();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function requireAdminSession() {
+      const token = localStorage.getItem("az_token") || localStorage.getItem("token") || localStorage.getItem("agentzenn_token");
+      if (!token) {
+        window.location.href = "auth.html?return=admin.html";
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/admin/session", {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || data.role !== "admin") {
+          window.location.href = "auth.html?return=admin.html&denied=1";
+          return;
+        }
+
+        document.body.classList.remove("admin-gate");
+        loadAll().catch(err => showToast(err.message));
+      } catch {
+        window.location.href = "auth.html?return=admin.html";
+      }
+    }
+
+    requireAdminSession();
   </script>
 </body>
 </html>

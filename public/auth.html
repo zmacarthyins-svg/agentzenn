@@ -31,6 +31,16 @@
       cursor: pointer; padding: 0; font-family: inherit; font-size: 0.85rem;
     }
     .link-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .forgot-link {
+      display: block; width: fit-content; margin: -0.35rem 0 1rem auto;
+    }
+    .help-link {
+      display: block; margin: 0.9rem auto 0; text-align: center;
+    }
+    .auth-help-link {
+      display: block; margin: 0.9rem auto 0; text-align: center;
+    }
+    textarea.form-input { resize: vertical; min-height: 96px; }
   </style>
   <script src="/aichat.js" defer></script>
 </head>
@@ -74,16 +84,55 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Email Address</label>
+          <label id="auth-email-label" class="form-label">Email Address</label>
           <input id="auth-email" type="email" class="form-input" placeholder="Email address" required />
         </div>
 
         <div class="form-group">
-          <label class="form-label">Password</label>
+          <label id="auth-password-label" class="form-label">Password</label>
           <input id="auth-password" type="password" class="form-input" placeholder="••••••••" required />
         </div>
 
+        <button type="button" class="link-btn forgot-link" onclick="showForgotPassword()">Forgot password?</button>
         <button id="submit-btn" type="submit" class="btn full-width">Sign In</button>
+        <button type="button" class="link-btn auth-help-link" onclick="showAccountHelp('auth')">Need Help? No access to email</button>
+      </form>
+
+      <!-- FORGOT PASSWORD: Email -->
+      <form id="forgot-form" style="display: none;" onsubmit="handleForgotPassword(event)">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input id="forgot-email" type="email" class="form-input" placeholder="Email address" required />
+        </div>
+        <button id="forgot-btn" type="submit" class="btn full-width">Send Reset Code</button>
+        <div class="verify-actions">
+          <button type="button" class="link-btn" onclick="backToAuth()">← Back to sign in</button>
+        </div>
+        <button type="button" class="link-btn help-link" onclick="showAccountHelp()">Need Help? No access to email</button>
+      </form>
+
+      <!-- ACCOUNT ACCESS HELP -->
+      <form id="help-form" style="display: none;" onsubmit="handleAccountHelp(event)">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input id="help-name" type="text" class="form-input" placeholder="Your full name" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input id="help-phone" type="tel" class="form-input" placeholder="Best number to reach you" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Account Email (Optional)</label>
+          <input id="help-account-email" type="email" class="form-input" placeholder="Email you use for your account" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">How Can We Help?</label>
+          <textarea id="help-details" class="form-input" placeholder="Tell us what happened and how to reach you." required></textarea>
+        </div>
+        <button id="help-btn" type="submit" class="btn full-width">Send Help Request</button>
+        <div class="verify-actions">
+          <button type="button" class="link-btn" onclick="backFromAccountHelp()">← Back</button>
+        </div>
       </form>
 
       <!-- STEP 2: 6-Digit Email Code Verification -->
@@ -109,12 +158,62 @@
           <button id="resend-btn" type="button" class="link-btn" onclick="handleResend()">Resend Code</button>
         </div>
       </form>
+
+      <!-- STEP 3: Create a New Password -->
+      <form id="reset-form" style="display: none;" onsubmit="handleResetPassword(event)">
+        <div class="form-group">
+          <label class="form-label">New Password</label>
+          <input id="new-password" type="password" minlength="8" autocomplete="new-password" class="form-input" placeholder="At least 8 characters" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm New Password</label>
+          <input id="confirm-password" type="password" minlength="8" autocomplete="new-password" class="form-input" placeholder="Re-enter your new password" required />
+        </div>
+        <button id="reset-btn" type="submit" class="btn full-width">Create New Password</button>
+      </form>
     </div>
   </main>
 
   <script>
     let mode = "login";
     let pendingEmail = "";
+    let verificationPurpose = "login";
+    let resetToken = "";
+    let accountHelpOrigin = "auth";
+    const params = new URLSearchParams(window.location.search);
+    const adminRequested = params.get("return") === "admin.html";
+
+    function completeSignIn(data) {
+      if (adminRequested && data.user?.role !== "admin") {
+        ["token", "az_token", "agentzenn_token"].forEach(key => localStorage.removeItem(key));
+        showError("This account does not have admin access.");
+        return;
+      }
+
+      ["token", "az_token", "agentzenn_token"].forEach(key => localStorage.removeItem(key));
+      localStorage.setItem("az_token", data.token);
+      window.location.href = adminRequested ? "admin.html" : "dashboard.html";
+    }
+
+    if (adminRequested) {
+      document.querySelector("h1").textContent = "Admin Sign In";
+      document.getElementById("auth-subtitle").textContent = "Sign in with an authorized Agent Zenn admin account.";
+      document.getElementById("auth-tabs").style.display = "none";
+      document.querySelector(".auth-help-link").style.display = "none";
+      document.querySelector(".forgot-link").style.display = "none";
+      document.getElementById("auth-email-label").textContent = "Username";
+      document.getElementById("auth-email").type = "text";
+      document.getElementById("auth-email").autocomplete = "username";
+      document.getElementById("auth-email").placeholder = "Username";
+      document.getElementById("auth-password").autocomplete = "current-password";
+      if (params.get("denied") === "1") {
+        showError("Your account does not have admin access.");
+      }
+    }
+
+    if (window.location.protocol === "file:") {
+      showError("Open this page through the running Agent Zenn server (for example, http://localhost:3000/auth.html?return=admin.html), not directly from your computer.");
+    }
 
     function showError(msg) {
       const errBox = document.getElementById("auth-error");
@@ -143,14 +242,19 @@
       document.getElementById("tab-signup").classList.toggle("active", m === "signup");
       document.getElementById("signup-fields").style.display = m === "signup" ? "block" : "none";
       document.getElementById("auth-name").required = (m === "signup");
+      document.querySelector(".forgot-link").style.display = m === "login" ? "block" : "none";
+      document.querySelector(".auth-help-link").style.display = m === "login" ? "block" : "none";
       document.getElementById("submit-btn").textContent = m === "signup" ? "Create Free Account" : "Sign In";
       clearMessages();
     }
 
-    function showVerifyStep(email, message) {
+    function showVerifyStep(email, message, purpose = "login") {
       pendingEmail = email;
+      verificationPurpose = purpose;
       document.getElementById("auth-tabs").style.display = "none";
       document.getElementById("auth-form").style.display = "none";
+      document.getElementById("forgot-form").style.display = "none";
+      document.getElementById("help-form").style.display = "none";
       document.getElementById("verify-form").style.display = "block";
       document.getElementById("auth-subtitle").textContent = `Enter the 6-digit code sent to ${email}`;
       document.getElementById("auth-code").value = "";
@@ -160,11 +264,46 @@
 
     function backToAuth() {
       pendingEmail = "";
+      verificationPurpose = "login";
+      resetToken = "";
       document.getElementById("verify-form").style.display = "none";
+      document.getElementById("forgot-form").style.display = "none";
+      document.getElementById("help-form").style.display = "none";
+      document.getElementById("reset-form").style.display = "none";
       document.getElementById("auth-tabs").style.display = "grid";
       document.getElementById("auth-form").style.display = "block";
       document.getElementById("auth-subtitle").textContent = "Access your personal coverage file & quotes.";
       clearMessages();
+    }
+
+    function showForgotPassword() {
+      document.getElementById("auth-tabs").style.display = "none";
+      document.getElementById("auth-form").style.display = "none";
+      document.getElementById("forgot-form").style.display = "block";
+      document.getElementById("auth-subtitle").textContent = "Enter your email to receive a password reset code.";
+      document.getElementById("forgot-email").value = document.getElementById("auth-email").value.trim();
+      document.getElementById("forgot-email").focus();
+      clearMessages();
+    }
+
+    function showAccountHelp(origin = "forgot") {
+      accountHelpOrigin = origin;
+      document.getElementById("auth-tabs").style.display = "none";
+      document.getElementById("auth-form").style.display = "none";
+      document.getElementById("forgot-form").style.display = "none";
+      document.getElementById("help-form").style.display = "block";
+      document.getElementById("auth-subtitle").textContent = "Tell us how to reach you so we can help restore account access.";
+      document.getElementById("help-account-email").value = document.getElementById("forgot-email").value.trim();
+      document.getElementById("help-name").focus();
+      clearMessages();
+    }
+
+    function backFromAccountHelp() {
+      if (accountHelpOrigin === "forgot") {
+        showForgotPassword();
+        return;
+      }
+      backToAuth();
     }
 
     async function handleAuth(e) {
@@ -176,9 +315,13 @@
       submitBtn.disabled = true;
       submitBtn.textContent = "Please wait...";
 
-      const endpoint = mode === "signup" ? "/api/auth/signup" : "/api/auth/login";
+      const endpoint = adminRequested
+        ? "/api/admin/login"
+        : (mode === "signup" ? "/api/auth/signup" : "/api/auth/login");
       const payload = {
-        email: document.getElementById("auth-email").value.trim(),
+        ...(adminRequested
+          ? { username: document.getElementById("auth-email").value.trim() }
+          : { email: document.getElementById("auth-email").value.trim() }),
         password: document.getElementById("auth-password").value
       };
       if (mode === "signup") {
@@ -204,11 +347,7 @@
           return;
         }
 
-        if (data.token) {
-          ["token", "az_token", "agentzenn_token"].forEach(key => localStorage.removeItem(key));
-          localStorage.setItem("az_token", data.token);
-          window.location.href = "dashboard.html";
-        }
+        if (data.token) completeSignIn(data);
       } catch {
         showError("Cannot reach server. Make sure Node is running.");
       } finally {
@@ -228,7 +367,10 @@
       const code = document.getElementById("auth-code").value.trim();
 
       try {
-        const res = await fetch("/api/auth/verify-code", {
+        const endpoint = verificationPurpose === "reset"
+          ? "/api/auth/verify-reset-code"
+          : "/api/auth/verify-code";
+        const res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email: pendingEmail, code })
@@ -240,9 +382,19 @@
           return;
         }
 
-        ["token", "az_token", "agentzenn_token"].forEach(key => localStorage.removeItem(key));
-        localStorage.setItem("az_token", data.token);
-        window.location.href = "dashboard.html";
+        if (verificationPurpose === "reset") {
+          resetToken = data.resetToken;
+          document.getElementById("verify-form").style.display = "none";
+          document.getElementById("reset-form").style.display = "block";
+          document.getElementById("auth-subtitle").textContent = "Create a new password for your account.";
+          document.getElementById("new-password").value = "";
+          document.getElementById("confirm-password").value = "";
+          document.getElementById("new-password").focus();
+          showSuccess("Code verified. Choose your new password.");
+          return;
+        }
+
+        completeSignIn(data);
       } catch {
         showError("Cannot reach server. Please try again.");
       } finally {
@@ -278,6 +430,111 @@
       } finally {
         resendBtn.disabled = false;
         resendBtn.textContent = "Resend Code";
+      }
+    }
+
+    async function handleForgotPassword(e) {
+      e.preventDefault();
+      clearMessages();
+
+      const forgotBtn = document.getElementById("forgot-btn");
+      forgotBtn.disabled = true;
+      forgotBtn.textContent = "Sending...";
+
+      const email = document.getElementById("forgot-email").value.trim();
+      try {
+        const res = await fetch("/api/auth/forgot-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showError(data.error || "Unable to send a reset code.");
+          return;
+        }
+
+        async function handleAccountHelp(e) {
+          e.preventDefault();
+          clearMessages();
+
+          const helpBtn = document.getElementById("help-btn");
+          helpBtn.disabled = true;
+          helpBtn.textContent = "Sending...";
+
+          const payload = {
+            fullName: document.getElementById("help-name").value.trim(),
+            phone: document.getElementById("help-phone").value.trim(),
+            accountEmail: document.getElementById("help-account-email").value.trim(),
+            details: document.getElementById("help-details").value.trim()
+          };
+
+          try {
+            const res = await fetch("/api/auth/account-help", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              showError(data.error || "Unable to send your help request.");
+              return;
+            }
+
+            document.getElementById("help-form").reset();
+            showSuccess(data.message || "Your help request was sent.");
+          } catch {
+            showError("Cannot reach server. Please try again.");
+          } finally {
+            helpBtn.disabled = false;
+            helpBtn.textContent = "Send Help Request";
+          }
+        }
+        showVerifyStep(data.email || email, data.message, "reset");
+      } catch {
+        showError("Cannot reach server. Please try again.");
+      } finally {
+        forgotBtn.disabled = false;
+        forgotBtn.textContent = "Send Reset Code";
+      }
+    }
+
+    async function handleResetPassword(e) {
+      e.preventDefault();
+      clearMessages();
+
+      const password = document.getElementById("new-password").value;
+      const confirmation = document.getElementById("confirm-password").value;
+      if (password !== confirmation) {
+        showError("Passwords do not match.");
+        return;
+      }
+
+      const resetBtn = document.getElementById("reset-btn");
+      resetBtn.disabled = true;
+      resetBtn.textContent = "Updating...";
+
+      try {
+        const res = await fetch("/api/auth/reset-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ resetToken, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showError(data.error || "Unable to reset your password.");
+          return;
+        }
+
+        const emailForSignIn = pendingEmail;
+        backToAuth();
+        document.getElementById("auth-email").value = emailForSignIn;
+        showSuccess(data.message || "Your password has been reset.");
+      } catch {
+        showError("Cannot reach server. Please try again.");
+      } finally {
+        resetBtn.disabled = false;
+        resetBtn.textContent = "Create New Password";
       }
     }
   </script>

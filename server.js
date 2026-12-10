@@ -4,12 +4,31 @@ const express = require("express");
 const path = require("path");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const multer = require("multer");
+const pdfParse = require("pdf-parse");
 const { Pool } = require("pg");
 const OpenAI = require("openai");
 
 const app = express();
 app.use(express.json({ limit: "2mb" }));
 app.use(express.static(path.join(__dirname, "public")));
+
+const documentUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+  fileFilter: (req, file, callback) => {
+    const allowedTypes = [
+      "application/pdf",
+      "application/json",
+      "text/plain",
+      "text/csv"
+    ];
+    if (!allowedTypes.includes(file.mimetype)) {
+      return callback(new Error("Upload a PDF, JSON, TXT, or CSV file."));
+    }
+    callback(null, true);
+  }
+});
 
 // ─── 1. DATABASE & OPENAI SETUP ─────────────────────────────────────────────
 const pool = new Pool({
@@ -22,10 +41,12 @@ const pool = new Pool({
 const GROQ_API_KEY = process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY;
 let openai;
 const JWT_SECRET = process.env.JWT_SECRET;
-const ADMIN_SECRET = process.env.ADMIN_SECRET;
 const OPENAI_MODEL = process.env.OPENAI_MODEL || "openai/gpt-oss-20b";
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "Agent Zenn <admin@agentzenn.com>";
+const RESEND_SUPPORT_EMAIL = process.env.RESEND_SUPPORT_EMAIL || "admin@agentzenn.com";
+const INITIAL_ADMIN_USERNAME = process.env.ADMIN_USERNAME;
+const INITIAL_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
 const AGENT_ZENN_PROMPT = `You are Agent Zenn’s AI assistant. Calm, friendly, clear. Explain insurance concepts in plain English with light dry humor. You are not licensed. Do not give binding or state-specific legal advice. When unsure, ask a clarifying question and suggest speaking with a licensed agent.`;
 
@@ -48,6 +69,27 @@ async function initDB() {
   await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_code_hash TEXT");
   await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_expires_at TIMESTAMPTZ");
   await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_sent_at TIMESTAMPTZ");
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_purpose TEXT");
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_reset_version INTEGER NOT NULL DEFAULT 0");
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS admin_credentials (
+      id INTEGER PRIMARY KEY DEFAULT 1,
+      username TEXT UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL,
+      updated_at TIMESTAMPTZ DEFAULT NOW(),
+      CONSTRAINT single_admin_credentials CHECK (id = 1)
+    );
+  `);
+
+  const adminCredentials = await pool.query("SELECT id FROM admin_credentials WHERE id = 1");
+  if (!adminCredentials.rows.length && INITIAL_ADMIN_USERNAME && INITIAL_ADMIN_PASSWORD) {
+    const passwordHash = await bcrypt.hash(INITIAL_ADMIN_PASSWORD, 10);
+    await pool.query(
+      "INSERT INTO admin_credentials (id, username, password_hash) VALUES (1, $1, $2)",
+      [INITIAL_ADMIN_USERNAME.trim().toLowerCase(), passwordHash]
+    );
+  }
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS chat_messages (
@@ -69,21 +111,70 @@ async function sendVerificationCode(toEmail, fullName, code, purpose = "verify")
     throw new Error("RESEND_API_KEY is not set in Render environment variables.");
   }
 
-  const subject =
-    purpose === "signup"
-      ? "Confirm your Agent Zenn account"
-      : "Your Agent Zenn sign-in code";
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
 
-  const heading =
-    purpose === "signup"
-      ? "Confirm Your Email"
-      : "2-Step Verification Code";
+  async function sendAccountSupportRequest({ fullName, phone, accountEmail, details }) {
+    if (!RESEND_API_KEY) {
+      throw new Error("RESEND_API_KEY is not set in Render environment variables.");
+    }
+
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${RESEND_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        from: RESEND_FROM_EMAIL,
+        to: [RESEND_SUPPORT_EMAIL],
+        subject: "Account access help request",
+        reply_to: accountEmail || undefined,
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; color: #0f172a;">
+            <h2>Account Access Help Request</h2>
+            <p><strong>Name:</strong> ${escapeHtml(fullName)}</p>
+            <p><strong>Phone:</strong> ${escapeHtml(phone)}</p>
+            <p><strong>Account email:</strong> ${escapeHtml(accountEmail || "Not provided")}</p>
+            <p><strong>Details:</strong></p>
+            <p style="white-space: pre-wrap;">${escapeHtml(details)}</p>
+          </div>
+        `
+      })
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      console.error("Resend support request error:", errText);
+      throw new Error("Unable to send account support request.");
+    }
+  }
+
+  const subjects = {
+    signup: "Confirm your Agent Zenn account",
+    login: "Your Agent Zenn sign-in code",
+    reset: "Reset your Agent Zenn password"
+  };
+  const headings = {
+    signup: "Confirm Your Email",
+    login: "2-Step Verification Code",
+    reset: "Reset Your Password"
+  };
+  const instructions = purpose === "reset"
+    ? "Enter this 6-digit code on Agent Zenn to create a new password:"
+    : "Enter this 6-digit code on Agent Zenn to continue:";
 
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #0f172a;">
-      <h2 style="margin-bottom: 8px;">${heading}</h2>
+      <h2 style="margin-bottom: 8px;">${headings[purpose] || headings.login}</h2>
       <p>Hi ${fullName || "there"},</p>
-      <p>Enter this 6-digit code on Agent Zenn to continue:</p>
+      <p>${instructions}</p>
       <div style="font-size: 32px; font-weight: 800; letter-spacing: 8px; background: #f1f5f9; padding: 16px; text-align: center; border-radius: 10px; margin: 20px 0;">
         ${code}
       </div>
@@ -100,7 +191,7 @@ async function sendVerificationCode(toEmail, fullName, code, purpose = "verify")
     body: JSON.stringify({
       from: RESEND_FROM_EMAIL,
       to: [toEmail],
-      subject,
+      subject: subjects[purpose] || subjects.login,
       html
     })
   });
@@ -119,12 +210,55 @@ async function issueOtpForUser(userId, email, fullName, purpose) {
 
   await pool.query(
     `UPDATE users
-     SET otp_code_hash = $1, otp_expires_at = $2, otp_sent_at = NOW()
+     SET otp_code_hash = $1, otp_expires_at = $2, otp_sent_at = NOW(), otp_purpose = $4
      WHERE id = $3`,
-    [codeHash, expiresAt, userId]
+    [codeHash, expiresAt, userId, purpose]
   );
 
   await sendVerificationCode(email, fullName, code, purpose);
+}
+
+async function sendTemporaryPassword(toEmail, fullName, temporaryPassword) {
+  if (!RESEND_API_KEY) {
+    throw new Error("RESEND_API_KEY is not set in Render environment variables.");
+  }
+
+  const safeName = String(fullName || "there")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${RESEND_API_KEY}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from: RESEND_FROM_EMAIL,
+      to: [toEmail],
+      subject: "Your temporary Agent Zenn password",
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #0f172a;">
+          <h2>Your Agent Zenn account is ready</h2>
+          <p>Hi ${safeName},</p>
+          <p>Use this temporary password to sign in:</p>
+          <div style="font-size: 24px; font-weight: 800; letter-spacing: 2px; background: #f1f5f9; padding: 16px; text-align: center; border-radius: 10px; margin: 20px 0;">
+            ${temporaryPassword}
+          </div>
+          <p>For security, change this password after your first sign-in.</p>
+        </div>
+      `
+    })
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error("Resend temporary password error:", errorText);
+    throw new Error("Unable to send the temporary password.");
+  }
 }
 
 // ─── 2. AUTH MIDDLEWARE ─────────────────────────────────────────────────────
@@ -153,10 +287,82 @@ function optionalAuth(req, res, next) {
 }
 
 function requireAdmin(req, res, next) {
-  const key = req.headers["x-admin-key"];
-  if (key !== ADMIN_SECRET) return res.status(403).json({ error: "Admin access required." });
-  next();
+  requireAuth(req, res, () => {
+    if (req.user.role !== "admin" && req.user.admin !== true) {
+      return res.status(403).json({ error: "Admin access required." });
+    }
+    next();
+  });
 }
+
+app.post("/api/admin/login", async (req, res) => {
+  try {
+    const username = typeof req.body.username === "string" ? req.body.username.trim().toLowerCase() : "";
+    const password = typeof req.body.password === "string" ? req.body.password : "";
+    if (!username || !password) {
+      return res.status(400).json({ error: "Username and password are required." });
+    }
+
+    const result = await pool.query(
+      "SELECT username, password_hash FROM admin_credentials WHERE id = 1"
+    );
+    const credentials = result.rows[0];
+    if (!credentials || credentials.username !== username ||
+        !(await bcrypt.compare(password, credentials.password_hash))) {
+      return res.status(401).json({ error: "Invalid username or password." });
+    }
+
+    const token = jwt.sign(
+      { admin: true, username: credentials.username },
+      JWT_SECRET,
+      { expiresIn: "8h" }
+    );
+    res.json({
+      token,
+      user: { username: credentials.username, role: "admin" }
+    });
+  } catch (err) {
+    console.error("Admin login error:", err);
+    res.status(500).json({ error: "Unable to sign in." });
+  }
+});
+
+app.get("/api/admin/session", requireAdmin, async (req, res) => {
+  res.json({ username: req.user.username, role: "admin" });
+});
+
+app.put("/api/admin/credentials", requireAdmin, async (req, res) => {
+  try {
+    const username = typeof req.body.username === "string" ? req.body.username.trim().toLowerCase() : "";
+    const password = typeof req.body.password === "string" ? req.body.password : "";
+
+    if (!username || username.length < 3) {
+      return res.status(400).json({ error: "Username must be at least 3 characters." });
+    }
+    if (!/^[a-z0-9_.-]+$/i.test(username)) {
+      return res.status(400).json({ error: "Use only letters, numbers, dots, underscores, or hyphens." });
+    }
+    if (password.length < 8) {
+      return res.status(400).json({ error: "Password must be at least 8 characters." });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    await pool.query(
+      `UPDATE admin_credentials
+       SET username = $1, password_hash = $2, updated_at = NOW()
+       WHERE id = 1`,
+      [username, passwordHash]
+    );
+
+    res.json({ success: true, username });
+  } catch (err) {
+    if (err.code === "23505") {
+      return res.status(409).json({ error: "That username is already in use." });
+    }
+    console.error("Admin credentials update error:", err);
+    res.status(500).json({ error: "Unable to update admin credentials." });
+  }
+});
 
 // ─── 3. SIGN UP, SIGN IN & 2-STEP VERIFICATION ROUTES ───────────────────────
 app.post("/api/auth/signup", async (req, res) => {
@@ -256,7 +462,7 @@ app.post("/api/auth/verify-code", async (req, res) => {
     const result = await pool.query("SELECT * FROM users WHERE email = $1", [cleanEmail]);
     const user = result.rows[0];
 
-    if (!user || !user.otp_code_hash || !user.otp_expires_at) {
+    if (!user || !user.otp_code_hash || !user.otp_expires_at || user.otp_purpose === "reset") {
       return res.status(400).json({ error: "No active verification code. Please sign in again." });
     }
 
@@ -271,7 +477,7 @@ app.post("/api/auth/verify-code", async (req, res) => {
 
     await pool.query(
       `UPDATE users
-       SET email_verified = TRUE, otp_code_hash = NULL, otp_expires_at = NULL
+       SET email_verified = TRUE, otp_code_hash = NULL, otp_expires_at = NULL, otp_purpose = NULL
        WHERE id = $1`,
       [user.id]
     );
@@ -301,11 +507,149 @@ app.post("/api/auth/resend-code", async (req, res) => {
       return res.status(429).json({ error: "Please wait 60 seconds before requesting a new code." });
     }
 
-    await issueOtpForUser(user.id, user.email, user.full_name, user.email_verified ? "login" : "signup");
+    const purpose = user.otp_purpose === "reset"
+      ? "reset"
+      : (user.email_verified ? "login" : "signup");
+    await issueOtpForUser(user.id, user.email, user.full_name, purpose);
     res.json({ message: "A fresh 6-digit code has been sent to your email." });
   } catch (err) {
     console.error("Resend code error:", err);
     res.status(500).json({ error: err.message || "Unable to resend code." });
+  }
+});
+
+app.post("/api/auth/forgot-password", async (req, res) => {
+  try {
+    const { email } = req.body;
+    const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+    if (!cleanEmail) return res.status(400).json({ error: "Email is required." });
+
+    const result = await pool.query("SELECT * FROM users WHERE email = $1", [cleanEmail]);
+    const user = result.rows[0];
+
+    if (user) {
+      if (user.otp_sent_at && Date.now() - new Date(user.otp_sent_at).getTime() < 60 * 1000) {
+        return res.status(429).json({ error: "Please wait 60 seconds before requesting another code." });
+      }
+      await issueOtpForUser(user.id, user.email, user.full_name, "reset");
+    }
+
+    res.json({
+      message: "If an account exists for that email, a 6-digit reset code has been sent.",
+      email: user ? user.email : cleanEmail
+    });
+
+    app.post("/api/auth/account-help", async (req, res) => {
+      try {
+        const { fullName, phone, accountEmail, details } = req.body;
+        const cleanFullName = typeof fullName === "string" ? fullName.trim() : "";
+        const cleanPhone = typeof phone === "string" ? phone.trim() : "";
+        const cleanAccountEmail = typeof accountEmail === "string" ? accountEmail.trim().toLowerCase() : "";
+        const cleanDetails = typeof details === "string" ? details.trim() : "";
+
+        if (!cleanFullName || !cleanPhone || !cleanDetails) {
+          return res.status(400).json({ error: "Name, phone, and details are required." });
+        }
+        if (cleanAccountEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanAccountEmail)) {
+          return res.status(400).json({ error: "Enter a valid account email or leave it blank." });
+        }
+
+        await sendAccountSupportRequest({
+          fullName: cleanFullName,
+          phone: cleanPhone,
+          accountEmail: cleanAccountEmail,
+          details: cleanDetails
+        });
+
+        res.json({ message: "Your help request was sent. Someone from Agent Zenn will contact you." });
+      } catch (err) {
+        console.error("Account help request error:", err);
+        res.status(500).json({ error: "Unable to send your help request." });
+      }
+    });
+  } catch (err) {
+    console.error("Forgot password error:", err);
+    res.status(500).json({ error: "Unable to send a reset code." });
+  }
+});
+
+app.post("/api/auth/verify-reset-code", async (req, res) => {
+  try {
+    const { email, code } = req.body;
+    const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+    const cleanCode = typeof code === "string" ? code.trim() : "";
+
+    if (!cleanEmail || !cleanCode) {
+      return res.status(400).json({ error: "Email and 6-digit code are required." });
+    }
+
+    const result = await pool.query("SELECT * FROM users WHERE email = $1", [cleanEmail]);
+    const user = result.rows[0];
+
+    if (!user || user.otp_purpose !== "reset" || !user.otp_code_hash || !user.otp_expires_at) {
+      return res.status(400).json({ error: "No active reset code. Request a new one." });
+    }
+    if (new Date(user.otp_expires_at) < new Date()) {
+      return res.status(400).json({ error: "That code has expired. Request a new one." });
+    }
+    if (!(await bcrypt.compare(cleanCode, user.otp_code_hash))) {
+      return res.status(401).json({ error: "Incorrect code. Please check your email and try again." });
+    }
+
+    await pool.query(
+      "UPDATE users SET otp_code_hash = NULL, otp_expires_at = NULL, otp_purpose = NULL WHERE id = $1",
+      [user.id]
+    );
+
+    const resetToken = jwt.sign(
+      {
+        id: user.id,
+        email: user.email,
+        purpose: "password-reset",
+        passwordResetVersion: user.password_reset_version
+      },
+      JWT_SECRET,
+      { expiresIn: "10m" }
+    );
+    res.json({ resetToken });
+  } catch (err) {
+    console.error("Verify reset code error:", err);
+    res.status(500).json({ error: "Unable to verify reset code." });
+  }
+});
+
+app.post("/api/auth/reset-password", async (req, res) => {
+  try {
+    const { resetToken, password } = req.body;
+    if (typeof resetToken !== "string" || typeof password !== "string" || password.length < 8) {
+      return res.status(400).json({ error: "A valid reset token and a password of at least 8 characters are required." });
+    }
+
+    let payload;
+    try {
+      payload = jwt.verify(resetToken, JWT_SECRET);
+    } catch {
+      return res.status(401).json({ error: "Your reset session has expired. Request a new code." });
+    }
+
+    if (payload.purpose !== "password-reset") {
+      return res.status(401).json({ error: "Invalid reset token." });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const result = await pool.query(
+      `UPDATE users
+       SET password_hash = $1, password_reset_version = password_reset_version + 1
+       WHERE id = $2 AND password_reset_version = $3
+       RETURNING id`,
+      [passwordHash, payload.id, payload.passwordResetVersion]
+    );
+    if (!result.rows[0]) return res.status(404).json({ error: "Account not found." });
+
+    res.json({ message: "Your password has been reset. You can now sign in." });
+  } catch (err) {
+    console.error("Reset password error:", err);
+    res.status(500).json({ error: "Unable to reset your password." });
   }
 });
 
@@ -325,7 +669,10 @@ app.post("/api/auth/verify-reveal", requireAuth, async (req, res) => {
 // ─── 4. CLIENT & ADMIN DATA ROUTES ──────────────────────────────────────────
 app.get("/api/me", requireAuth, async (req, res) => {
   try {
-    const result = await pool.query("SELECT id, full_name, email, client_data FROM users WHERE id = $1", [req.user.id]);
+    const result = await pool.query(
+      "SELECT id, full_name, email, role, client_data FROM users WHERE id = $1",
+      [req.user.id]
+    );
     if (!result.rows[0]) return res.status(404).json({ error: "Account not found." });
     res.json(result.rows[0]);
   } catch (err) {
@@ -337,11 +684,135 @@ app.get("/api/me", requireAuth, async (req, res) => {
 // Admin: List all clients
 app.get("/api/admin/clients", requireAdmin, async (req, res) => {
   try {
-    const result = await pool.query("SELECT id, full_name, email, client_data, created_at FROM users ORDER BY created_at DESC");
+    const result = await pool.query(
+      "SELECT id, full_name, email, client_data, created_at FROM users WHERE role = 'client' ORDER BY created_at DESC"
+    );
     res.json(result.rows);
   } catch (err) {
     console.error("Admin client list error:", err);
     res.status(500).json({ error: "Unable to load client files." });
+  }
+});
+
+app.post("/api/admin/clients", requireAdmin, async (req, res) => {
+  try {
+    const { name, email, phone } = req.body;
+    const cleanName = typeof name === "string" ? name.trim() : "";
+    const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+    const cleanPhone = typeof phone === "string" ? phone.trim() : "";
+
+    if (!cleanName || !cleanEmail) {
+      return res.status(400).json({ error: "Client name and email are required." });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return res.status(400).json({ error: "Enter a valid email address." });
+    }
+
+    const temporaryPassword = crypto.randomBytes(12).toString("base64url");
+    const passwordHash = await bcrypt.hash(temporaryPassword, 10);
+    const emptyTier = (tierKey, badge) => ({
+      tierKey,
+      badge,
+      name: "",
+      tagline: "",
+      monthly: 0,
+      quarterly: 0,
+      yearly: 0,
+      limits: "",
+      deductible: "",
+      included: [],
+      excluded: [],
+      addons: []
+    });
+    const clientData = {
+      profile: {
+        name: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        address: "",
+        mailingAddress: "",
+        memberSince: new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" }),
+        approxMonthly: 0,
+        dueDates: [],
+        sections: {
+          auto: { label: "Auto", icon: "fa-car", percent: 0, statusText: "No information on file" },
+          home: { label: "Home", icon: "fa-house", percent: 0, statusText: "No information on file" },
+          life: { label: "Life", icon: "fa-heart-pulse", percent: 0, statusText: "No information on file" }
+        }
+      },
+      policies: {
+        namedInsured: cleanName,
+        garagingAddress: "",
+        auto: {
+          id: "auto", title: "Auto Insurance Declarations", percent: 0, statusLabel: "No policy on file",
+          carrier: "", policyNumber: "", term: "", monthlyApprox: "", dueDate: "", decPdfPath: "",
+          drivers: [], vehicles: [], coverages: [], notes: []
+        },
+        home: {
+          id: "home", title: "Homeowners Declarations", percent: 0, statusLabel: "No policy on file",
+          carrier: "", policyNumber: "", term: "", monthlyApprox: "", dueDate: "", decPdfPath: "",
+          propertyDetails: [], coverages: [], notes: []
+        },
+        life: {
+          id: "life", title: "Life Insurance Declarations", percent: 0, statusLabel: "No policy on file",
+          policyType: "", carrier: "", policyNumber: "", deathBenefit: "", termLength: "",
+          monthlyApprox: "", dueDate: "", decPdfPath: "", interestRate: "", floorCap: "",
+          cashValue: "", borrowAmount: "", loanDetails: "", surrenderValue: "",
+          isConvertible: "", conversionDeadline: "", beneficiaries: [], coverages: [], notes: []
+        }
+      },
+      quotes: {
+        clientName: cleanName,
+        auto: {
+          subtitle: "", pdfPath: "",
+          tiers: [emptyTier("top", "Top Tier"), emptyTier("standard", "Standard"), emptyTier("basic", "Basic")]
+        },
+        home: {
+          subtitle: "", pdfPath: "",
+          tiers: [emptyTier("top", "Top Tier"), emptyTier("standard", "Standard"), emptyTier("basic", "Basic")]
+        },
+        life: {
+          finalExpense: {
+            subtitle: "", pdfPath: "",
+            tiers: [emptyTier("top", "Option 1"), emptyTier("standard", "Option 2"), emptyTier("basic", "Option 3")]
+          },
+          incomeReplacement: {
+            subtitle: "", pdfPath: "",
+            tiers: [emptyTier("top", "Option 1"), emptyTier("standard", "Option 2"), emptyTier("basic", "Option 3")]
+          },
+          wealth: {
+            subtitle: "", pdfPath: "",
+            tiers: [emptyTier("top", "Option 1"), emptyTier("standard", "Option 2"), emptyTier("basic", "Option 3")]
+          }
+        }
+      }
+    };
+
+    const result = await pool.query(
+      `INSERT INTO users (full_name, email, password_hash, role, client_data, email_verified)
+       VALUES ($1, $2, $3, 'client', $4, TRUE)
+       RETURNING id, full_name, email, client_data, created_at`,
+      [cleanName, cleanEmail, passwordHash, clientData]
+    );
+
+    try {
+      await sendTemporaryPassword(cleanEmail, cleanName, temporaryPassword);
+    } catch (err) {
+      await pool.query("DELETE FROM users WHERE id = $1", [result.rows[0].id]);
+      throw err;
+    }
+
+    res.status(201).json({
+      client: result.rows[0],
+      temporaryPassword,
+      message: "Client account created and temporary password emailed."
+    });
+  } catch (err) {
+    if (err.code === "23505") {
+      return res.status(409).json({ error: "An account with that email already exists." });
+    }
+    console.error("Admin client creation error:", err);
+    res.status(500).json({ error: err.message || "Unable to create the client account." });
   }
 });
 
@@ -363,6 +834,158 @@ app.put("/api/admin/clients/:id", requireAdmin, async (req, res) => {
     console.error("Admin client update error:", err);
     res.status(500).json({ error: "Unable to save the client file." });
   }
+});
+
+const POLICY_EXTRACTION_SCHEMA = {
+  policies: {
+    auto: {
+      carrier: "string",
+      policyNumber: "string",
+      term: "string",
+      monthlyApprox: "string",
+      vehicles: [{ yearMakeModel: "string", vin: "string", ownership: "string", use: "string" }],
+      coverages: [{ name: "string", limit: "string", deductible: "string" }]
+    },
+    home: {
+      carrier: "string",
+      policyNumber: "string",
+      monthlyApprox: "string",
+      propertyDetails: [{ label: "string", value: "string" }],
+      coverages: [{ name: "string", limit: "string", deductible: "string" }]
+    },
+    life: {
+      policyType: "IUL | Whole Life | Term",
+      carrier: "string",
+      policyNumber: "string",
+      deathBenefit: "string",
+      monthlyApprox: "string",
+      interestRate: "string",
+      floorCap: "string",
+      cashValue: "string",
+      borrowAmount: "string",
+      isConvertible: "string",
+      conversionDeadline: "string",
+      coverages: [{ name: "string", limit: "string", detail: "string" }]
+    }
+  }
+};
+
+function normalizeExtractedPolicies(raw) {
+  const source = raw?.policies || {};
+  const toArray = value => Array.isArray(value) ? value : [];
+  const text = value => typeof value === "string" ? value.trim() : "";
+
+  return {
+    policies: {
+      auto: {
+        carrier: text(source.auto?.carrier),
+        policyNumber: text(source.auto?.policyNumber),
+        term: text(source.auto?.term),
+        monthlyApprox: text(source.auto?.monthlyApprox),
+        vehicles: toArray(source.auto?.vehicles).map(vehicle => ({
+          yearMakeModel: text(vehicle?.yearMakeModel),
+          vin: text(vehicle?.vin),
+          ownership: text(vehicle?.ownership),
+          use: text(vehicle?.use)
+        })),
+        coverages: toArray(source.auto?.coverages).map(coverage => ({
+          name: text(coverage?.name),
+          limit: text(coverage?.limit),
+          deductible: text(coverage?.deductible)
+        }))
+      },
+      home: {
+        carrier: text(source.home?.carrier),
+        policyNumber: text(source.home?.policyNumber),
+        monthlyApprox: text(source.home?.monthlyApprox),
+        propertyDetails: toArray(source.home?.propertyDetails).map(detail => ({
+          label: text(detail?.label),
+          value: text(detail?.value)
+        })),
+        coverages: toArray(source.home?.coverages).map(coverage => ({
+          name: text(coverage?.name),
+          limit: text(coverage?.limit),
+          deductible: text(coverage?.deductible)
+        }))
+      },
+      life: {
+        policyType: ["IUL", "Whole Life", "Term"].includes(source.life?.policyType)
+          ? source.life.policyType
+          : "",
+        carrier: text(source.life?.carrier),
+        policyNumber: text(source.life?.policyNumber),
+        deathBenefit: text(source.life?.deathBenefit),
+        monthlyApprox: text(source.life?.monthlyApprox),
+        interestRate: text(source.life?.interestRate),
+        floorCap: text(source.life?.floorCap),
+        cashValue: text(source.life?.cashValue),
+        borrowAmount: text(source.life?.borrowAmount),
+        isConvertible: text(source.life?.isConvertible),
+        conversionDeadline: text(source.life?.conversionDeadline),
+        coverages: toArray(source.life?.coverages).map(coverage => ({
+          name: text(coverage?.name),
+          limit: text(coverage?.limit),
+          detail: text(coverage?.detail)
+        }))
+      }
+    }
+  };
+}
+
+app.post("/api/admin/extract-policies", requireAdmin, (req, res) => {
+  documentUpload.single("document")(req, res, async uploadError => {
+    if (uploadError) {
+      const status = uploadError.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+      return res.status(status).json({ error: uploadError.message });
+    }
+    if (!req.file) return res.status(400).json({ error: "Choose a PDF, JSON, TXT, or CSV file." });
+
+    try {
+      let documentText;
+      if (req.file.mimetype === "application/pdf") {
+        const parsed = await pdfParse(req.file.buffer);
+        documentText = parsed.text;
+      } else {
+        documentText = req.file.buffer.toString("utf8");
+      }
+
+      documentText = documentText.trim().slice(0, 120000);
+      if (!documentText) {
+        return res.status(422).json({ error: "The uploaded file does not contain readable text." });
+      }
+
+      const completion = await openai.chat.completions.create({
+        model: OPENAI_MODEL,
+        response_format: { type: "json_object" },
+        temperature: 0,
+        messages: [
+          {
+            role: "system",
+            content: `Extract insurance policy declarations from the uploaded document. Return only valid JSON matching this schema: ${JSON.stringify(POLICY_EXTRACTION_SCHEMA)}. Use empty strings and empty arrays when a value is absent. Never infer or invent values. Preserve displayed currency, percentages, limits, and dates as strings.`
+          },
+          {
+            role: "user",
+            content: documentText
+          }
+        ]
+      });
+
+      const content = completion.choices?.[0]?.message?.content;
+      if (!content) return res.status(502).json({ error: "The extraction model returned no data." });
+
+      let parsed;
+      try {
+        parsed = JSON.parse(content);
+      } catch {
+        return res.status(502).json({ error: "The extraction model returned invalid JSON." });
+      }
+
+      res.json(normalizeExtractedPolicies(parsed));
+    } catch (err) {
+      console.error("Policy extraction error:", err);
+      res.status(500).json({ error: "Unable to extract policy data from this file." });
+    }
+  });
 });
 
 // ─── 5. LIVE AI CHAT ROUTE (GROQ / OPENAI COMPATIBLE) ──────────────────────
@@ -423,7 +1046,7 @@ app.post("/api/chat", optionalAuth, async (req, res) => {
 
 // ─── 6. START SERVER ────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 3000;
-const requiredEnvironment = ["DATABASE_URL", "JWT_SECRET", "ADMIN_SECRET", "GROQ_API_KEY"];
+const requiredEnvironment = ["DATABASE_URL", "JWT_SECRET", "GROQ_API_KEY"];
 const missingEnvironment = requiredEnvironment.filter(name => !process.env[name] && !(name === "GROQ_API_KEY" && process.env.OPENAI_API_KEY));
 
 if (missingEnvironment.length) {
