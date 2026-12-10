@@ -48,7 +48,7 @@ const RESEND_SUPPORT_EMAIL = process.env.RESEND_SUPPORT_EMAIL || "admin@agentzen
 const INITIAL_ADMIN_USERNAME = process.env.ADMIN_USERNAME;
 const INITIAL_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
-const AGENT_ZENN_PROMPT = `You are Agent Zenn’s AI assistant. Calm, friendly, clear. Explain insurance concepts in plain English with light dry humor. You are not licensed. Do not give binding or state-specific legal advice. When unsure, ask a clarifying question and suggest speaking with a licensed agent.`;
+const AGENT_ZENN_PROMPT = `You are Agent Zenn’s AI assistant. Calm, friendly, and clear. Explain insurance concepts and the client's policy details in plain English with light dry humor. You are an AI assistant, not a licensed agent. Do not bind coverage or give state-specific legal advice. When a client wants to make policy changes, file a claim, or needs official coverage advice, direct them to speak with Agent Zenn.`;
 
 // Auto-create tables and columns on startup
 async function initDB() {
@@ -105,55 +105,55 @@ async function initDB() {
   console.log("✅ Database tables ready.");
 }
 
-// ─── EMAIL VERIFICATION / 2-STEP CODE HELPER ────────────────────────────────
-async function sendVerificationCode(toEmail, fullName, code, purpose = "verify") {
+// ─── EMAIL VERIFICATION / 2-STEP CODE HELPERS ───────────────────────────────
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+async function sendAccountSupportRequest({ fullName, phone, accountEmail, details }) {
   if (!RESEND_API_KEY) {
     throw new Error("RESEND_API_KEY is not set in Render environment variables.");
   }
 
-  function escapeHtml(value) {
-    return String(value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${RESEND_API_KEY}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from: RESEND_FROM_EMAIL,
+      to: [RESEND_SUPPORT_EMAIL],
+      subject: "Account access help request",
+      reply_to: accountEmail || undefined,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; color: #0f172a;">
+          <h2>Account Access Help Request</h2>
+          <p><strong>Name:</strong> ${escapeHtml(fullName)}</p>
+          <p><strong>Phone:</strong> ${escapeHtml(phone)}</p>
+          <p><strong>Account email:</strong> ${escapeHtml(accountEmail || "Not provided")}</p>
+          <p><strong>Details:</strong></p>
+          <p style="white-space: pre-wrap;">${escapeHtml(details)}</p>
+        </div>
+      `
+    })
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    console.error("Resend support request error:", errText);
+    throw new Error("Unable to send account support request.");
   }
+}
 
-  async function sendAccountSupportRequest({ fullName, phone, accountEmail, details }) {
-    if (!RESEND_API_KEY) {
-      throw new Error("RESEND_API_KEY is not set in Render environment variables.");
-    }
-
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${RESEND_API_KEY}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        from: RESEND_FROM_EMAIL,
-        to: [RESEND_SUPPORT_EMAIL],
-        subject: "Account access help request",
-        reply_to: accountEmail || undefined,
-        html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; color: #0f172a;">
-            <h2>Account Access Help Request</h2>
-            <p><strong>Name:</strong> ${escapeHtml(fullName)}</p>
-            <p><strong>Phone:</strong> ${escapeHtml(phone)}</p>
-            <p><strong>Account email:</strong> ${escapeHtml(accountEmail || "Not provided")}</p>
-            <p><strong>Details:</strong></p>
-            <p style="white-space: pre-wrap;">${escapeHtml(details)}</p>
-          </div>
-        `
-      })
-    });
-
-    if (!response.ok) {
-      const errText = await response.text();
-      console.error("Resend support request error:", errText);
-      throw new Error("Unable to send account support request.");
-    }
+async function sendVerificationCode(toEmail, fullName, code, purpose = "verify") {
+  if (!RESEND_API_KEY) {
+    throw new Error("RESEND_API_KEY is not set in Render environment variables.");
   }
 
   const subjects = {
@@ -173,7 +173,7 @@ async function sendVerificationCode(toEmail, fullName, code, purpose = "verify")
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #0f172a;">
       <h2 style="margin-bottom: 8px;">${headings[purpose] || headings.login}</h2>
-      <p>Hi ${fullName || "there"},</p>
+      <p>Hi ${escapeHtml(fullName || "there")},</p>
       <p>${instructions}</p>
       <div style="font-size: 32px; font-weight: 800; letter-spacing: 8px; background: #f1f5f9; padding: 16px; text-align: center; border-radius: 10px; margin: 20px 0;">
         ${code}
@@ -223,12 +223,7 @@ async function sendTemporaryPassword(toEmail, fullName, temporaryPassword) {
     throw new Error("RESEND_API_KEY is not set in Render environment variables.");
   }
 
-  const safeName = String(fullName || "there")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
+  const safeName = escapeHtml(fullName || "there");
 
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -349,7 +344,6 @@ app.post("/api/auth/signup", async (req, res) => {
     const cleanEmail = email.trim().toLowerCase();
     const hash = await bcrypt.hash(password, 10);
 
-    // Starter client file structure matching dashboard.html, details.html, quotes.html
     const starterData = {
       profile: {
         name: fullName.trim(),
@@ -366,8 +360,10 @@ app.post("/api/auth/signup", async (req, res) => {
           life: { label: "Life", icon: "fa-heart-pulse", percent: 0, statusText: "Not started yet" }
         }
       },
+      billing: null,
       policies: null,
-      quotes: null
+      quotes: null,
+      policyKnowledge: null
     };
 
     const result = await pool.query(
@@ -505,38 +501,38 @@ app.post("/api/auth/forgot-password", async (req, res) => {
       message: "If an account exists for that email, a 6-digit reset code has been sent.",
       email: user ? user.email : cleanEmail
     });
-
-    app.post("/api/auth/account-help", async (req, res) => {
-      try {
-        const { fullName, phone, accountEmail, details } = req.body;
-        const cleanFullName = typeof fullName === "string" ? fullName.trim() : "";
-        const cleanPhone = typeof phone === "string" ? phone.trim() : "";
-        const cleanAccountEmail = typeof accountEmail === "string" ? accountEmail.trim().toLowerCase() : "";
-        const cleanDetails = typeof details === "string" ? details.trim() : "";
-
-        if (!cleanFullName || !cleanPhone || !cleanDetails) {
-          return res.status(400).json({ error: "Name, phone, and details are required." });
-        }
-        if (cleanAccountEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanAccountEmail)) {
-          return res.status(400).json({ error: "Enter a valid account email or leave it blank." });
-        }
-
-        await sendAccountSupportRequest({
-          fullName: cleanFullName,
-          phone: cleanPhone,
-          accountEmail: cleanAccountEmail,
-          details: cleanDetails
-        });
-
-        res.json({ message: "Your help request was sent. Someone from Agent Zenn will contact you." });
-      } catch (err) {
-        console.error("Account help request error:", err);
-        res.status(500).json({ error: "Unable to send your help request." });
-      }
-    });
   } catch (err) {
     console.error("Forgot password error:", err);
     res.status(500).json({ error: "Unable to send a reset code." });
+  }
+});
+
+app.post("/api/auth/account-help", async (req, res) => {
+  try {
+    const { fullName, phone, accountEmail, details } = req.body;
+    const cleanFullName = typeof fullName === "string" ? fullName.trim() : "";
+    const cleanPhone = typeof phone === "string" ? phone.trim() : "";
+    const cleanAccountEmail = typeof accountEmail === "string" ? accountEmail.trim().toLowerCase() : "";
+    const cleanDetails = typeof details === "string" ? details.trim() : "";
+
+    if (!cleanFullName || !cleanPhone || !cleanDetails) {
+      return res.status(400).json({ error: "Name, phone, and details are required." });
+    }
+    if (cleanAccountEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanAccountEmail)) {
+      return res.status(400).json({ error: "Enter a valid account email or leave it blank." });
+    }
+
+    await sendAccountSupportRequest({
+      fullName: cleanFullName,
+      phone: cleanPhone,
+      accountEmail: cleanAccountEmail,
+      details: cleanDetails
+    });
+
+    res.json({ message: "Your help request was sent. Someone from Agent Zenn will contact you." });
+  } catch (err) {
+    console.error("Account help request error:", err);
+    res.status(500).json({ error: "Unable to send your help request." });
   }
 });
 
@@ -707,6 +703,7 @@ app.post("/api/admin/clients", requireAdmin, async (req, res) => {
           life: { label: "Life", icon: "fa-heart-pulse", percent: 0, statusText: "No information on file" }
         }
       },
+      billing: null,
       policies: {
         namedInsured: cleanName,
         garagingAddress: "",
@@ -752,7 +749,8 @@ app.post("/api/admin/clients", requireAdmin, async (req, res) => {
             tiers: [emptyTier("top", "Option 1"), emptyTier("standard", "Option 2"), emptyTier("basic", "Option 3")]
           }
         }
-      }
+      },
+      policyKnowledge: null
     };
 
     const result = await pool.query(
@@ -783,7 +781,7 @@ app.post("/api/admin/clients", requireAdmin, async (req, res) => {
   }
 });
 
-// Admin: Save updated profile, declarations & quotes to a specific client
+// Admin: Save updated profile, billing, declarations, quotes & policy knowledge to a specific client
 app.put("/api/admin/clients/:id", requireAdmin, async (req, res) => {
   try {
     const { client_data } = req.body;
@@ -803,22 +801,44 @@ app.put("/api/admin/clients/:id", requireAdmin, async (req, res) => {
   }
 });
 
+// ─── AI POLICY & BILLING EXTRACTION ─────────────────────────────────────────
 const POLICY_EXTRACTION_SCHEMA = {
+  policyLine: "auto | home | life | mixed",
+  billing: {
+    annualPremium: "string (e.g. $2,333.00)",
+    paymentMethod: "string (e.g. Automatic EFT, Direct Bill, Mortgagee Billed)",
+    initialPaymentAmount: "string (e.g. $398.70)",
+    initialPaymentDueDate: "string (e.g. SEP 27, 2025)",
+    regularInstallmentAmount: "string (e.g. $195.63)",
+    installmentFeeNote: "string (e.g. Includes a $2.00 service fee per installment)",
+    approxMonthly: "number (numeric regular monthly/installment amount, e.g. 195.63)",
+    autoDueDate: "string",
+    homeDueDate: "string",
+    lifeDueDate: "string",
+    schedule: [
+      { dueDate: "string", amount: "string", note: "string" }
+    ]
+  },
   policies: {
     auto: {
       carrier: "string",
       policyNumber: "string",
       term: "string",
       monthlyApprox: "string",
+      dueDate: "string",
       vehicles: [{ yearMakeModel: "string", vin: "string", ownership: "string", use: "string" }],
-      coverages: [{ name: "string", limit: "string", deductible: "string" }]
+      coverages: [{ name: "string", limit: "string", deductible: "string" }],
+      notes: ["string"]
     },
     home: {
       carrier: "string",
       policyNumber: "string",
+      term: "string",
       monthlyApprox: "string",
+      dueDate: "string",
       propertyDetails: [{ label: "string", value: "string" }],
-      coverages: [{ name: "string", limit: "string", deductible: "string" }]
+      coverages: [{ name: "string", limit: "string", deductible: "string" }],
+      notes: ["string"]
     },
     life: {
       policyType: "IUL | Whole Life | Term",
@@ -826,29 +846,62 @@ const POLICY_EXTRACTION_SCHEMA = {
       policyNumber: "string",
       deathBenefit: "string",
       monthlyApprox: "string",
+      dueDate: "string",
       interestRate: "string",
       floorCap: "string",
       cashValue: "string",
       borrowAmount: "string",
       isConvertible: "string",
       conversionDeadline: "string",
-      coverages: [{ name: "string", limit: "string", detail: "string" }]
+      coverages: [{ name: "string", limit: "string", detail: "string" }],
+      notes: ["string"]
     }
-  }
+  },
+  policySummary: "string (Concise plain-English summary of this policy's coverages, deductibles, endorsements, key exclusions like flood/mold/earthquake, roof age rules, vacancy reductions, discounts, claims/billing phone numbers, and payment schedule. Ignore privacy policies and generic state-wide charts.)"
 };
 
 function normalizeExtractedPolicies(raw) {
   const source = raw?.policies || {};
-  const toArray = value => Array.isArray(value) ? value : [];
-  const text = value => typeof value === "string" ? value.trim() : "";
+  const billing = raw?.billing || {};
+  const toArray = value => (Array.isArray(value) ? value : []);
+  const text = value => (typeof value === "string" ? value.trim() : "");
+  const toStringList = value => toArray(value).map(text).filter(Boolean);
+
+  const parsedMonthly =
+    billing.approxMonthly !== undefined && billing.approxMonthly !== ""
+      ? parseFloat(String(billing.approxMonthly).replace(/[^0-9.]/g, "")) || 0
+      : parseFloat(String(billing.regularInstallmentAmount || "").replace(/[^0-9.]/g, "")) || 0;
 
   return {
+    policyLine: ["auto", "home", "life", "mixed"].includes(raw?.policyLine)
+      ? raw.policyLine
+      : "mixed",
+    billing: {
+      annualPremium: text(billing.annualPremium),
+      paymentMethod: text(billing.paymentMethod),
+      initialPaymentAmount: text(billing.initialPaymentAmount),
+      initialPaymentDueDate: text(billing.initialPaymentDueDate),
+      regularInstallmentAmount: text(billing.regularInstallmentAmount),
+      installmentFeeNote: text(billing.installmentFeeNote),
+      approxMonthly: parsedMonthly,
+      autoDueDate: text(billing.autoDueDate || source.auto?.dueDate),
+      homeDueDate: text(billing.homeDueDate || source.home?.dueDate),
+      lifeDueDate: text(billing.lifeDueDate || source.life?.dueDate),
+      schedule: toArray(billing.schedule)
+        .map(item => ({
+          dueDate: text(item?.dueDate),
+          amount: text(item?.amount),
+          note: text(item?.note)
+        }))
+        .filter(item => item.dueDate || item.amount)
+    },
     policies: {
       auto: {
         carrier: text(source.auto?.carrier),
         policyNumber: text(source.auto?.policyNumber),
         term: text(source.auto?.term),
         monthlyApprox: text(source.auto?.monthlyApprox),
+        dueDate: text(source.auto?.dueDate || billing.autoDueDate),
         vehicles: toArray(source.auto?.vehicles).map(vehicle => ({
           yearMakeModel: text(vehicle?.yearMakeModel),
           vin: text(vehicle?.vin),
@@ -859,12 +912,15 @@ function normalizeExtractedPolicies(raw) {
           name: text(coverage?.name),
           limit: text(coverage?.limit),
           deductible: text(coverage?.deductible)
-        }))
+        })),
+        notes: toStringList(source.auto?.notes)
       },
       home: {
         carrier: text(source.home?.carrier),
         policyNumber: text(source.home?.policyNumber),
-        monthlyApprox: text(source.home?.monthlyApprox),
+        term: text(source.home?.term),
+        monthlyApprox: text(source.home?.monthlyApprox || billing.regularInstallmentAmount),
+        dueDate: text(source.home?.dueDate || billing.homeDueDate || billing.initialPaymentDueDate),
         propertyDetails: toArray(source.home?.propertyDetails).map(detail => ({
           label: text(detail?.label),
           value: text(detail?.value)
@@ -873,7 +929,8 @@ function normalizeExtractedPolicies(raw) {
           name: text(coverage?.name),
           limit: text(coverage?.limit),
           deductible: text(coverage?.deductible)
-        }))
+        })),
+        notes: toStringList(source.home?.notes)
       },
       life: {
         policyType: ["IUL", "Whole Life", "Term"].includes(source.life?.policyType)
@@ -883,6 +940,7 @@ function normalizeExtractedPolicies(raw) {
         policyNumber: text(source.life?.policyNumber),
         deathBenefit: text(source.life?.deathBenefit),
         monthlyApprox: text(source.life?.monthlyApprox),
+        dueDate: text(source.life?.dueDate || billing.lifeDueDate),
         interestRate: text(source.life?.interestRate),
         floorCap: text(source.life?.floorCap),
         cashValue: text(source.life?.cashValue),
@@ -893,9 +951,11 @@ function normalizeExtractedPolicies(raw) {
           name: text(coverage?.name),
           limit: text(coverage?.limit),
           detail: text(coverage?.detail)
-        }))
+        })),
+        notes: toStringList(source.life?.notes)
       }
-    }
+    },
+    policySummary: text(raw?.policySummary)
   };
 }
 
@@ -928,7 +988,7 @@ app.post("/api/admin/extract-policies", requireAdmin, (req, res) => {
         messages: [
           {
             role: "system",
-            content: `Extract insurance policy declarations from the uploaded document. Return only valid JSON matching this schema: ${JSON.stringify(POLICY_EXTRACTION_SCHEMA)}. Use empty strings and empty arrays when a value is absent. Never infer or invent values. Preserve displayed currency, percentages, limits, and dates as strings.`
+            content: `Extract insurance policy declarations, complete billing/payment breakdowns (annual premium, initial deposit/first payment, regular installments, service fees, payment method/EFT, and every scheduled future due date and amount), and a concise plain-English policySummary from the uploaded document. Return only valid JSON matching this schema: ${JSON.stringify(POLICY_EXTRACTION_SCHEMA)}. Use empty strings and empty arrays when a value is absent. Never infer or invent values. Preserve displayed currency, percentages, limits, and dates as strings.`
           },
           {
             role: "user",
@@ -985,13 +1045,39 @@ app.post("/api/chat", optionalAuth, async (req, res) => {
     );
     const history = histRes.rows.reverse();
 
+    // If the user is logged in, load their saved policy & billing data
+    const systemMessages = [{ role: "system", content: AGENT_ZENN_PROMPT }];
+
+    if (userId) {
+      const userRes = await pool.query(
+        "SELECT full_name, client_data FROM users WHERE id = $1",
+        [userId]
+      );
+      const clientRow = userRes.rows[0];
+      if (clientRow?.client_data) {
+        const cd = clientRow.client_data;
+        const policyContext = {
+          clientName: clientRow.full_name,
+          billing: cd.billing || null,
+          profileBilling: {
+            approxMonthly: cd.profile?.approxMonthly || 0,
+            dueDates: cd.profile?.dueDates || []
+          },
+          policies: cd.policies || null,
+          policyKnowledge: cd.policyKnowledge || null
+        };
+
+        systemMessages.push({
+          role: "system",
+          content: `The logged-in client is ${clientRow.full_name}. Use the following saved policy, billing, and endorsement data to answer their questions accurately in plain English. Only state facts present in this data. If something is not listed here, say you don't see it on file and suggest speaking with Agent Zenn.\n\nCLIENT FILE DATA:\n${JSON.stringify(policyContext)}`
+        });
+      }
+    }
+
     // Call Groq (OpenAI-compatible Chat Completions API)
     const completion = await openai.chat.completions.create({
       model: OPENAI_MODEL,
-      messages: [
-        { role: "system", content: AGENT_ZENN_PROMPT },
-        ...history
-      ]
+      messages: [...systemMessages, ...history]
     });
 
     const reply =
@@ -1014,7 +1100,9 @@ app.post("/api/chat", optionalAuth, async (req, res) => {
 // ─── 6. START SERVER ────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 3000;
 const requiredEnvironment = ["DATABASE_URL", "JWT_SECRET", "GROQ_API_KEY"];
-const missingEnvironment = requiredEnvironment.filter(name => !process.env[name] && !(name === "GROQ_API_KEY" && process.env.OPENAI_API_KEY));
+const missingEnvironment = requiredEnvironment.filter(
+  name => !process.env[name] && !(name === "GROQ_API_KEY" && process.env.OPENAI_API_KEY)
+);
 
 if (missingEnvironment.length) {
   console.error(`Missing required environment variables: ${missingEnvironment.join(", ")}`);

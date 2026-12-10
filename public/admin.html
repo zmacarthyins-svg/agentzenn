@@ -224,7 +224,7 @@
     <!-- Main Editor Tabs -->
     <div class="tab-bar">
       <button class="tab-pill active" data-tab="tab-profile" onclick="switchTab('tab-profile')">
-        <i class="fa-solid fa-user-shield me-1"></i> 1. Profile &amp; Dashboard
+        <i class="fa-solid fa-user-shield me-1"></i> 1. Profile, Billing &amp; AI Knowledge
       </button>
       <button class="tab-pill" data-tab="tab-details" onclick="switchTab('tab-details')">
         <i class="fa-solid fa-file-contract me-1"></i> 2. Declarations (Details)
@@ -235,7 +235,7 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- TAB 1: PROFILE & DASHBOARD                                          -->
+    <!-- TAB 1: PROFILE, BILLING & AI KNOWLEDGE                              -->
     <!-- =================================================================== -->
     <section id="tab-profile" class="edit-section active">
       <div class="card">
@@ -258,6 +258,39 @@
           <div><label class="mini-label">Home Due Date</label><input id="p-due-home" class="mini-input" /></div>
           <div><label class="mini-label">Life Due Date</label><input id="p-due-life" class="mini-input" /></div>
         </div>
+      </div>
+
+      <!-- Detailed Yearly & Installment Breakdown -->
+      <div class="card" style="border-top: 4px solid var(--emerald);">
+        <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 0.4rem;">
+          <i class="fa-solid fa-calendar-days me-2" style="color: var(--emerald);"></i>Yearly Payment &amp; Deposit Breakdown
+        </h2>
+        <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 1rem;">
+          Auto-filled when you upload a Foremost packet or payment notice. Displays on the client's Dashboard.
+        </p>
+        <div class="form-grid">
+          <div><label class="mini-label">Annual Policy Premium</label><input id="b-annual" class="mini-input" placeholder="$2,333.00" /></div>
+          <div><label class="mini-label">Payment Method</label><input id="b-method" class="mini-input" placeholder="Automatic EFT / Direct Bill" /></div>
+          <div><label class="mini-label">Initial Deposit / 1st Payment</label><input id="b-init-amt" class="mini-input" placeholder="$398.70" /></div>
+          <div><label class="mini-label">1st Payment Due Date</label><input id="b-init-due" class="mini-input" placeholder="SEP 27, 2025" /></div>
+          <div><label class="mini-label">Regular Installment</label><input id="b-reg-amt" class="mini-input" placeholder="$195.63" /></div>
+          <div><label class="mini-label">Installment Fee Note</label><input id="b-fee-note" class="mini-input" placeholder="Includes $2.00 service fee" /></div>
+        </div>
+        <div>
+          <label class="mini-label">Full Payment Schedule (One per line: Due Date | Amount | Note)</label>
+          <textarea id="b-schedule" rows="5" class="mini-input" placeholder="10/26/25 | $195.63 | Installment 2"></textarea>
+        </div>
+      </div>
+
+      <!-- AI Policy Knowledge Summary -->
+      <div class="card" style="border-top: 4px solid #6366f1;">
+        <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 0.4rem;">
+          <i class="fa-solid fa-robot me-2" style="color: #6366f1;"></i>AI Policy Knowledge Summary (For Client Chat)
+        </h2>
+        <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 0.8rem;">
+          Condensed policy coverages, endorsements, exclusions, and billing notes used by the AI assistant when this client is logged in.
+        </p>
+        <textarea id="b-knowledge" rows="6" class="mini-input" placeholder="Auto-filled when you upload a policy packet..."></textarea>
       </div>
 
       <div class="card">
@@ -338,10 +371,11 @@
         <div class="form-grid">
           <div><label class="mini-label">Carrier</label><input id="d-home-carrier" class="mini-input" /></div>
           <div><label class="mini-label">Policy Number</label><input id="d-home-pol" class="mini-input" /></div>
+          <div><label class="mini-label">Policy Term</label><input id="d-home-term" class="mini-input" placeholder="09/01/25 - 09/01/26" /></div>
           <div><label class="mini-label">Approx. Monthly</label><input id="d-home-mo" class="mini-input" /></div>
           <div><label class="mini-label">Dec Page PDF Path</label><input id="d-home-pdf" class="mini-input" placeholder="downloads/home-dec.pdf" /></div>
           <div><label class="mini-label">Property Type</label><input id="d-home-type" class="mini-input" placeholder="Primary / Rental / Mobile Home" /></div>
-          <div><label class="mini-label">Roof Age</label><input id="d-home-roof" class="mini-input" /></div>
+          <div><label class="mini-label">Roof Age / Year Built</label><input id="d-home-roof" class="mini-input" /></div>
         </div>
         <div>
           <label class="mini-label">Home Coverages (One per line: Name | Limit | Deductible)</label>
@@ -446,6 +480,15 @@
             life: { label: "Life", icon: "fa-heart-pulse", percent: 0, statusText: "No information on file" }
           }
         },
+        billing: {
+          annualPremium: "",
+          paymentMethod: "",
+          initialPaymentAmount: "",
+          initialPaymentDueDate: "",
+          regularInstallmentAmount: "",
+          installmentFeeNote: "",
+          schedule: []
+        },
         policies: {
           namedInsured: name,
           garagingAddress: "",
@@ -491,7 +534,42 @@
               tiers: [emptyTier("top", "Option 1"), emptyTier("standard", "Option 2"), emptyTier("basic", "Option 3")]
             }
           }
-        }
+        },
+        policyKnowledge: ""
+      };
+    }
+
+    function ensureClientStructure(rawRow) {
+      const defaults = createDefaultClient(rawRow.full_name || "");
+      const cd = rawRow.client_data || {};
+      return {
+        ...defaults,
+        ...cd,
+        id: String(rawRow.id),
+        profile: {
+          ...defaults.profile,
+          ...(cd.profile || {}),
+          name: rawRow.full_name,
+          email: rawRow.email,
+          sections: {
+            auto: { ...defaults.profile.sections.auto, ...(cd.profile?.sections?.auto || {}) },
+            home: { ...defaults.profile.sections.home, ...(cd.profile?.sections?.home || {}) },
+            life: { ...defaults.profile.sections.life, ...(cd.profile?.sections?.life || {}) }
+          }
+        },
+        billing: {
+          ...defaults.billing,
+          ...(cd.billing || {})
+        },
+        policies: {
+          ...defaults.policies,
+          ...(cd.policies || {}),
+          auto: { ...defaults.policies.auto, ...(cd.policies?.auto || {}) },
+          home: { ...defaults.policies.home, ...(cd.policies?.home || {}) },
+          life: { ...defaults.policies.life, ...(cd.policies?.life || {}) }
+        },
+        quotes: cd.quotes || defaults.quotes,
+        policyKnowledge: typeof cd.policyKnowledge === "string" ? cd.policyKnowledge : ""
       };
     }
 
@@ -507,15 +585,7 @@
       const data = await res.json().catch(() => []);
       if (!res.ok) throw new Error(data.error || "Unable to load client accounts.");
 
-      clients = data.map(row => ({
-        ...row.client_data,
-        id: String(row.id),
-        profile: {
-          ...row.client_data.profile,
-          name: row.full_name,
-          email: row.email
-        }
-      }));
+      clients = data.map(ensureClientStructure);
 
       if (!clients.length) {
         document.getElementById("client-select").innerHTML = '<option value="">No client accounts</option>';
@@ -536,16 +606,16 @@
 
     function syncActiveToConsumer() {
       const c = getActive();
+      if (!c) return;
       localStorage.setItem("agentzenn_clients_db", JSON.stringify(clients));
       localStorage.setItem("agentzenn_active_id", c.id);
-      // Shared key read by dashboard.html, details.html, and quotes.html
       localStorage.setItem("agentzenn_live_client", JSON.stringify(c));
     }
 
     function populateClientSelect() {
       const sel = document.getElementById("client-select");
       sel.innerHTML = clients.map(c => `<option value="${c.id}" ${c.id === activeId ? "selected" : ""}>${c.profile.name || "Unnamed Client"}</option>`).join("");
-      document.getElementById("editing-name-label").textContent = getActive().profile.name || "Unnamed Client";
+      document.getElementById("editing-name-label").textContent = getActive()?.profile?.name || "Unnamed Client";
     }
 
     function switchClient(id) {
@@ -576,25 +646,16 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || "Unable to create the client account.");
 
-        const row = data.client;
-        const nc = {
-          ...row.client_data,
-          id: String(row.id),
-          profile: {
-            ...row.client_data.profile,
-            name: row.full_name,
-            email: row.email
-          }
-        };
+        const nc = ensureClientStructure(data.client);
         clients.push(nc);
         activeId = nc.id;
         syncActiveToConsumer();
         populateClientSelect();
         fillFormsFromClient(nc);
         window.alert(
-          `Account created for ${row.full_name}.\n\nTemporary password:\n${data.temporaryPassword}\n\nIt was also emailed to ${row.email}.`
+          `Account created for ${data.client.full_name}.\n\nTemporary password:\n${data.temporaryPassword}\n\nIt was also emailed to ${data.client.email}.`
         );
-        showToast("Created account for " + row.full_name);
+        showToast("Created account for " + data.client.full_name);
       } catch (err) {
         showToast(err.message);
       }
@@ -603,9 +664,10 @@
     // ─── POPULATE FORMS ─────────────────────────────────────────────────────
     function fillFormsFromClient(c) {
       const p = c.profile;
+      const b = c.billing || {};
       const d = c.policies;
 
-      // Tab 1: Profile
+      // Tab 1: Profile & Billing
       document.getElementById("p-name").value = p.name || "";
       document.getElementById("p-email").value = p.email || "";
       document.getElementById("p-phone").value = p.phone || "";
@@ -616,6 +678,20 @@
       document.getElementById("p-due-auto").value = p.dueDates?.[0]?.day || "";
       document.getElementById("p-due-home").value = p.dueDates?.[1]?.day || "";
       document.getElementById("p-due-life").value = p.dueDates?.[2]?.day || "";
+
+      // Detailed Yearly & Installment Breakdown
+      document.getElementById("b-annual").value = b.annualPremium || "";
+      document.getElementById("b-method").value = b.paymentMethod || "";
+      document.getElementById("b-init-amt").value = b.initialPaymentAmount || "";
+      document.getElementById("b-init-due").value = b.initialPaymentDueDate || "";
+      document.getElementById("b-reg-amt").value = b.regularInstallmentAmount || "";
+      document.getElementById("b-fee-note").value = b.installmentFeeNote || "";
+      document.getElementById("b-schedule").value = (b.schedule || [])
+        .map(item => `${item.dueDate || ""} | ${item.amount || ""}${item.note ? " | " + item.note : ""}`)
+        .join("\n");
+
+      // AI Policy Knowledge Summary
+      document.getElementById("b-knowledge").value = c.policyKnowledge || "";
 
       ["auto", "home", "life"].forEach(k => {
         document.getElementById(`p-pct-${k}`).value = String(p.sections[k]?.percent ?? 0);
@@ -635,6 +711,7 @@
 
       document.getElementById("d-home-carrier").value = d.home.carrier || "";
       document.getElementById("d-home-pol").value = d.home.policyNumber || "";
+      document.getElementById("d-home-term").value = d.home.term || "";
       document.getElementById("d-home-mo").value = d.home.monthlyApprox || "";
       document.getElementById("d-home-pdf").value = d.home.decPdfPath || "";
       document.getElementById("d-home-type").value = d.home.propertyDetails?.[0]?.value || "";
@@ -659,34 +736,79 @@
       renderQuotesEditor(c.quotes);
     }
 
-    function applyExtractedPolicies(policies) {
+    // ─── APPLY AI EXTRACTED DATA & AUTO-SAVE ────────────────────────────────
+    async function applyExtractedPolicies(extracted) {
       const c = getActive();
       if (!c) throw new Error("Create or select a client before applying extracted data.");
 
+      const policies = extracted.policies || {};
+      const billing = extracted.billing || {};
       const auto = policies.auto || {};
       const home = policies.home || {};
       const life = policies.life || {};
-      const mergeText = (extracted, existing) => extracted || existing || "";
-      const mergeArray = (extracted, existing) =>
-        Array.isArray(extracted) && extracted.length ? extracted : existing;
 
+      const mergeText = (val, existing) => val || existing || "";
+      const mergeArray = (val, existing) => (Array.isArray(val) && val.length ? val : existing);
+
+      // 1. Update Billing & Payment Schedule (Tab 1)
+      c.billing = {
+        annualPremium: mergeText(billing.annualPremium, c.billing?.annualPremium),
+        paymentMethod: mergeText(billing.paymentMethod, c.billing?.paymentMethod),
+        initialPaymentAmount: mergeText(billing.initialPaymentAmount, c.billing?.initialPaymentAmount),
+        initialPaymentDueDate: mergeText(billing.initialPaymentDueDate, c.billing?.initialPaymentDueDate),
+        regularInstallmentAmount: mergeText(billing.regularInstallmentAmount, c.billing?.regularInstallmentAmount),
+        installmentFeeNote: mergeText(billing.installmentFeeNote, c.billing?.installmentFeeNote),
+        schedule: mergeArray(billing.schedule, c.billing?.schedule || [])
+      };
+
+      if (billing.approxMonthly > 0) {
+        c.profile.approxMonthly = billing.approxMonthly;
+      }
+
+      const existingDue = c.profile.dueDates || [];
+      c.profile.dueDates = [
+        { line: "Auto", day: mergeText(billing.autoDueDate || auto.dueDate, existingDue[0]?.day) },
+        { line: "Home", day: mergeText(billing.homeDueDate || home.dueDate || billing.initialPaymentDueDate, existingDue[1]?.day) },
+        { line: "Life", day: mergeText(billing.lifeDueDate || life.dueDate, existingDue[2]?.day) }
+      ];
+
+      // 2. Update AI Policy Knowledge Summary
+      if (extracted.policySummary) {
+        const lineTag = (extracted.policyLine || "POLICY").toUpperCase();
+        const header = `[${lineTag} SUMMARY]`;
+        const existingKnowledge = (c.policyKnowledge || "").trim();
+        if (existingKnowledge && !existingKnowledge.includes(header)) {
+          c.policyKnowledge = `${existingKnowledge}\n\n${header}\n${extracted.policySummary}`;
+        } else {
+          c.policyKnowledge = `${header}\n${extracted.policySummary}`;
+        }
+      }
+
+      // 3. Update Declarations (Tab 2)
       c.policies.auto = {
         ...c.policies.auto,
         carrier: mergeText(auto.carrier, c.policies.auto.carrier),
         policyNumber: mergeText(auto.policyNumber, c.policies.auto.policyNumber),
         term: mergeText(auto.term, c.policies.auto.term),
         monthlyApprox: mergeText(auto.monthlyApprox, c.policies.auto.monthlyApprox),
+        dueDate: mergeText(auto.dueDate || billing.autoDueDate, c.policies.auto.dueDate),
         vehicles: mergeArray(auto.vehicles, c.policies.auto.vehicles),
-        coverages: mergeArray(auto.coverages, c.policies.auto.coverages)
+        coverages: mergeArray(auto.coverages, c.policies.auto.coverages),
+        notes: mergeArray(auto.notes, c.policies.auto.notes)
       };
+
       c.policies.home = {
         ...c.policies.home,
         carrier: mergeText(home.carrier, c.policies.home.carrier),
         policyNumber: mergeText(home.policyNumber, c.policies.home.policyNumber),
+        term: mergeText(home.term, c.policies.home.term),
         monthlyApprox: mergeText(home.monthlyApprox, c.policies.home.monthlyApprox),
+        dueDate: mergeText(home.dueDate || billing.homeDueDate || billing.initialPaymentDueDate, c.policies.home.dueDate),
         propertyDetails: mergeArray(home.propertyDetails, c.policies.home.propertyDetails),
-        coverages: mergeArray(home.coverages, c.policies.home.coverages)
+        coverages: mergeArray(home.coverages, c.policies.home.coverages),
+        notes: mergeArray(home.notes, c.policies.home.notes)
       };
+
       c.policies.life = {
         ...c.policies.life,
         policyType: mergeText(life.policyType, c.policies.life.policyType),
@@ -694,18 +816,32 @@
         policyNumber: mergeText(life.policyNumber, c.policies.life.policyNumber),
         deathBenefit: mergeText(life.deathBenefit, c.policies.life.deathBenefit),
         monthlyApprox: mergeText(life.monthlyApprox, c.policies.life.monthlyApprox),
+        dueDate: mergeText(life.dueDate || billing.lifeDueDate, c.policies.life.dueDate),
         interestRate: mergeText(life.interestRate, c.policies.life.interestRate),
         floorCap: mergeText(life.floorCap, c.policies.life.floorCap),
         cashValue: mergeText(life.cashValue, c.policies.life.cashValue),
         borrowAmount: mergeText(life.borrowAmount, c.policies.life.borrowAmount),
         isConvertible: mergeText(life.isConvertible, c.policies.life.isConvertible),
         conversionDeadline: mergeText(life.conversionDeadline, c.policies.life.conversionDeadline),
-        coverages: mergeArray(life.coverages, c.policies.life.coverages)
+        coverages: mergeArray(life.coverages, c.policies.life.coverages),
+        notes: mergeArray(life.notes, c.policies.life.notes)
       };
 
+      // 4. Mark extracted sections 100% complete so they display on Dashboard & Declarations
+      ["auto", "home", "life"].forEach(k => {
+        const pol = policies[k];
+        if (pol && (pol.carrier || pol.policyNumber || (pol.coverages && pol.coverages.length))) {
+          c.profile.sections[k].percent = 100;
+          c.profile.sections[k].statusText = "Declaration page on file";
+          c.policies[k].percent = 100;
+          c.policies[k].statusLabel = "Declaration page on file";
+        }
+      });
+
+      // 5. Populate forms & auto-save straight to PostgreSQL
       fillFormsFromClient(c);
-      switchTab("tab-details");
-      showToast("Extracted data added to the declarations forms. Review it before saving.");
+      await saveCurrentClient();
+      showToast("Extracted & saved to database! Check Tab 1 & Tab 2.");
     }
 
     async function extractPolicyData(input) {
@@ -717,7 +853,7 @@
       formData.append("document", file);
 
       try {
-        showToast("Extracting policy data...");
+        showToast("Reading document & saving to database...");
         const res = await fetch("/api/admin/extract-policies", {
           method: "POST",
           headers: { Authorization: `Bearer ${token}` },
@@ -726,7 +862,7 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || "Unable to extract policy data.");
 
-        applyExtractedPolicies(data.policies);
+        await applyExtractedPolicies(data);
       } catch (err) {
         showToast(err.message);
       } finally {
@@ -832,6 +968,23 @@
         { line: "Life", day: document.getElementById("p-due-life").value.trim() || "—" }
       ];
 
+      // 2. Save Yearly & Installment Billing Breakdown
+      c.billing = {
+        annualPremium: document.getElementById("b-annual").value.trim(),
+        paymentMethod: document.getElementById("b-method").value.trim(),
+        initialPaymentAmount: document.getElementById("b-init-amt").value.trim(),
+        initialPaymentDueDate: document.getElementById("b-init-due").value.trim(),
+        regularInstallmentAmount: document.getElementById("b-reg-amt").value.trim(),
+        installmentFeeNote: document.getElementById("b-fee-note").value.trim(),
+        schedule: parseLines(document.getElementById("b-schedule").value).map(line => {
+          const [dueDate, amount, note] = line.split("|").map(s => (s || "").trim());
+          return { dueDate: dueDate || "", amount: amount || "", note: note || "" };
+        })
+      };
+
+      // 3. Save AI Policy Knowledge Summary
+      c.policyKnowledge = document.getElementById("b-knowledge").value.trim();
+
       ["auto", "home", "life"].forEach(k => {
         const pct = parseInt(document.getElementById(`p-pct-${k}`).value, 10) || 0;
         const txt = document.getElementById(`p-status-${k}`).value.trim();
@@ -841,7 +994,7 @@
         d[k].statusLabel = txt;
       });
 
-      // 2. Save Declarations
+      // 4. Save Declarations
       d.namedInsured = p.name;
       d.garagingAddress = p.address;
       d.auto.carrier = document.getElementById("d-auto-carrier").value.trim();
@@ -865,12 +1018,13 @@
 
       d.home.carrier = document.getElementById("d-home-carrier").value.trim();
       d.home.policyNumber = document.getElementById("d-home-pol").value.trim();
+      d.home.term = document.getElementById("d-home-term").value.trim();
       d.home.monthlyApprox = document.getElementById("d-home-mo").value.trim();
       d.home.dueDate = p.dueDates[1].day;
       d.home.decPdfPath = document.getElementById("d-home-pdf").value.trim();
       d.home.propertyDetails = [
         { label: "Property Type", value: document.getElementById("d-home-type").value.trim() || "—" },
-        { label: "Roof Age", value: document.getElementById("d-home-roof").value.trim() || "—" }
+        { label: "Roof Age / Year Built", value: document.getElementById("d-home-roof").value.trim() || "—" }
       ];
       d.home.coverages = parseLines(document.getElementById("d-home-covs").value).map(line => {
         const [name, limit, deductible] = line.split("|").map(s => (s || "").trim());
@@ -895,7 +1049,7 @@
         return { name, limit: limit || "Included", detail: detail || "" };
       });
 
-      // 3. Save Quotes
+      // 5. Save Quotes
       q.clientName = p.name;
       function saveGroup(groupId, targetObj, mode) {
         targetObj.subtitle = document.getElementById(`qsub-${groupId}`).value.trim();

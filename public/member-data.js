@@ -39,17 +39,23 @@
     const profileData = clientData.profile && typeof clientData.profile === "object"
       ? clientData.profile
       : {};
+    const billingData = clientData.billing && typeof clientData.billing === "object"
+      ? clientData.billing
+      : {};
+
     const sectionDefaults = {
       auto: { label: "Auto", icon: "fa-car", percent: 0, statusText: "No information on file" },
       home: { label: "Home", icon: "fa-house", percent: 0, statusText: "No information on file" },
       life: { label: "Life", icon: "fa-heart-pulse", percent: 0, statusText: "No information on file" }
     };
+
     const sections = Object.fromEntries(
       Object.entries(sectionDefaults).map(([key, defaults]) => [
         key,
         { ...defaults, ...(profileData.sections?.[key] || {}) }
       ])
     );
+
     const profile = {
       name: "",
       email: "",
@@ -75,11 +81,23 @@
       ])
     );
 
+    const billing = {
+      annualPremium: billingData.annualPremium || "",
+      paymentMethod: billingData.paymentMethod || "",
+      initialPaymentAmount: billingData.initialPaymentAmount || "",
+      initialPaymentDueDate: billingData.initialPaymentDueDate || "",
+      regularInstallmentAmount: billingData.regularInstallmentAmount || "",
+      installmentFeeNote: billingData.installmentFeeNote || "",
+      schedule: Array.isArray(billingData.schedule) ? billingData.schedule : []
+    };
+
     return {
       id: data.id,
       profile,
+      billing,
       policies: clientData.policies || null,
-      quotes: clientData.quotes || null
+      quotes: clientData.quotes || null,
+      policyKnowledge: typeof clientData.policyKnowledge === "string" ? clientData.policyKnowledge : ""
     };
   }
 

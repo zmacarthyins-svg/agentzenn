@@ -102,6 +102,42 @@
       font-weight: 600;
       margin: 2px 4px 2px 0;
     }
+    .schedule-wrap {
+      margin-top: 0.85rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .schedule-table th {
+      text-align: left;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .schedule-table td {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid #e2e8f0;
+      color: var(--text-primary);
+    }
+    .schedule-table tr:last-child td {
+      border-bottom: none;
+    }
+    .schedule-table td.amt, .schedule-table th.amt {
+      text-align: right;
+      font-weight: 700;
+      white-space: nowrap;
+    }
     @media (max-width: 640px) {
       .welcome-card {
         flex-direction: column;
@@ -265,13 +301,13 @@
         </div>
       </div>
 
-      <!-- Right Card: Coverages on File, Monthly Approx & Due Dates -->
+      <!-- Right Card: Coverages on File, Yearly Breakdown, Monthly Approx & Payment Schedule -->
       <div class="card">
         <div class="card-header">
           <h2 style="font-size: 1.15rem; font-weight: 800;">
             <i class="fa-solid fa-file-invoice-dollar me-2" style="color: var(--emerald);"></i>Coverages &amp; Billing
           </h2>
-          <span class="badge badge-green">On File</span>
+          <span class="badge badge-green" id="billing-method-badge">On File</span>
         </div>
 
         <div class="profile-details">
@@ -287,13 +323,46 @@
             <span class="text-muted">Life Info Complete</span>
             <strong id="sum-life-pct">0%</strong>
           </div>
+
+          <!-- Detailed Yearly & Deposit Breakdown (shown when extracted/saved) -->
+          <div id="billing-annual-row" class="detail-row" style="display: none;">
+            <span class="text-muted">Annual Policy Premium</span>
+            <strong id="sum-annual">—</strong>
+          </div>
+          <div id="billing-init-row" class="detail-row" style="display: none;">
+            <span class="text-muted">Initial Deposit / 1st Payment</span>
+            <strong id="sum-initial">—</strong>
+          </div>
+
           <div class="detail-row">
-            <span class="text-muted">Approx. Monthly Total</span>
+            <span class="text-muted">Regular Monthly / Installment</span>
             <strong id="sum-monthly" class="text-cyan" style="font-size: 1.1rem;">$0.00 / mo</strong>
           </div>
+
+          <div id="billing-fee-note" class="text-muted" style="font-size: 0.78rem; margin-top: -4px; margin-bottom: 6px; display: none;"></div>
+
           <div style="padding-top: 4px;">
             <span class="text-muted" style="display: block; font-size: 0.9rem; margin-bottom: 6px;">Payment Due Dates</span>
             <div id="sum-due-dates"></div>
+          </div>
+
+          <!-- Expandable Full Payment Schedule -->
+          <div id="schedule-section" style="display: none; margin-top: 0.9rem;">
+            <button type="button" id="toggle-schedule-btn" class="btn-sm" onclick="togglePaymentSchedule()" style="width: 100%; justify-content: center;">
+              <i class="fa-solid fa-calendar-days me-1"></i> View Full Payment Schedule
+            </button>
+            <div id="schedule-container" class="schedule-wrap" style="display: none;">
+              <table class="schedule-table">
+                <thead>
+                  <tr>
+                    <th>Due Date</th>
+                    <th>Note</th>
+                    <th class="amt">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="schedule-tbody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -435,6 +504,16 @@
       }
     };
 
+    const clientBilling = {
+      annualPremium: "",
+      paymentMethod: "",
+      initialPaymentAmount: "",
+      initialPaymentDueDate: "",
+      regularInstallmentAmount: "",
+      installmentFeeNote: "",
+      schedule: []
+    };
+
     let isInfoRevealed = false;
 
     // ─── RENDER DASHBOARD ───────────────────────────────────────────────────
@@ -478,11 +557,77 @@
       document.getElementById("sum-auto-pct").textContent = `${s.auto.percent}% (${s.auto.statusText})`;
       document.getElementById("sum-home-pct").textContent = `${s.home.percent}% (${s.home.statusText})`;
       document.getElementById("sum-life-pct").textContent = `${s.life.percent}% (${s.life.statusText})`;
-      document.getElementById("sum-monthly").textContent = `$${clientProfile.approxMonthly.toFixed(2)} / mo`;
 
+      // Payment Method Badge
+      const methodBadge = document.getElementById("billing-method-badge");
+      methodBadge.textContent = clientBilling.paymentMethod || "On File";
+
+      // Annual Premium Row
+      const annualRow = document.getElementById("billing-annual-row");
+      if (clientBilling.annualPremium) {
+        annualRow.style.display = "flex";
+        document.getElementById("sum-annual").textContent = clientBilling.annualPremium;
+      } else {
+        annualRow.style.display = "none";
+      }
+
+      // Initial Deposit / 1st Payment Row
+      const initRow = document.getElementById("billing-init-row");
+      if (clientBilling.initialPaymentAmount) {
+        initRow.style.display = "flex";
+        const dueSuffix = clientBilling.initialPaymentDueDate ? ` (Due ${clientBilling.initialPaymentDueDate})` : "";
+        document.getElementById("sum-initial").textContent = `${clientBilling.initialPaymentAmount}${dueSuffix}`;
+      } else {
+        initRow.style.display = "none";
+      }
+
+      // Regular Monthly / Installment
+      if (clientBilling.regularInstallmentAmount) {
+        document.getElementById("sum-monthly").textContent = `${clientBilling.regularInstallmentAmount} / mo`;
+      } else {
+        document.getElementById("sum-monthly").textContent = `$${clientProfile.approxMonthly.toFixed(2)} / mo`;
+      }
+
+      // Installment Fee Note
+      const feeNoteEl = document.getElementById("billing-fee-note");
+      if (clientBilling.installmentFeeNote) {
+        feeNoteEl.style.display = "block";
+        feeNoteEl.textContent = `* ${clientBilling.installmentFeeNote}`;
+      } else {
+        feeNoteEl.style.display = "none";
+      }
+
+      // Due Date Pills
       document.getElementById("sum-due-dates").innerHTML = clientProfile.dueDates
+        .filter(d => d.day && d.day !== "—")
         .map(d => `<span class="due-pill">${d.line}: ${d.day}</span>`)
-        .join("");
+        .join("") || '<span class="text-muted" style="font-size: 0.85rem;">No due dates listed yet</span>';
+
+      // Full Payment Schedule Table
+      const scheduleSection = document.getElementById("schedule-section");
+      const scheduleTbody = document.getElementById("schedule-tbody");
+      if (clientBilling.schedule && clientBilling.schedule.length) {
+        scheduleSection.style.display = "block";
+        scheduleTbody.innerHTML = clientBilling.schedule.map(item => `
+          <tr>
+            <td><strong>${item.dueDate || "—"}</strong></td>
+            <td class="text-muted">${item.note || "Installment"}</td>
+            <td class="amt">${item.amount || "—"}</td>
+          </tr>
+        `).join("");
+      } else {
+        scheduleSection.style.display = "none";
+      }
+    }
+
+    function togglePaymentSchedule() {
+      const container = document.getElementById("schedule-container");
+      const btn = document.getElementById("toggle-schedule-btn");
+      const isHidden = container.style.display === "none";
+      container.style.display = isHidden ? "block" : "none";
+      btn.innerHTML = isHidden
+        ? '<i class="fa-solid fa-chevron-up me-1"></i> Hide Payment Schedule'
+        : '<i class="fa-solid fa-calendar-days me-1"></i> View Full Payment Schedule';
     }
 
     // ─── SHOW / HIDE PASSWORD PROTECTION ────────────────────────────────────
@@ -497,7 +642,7 @@
       fields.forEach(f => {
         const el = document.getElementById(f.id);
         if (isInfoRevealed) {
-          el.textContent = f.val;
+          el.textContent = f.val || "—";
           el.classList.remove("masked");
         } else {
           el.textContent = "••••••••••••";
@@ -587,10 +732,14 @@
       t.style.display = "block";
       setTimeout(() => { t.style.display = "none"; }, 2800);
     }
+
     async function initDashboard() {
       try {
         const member = await window.AgentZennMember.loadMemberData();
         Object.assign(clientProfile, member.profile);
+        if (member.billing) {
+          Object.assign(clientBilling, member.billing);
+        }
         renderDashboard();
       } catch (error) {
         showToast(error.message);
