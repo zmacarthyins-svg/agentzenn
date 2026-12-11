@@ -145,11 +145,41 @@
         gap: 1rem;
       }
     }
+    .dashboard-page .qa-item {
+      background: var(--bg-card) !important;
+      border-color: var(--bg-card-border) !important;
+      color: var(--text-primary) !important;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.02) !important;
+    }
+    .dashboard-page .qa-item:hover {
+      background: var(--cyan-light) !important;
+      border-color: var(--cyan) !important;
+      color: var(--text-primary) !important;
+      box-shadow: 0 10px 24px var(--cyan-glow) !important;
+    }
+    .dashboard-page .btn-outline {
+      background: #ffffff !important;
+      border-color: var(--bg-card-border) !important;
+      color: var(--text-primary) !important;
+      box-shadow: none !important;
+    }
+    .dashboard-page .btn-sm {
+      background: var(--cyan-light) !important;
+      border-color: rgba(2, 132, 199, 0.2) !important;
+      color: var(--cyan) !important;
+      box-shadow: none !important;
+    }
+    .dashboard-page .btn-icon {
+      background: transparent !important;
+      border-color: transparent !important;
+      color: var(--text-muted) !important;
+      box-shadow: none !important;
+    }
   </style>
   <script src="/member-data.js" defer></script>
   <script src="/aichat.js" defer></script>
 </head>
-<body>
+<body class="dashboard-page">
 
   <!-- Ambient Backgrounds -->
   <div class="bg"></div>
