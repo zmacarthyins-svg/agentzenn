@@ -9,7 +9,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <!-- Uses your exact mobile-friendly style.css -->
   <link rel="stylesheet" href="style.css" />
   <style>
     .admin-bar {
@@ -46,13 +45,13 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 1.5rem;
+      margin: 1.25rem 0 1.5rem 0;
     }
     .tab-pill {
       background: #ffffff;
       border: 1px solid var(--bg-card-border);
       color: var(--text-muted);
-      padding: 0.65rem 1.15rem;
+      padding: 0.65rem 1.25rem;
       border-radius: 30px;
       font-family: inherit;
       font-size: 0.9rem;
@@ -68,6 +67,15 @@
 
     .edit-section { display: none; }
     .edit-section.active { display: block; }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
 
     .form-grid {
       display: grid;
@@ -96,7 +104,7 @@
 
     .mini-label {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -105,12 +113,12 @@
     }
     .mini-input {
       width: 100%;
-      padding: 0.55rem 0.7rem;
+      padding: 0.52rem 0.7rem;
       background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-family: inherit;
-      font-size: 15px;
+      font-size: 14.5px;
       color: var(--text-primary);
       outline: none;
     }
@@ -125,16 +133,134 @@
       gap: 6px;
     }
     .sub-heading {
-      font-size: 1.15rem;
+      font-size: 1rem;
       font-weight: 800;
-      margin: 1.5rem 0 0.75rem 0;
-      padding-bottom: 0.45rem;
+      margin: 1.35rem 0 0.75rem 0;
+      padding-bottom: 0.4rem;
       border-bottom: 2px solid #e2e8f0;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
+    }
+
+    /* Uploaded Files Box */
+    .file-list {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      margin-bottom: 1.1rem;
+    }
+    .file-list-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+    .file-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 0.45rem 0;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.88rem;
+    }
+    .file-row:first-of-type { border-top: none; }
+    .file-meta {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+    .btn-delete-file {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-delete-file:hover { background: #fecaca; }
+
+    /* Sub-cards for Vehicles, Drivers, Properties, Life Policies */
+    .sub-item-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .cov-table-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .cov-table-grid-3 {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      margin-bottom: 1rem;
+    }
+    .check-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .property-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 1rem;
+    }
+    .prop-pill {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      padding: 0.45rem 0.9rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .prop-pill.active {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+    .mobile-home-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 1rem;
+      margin: 1rem 0;
+    }
+    .violation-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1.2fr 0.9fr 0.9fr auto;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
     }
     .save-bar {
       position: sticky;
@@ -156,11 +282,9 @@
 
     @media (max-width: 960px) {
       .tiers-edit-grid { grid-template-columns: 1fr; }
+      .cov-table-grid, .cov-table-grid-3, .violation-row { grid-template-columns: 1fr; }
     }
-
-    body.admin-gate {
-      visibility: hidden;
-    }
+    body.admin-gate { visibility: hidden; }
   </style>
   <script src="/aichat.js" defer></script>
 </head>
@@ -178,13 +302,13 @@
         <span class="badge badge-cyan">Agent Admin</span>
       </a>
       <div class="header-cta" style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <a href="dashboard.html" target="_blank" class="btn btn-outline" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem;">
+        <a href="dashboard.html" target="_blank" onclick="syncActiveToConsumer()" class="btn btn-outline" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem;">
           <i class="fa-solid fa-eye me-1"></i> Dashboard
         </a>
-        <a href="details.html" target="_blank" class="btn btn-outline" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem;">
+        <a href="details.html" target="_blank" onclick="syncActiveToConsumer()" class="btn btn-outline" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem;">
           <i class="fa-solid fa-file-lines me-1"></i> Declarations
         </a>
-        <a href="quotes.html" target="_blank" class="btn btn-outline" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem;">
+        <a href="quotes.html" target="_blank" onclick="syncActiveToConsumer()" class="btn btn-outline" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem;">
           <i class="fa-solid fa-tags me-1"></i> Quotes
         </a>
         <button type="button" class="btn btn-outline" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem;" onclick="signOutAdmin()">
@@ -196,7 +320,7 @@
 
   <main class="page-container">
 
-    <!-- Client Switcher & File Controls -->
+    <!-- Client Switcher & JSON Controls (Global Extract Policy Data button removed) -->
     <section class="admin-bar">
       <div class="admin-bar-group">
         <span style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8;">Client File:</span>
@@ -208,10 +332,6 @@
 
       <div class="admin-bar-group">
         <label class="btn btn-outline" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem; cursor: pointer;">
-          <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Extract Policy Data
-          <input id="policy-upload" type="file" accept=".pdf,.json,.txt,.csv,application/pdf,text/plain,text/csv,application/json" onchange="extractPolicyData(this)" style="display: none;" />
-        </label>
-        <label class="btn btn-outline" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem; cursor: pointer;">
           <i class="fa-solid fa-upload me-1"></i> Import JSON
           <input type="file" accept=".json" onchange="importClientFile(this)" style="display: none;" />
         </label>
@@ -221,211 +341,270 @@
       </div>
     </section>
 
-    <!-- Main Editor Tabs -->
+    <!-- Client Basic Info & Billing (Always Visible) -->
+    <div class="card">
+      <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 1rem;">
+        <i class="fa-solid fa-id-card text-cyan me-2"></i>Client Basic Info &amp; Billing
+      </h2>
+      <div class="form-grid">
+        <div><label class="mini-label">Full Name</label><input id="p-name" class="mini-input" /></div>
+        <div><label class="mini-label">Email on File</label><input id="p-email" class="mini-input" /></div>
+        <div><label class="mini-label">Phone on File</label><input id="p-phone" class="mini-input" /></div>
+        <div><label class="mini-label">Physical Address</label><input id="p-address" class="mini-input" /></div>
+        <div><label class="mini-label">Mailing Address</label><input id="p-mailing" class="mini-input" /></div>
+        <div><label class="mini-label">Member Since</label><input id="p-since" class="mini-input" /></div>
+        <div><label class="mini-label">Approx. Monthly Total ($)</label><input id="p-monthly" type="number" step="0.01" class="mini-input" /></div>
+      </div>
+
+      <h3 style="font-size: 0.88rem; font-weight: 800; margin: 1rem 0 0.6rem 0; color: var(--text-muted); text-transform: uppercase;">Payment Due Dates</h3>
+      <div class="form-grid" style="margin-bottom: 0;">
+        <div><label class="mini-label">Auto Due Date</label><input id="p-due-auto" class="mini-input" /></div>
+        <div><label class="mini-label">Home Due Date</label><input id="p-due-home" class="mini-input" /></div>
+        <div><label class="mini-label">Life Due Date</label><input id="p-due-life" class="mini-input" /></div>
+      </div>
+    </div>
+
+    <!-- 4 Main Tabs: AUTO, HOME, LIFE, QUOTES -->
     <div class="tab-bar">
-      <button class="tab-pill active" data-tab="tab-profile" onclick="switchTab('tab-profile')">
-        <i class="fa-solid fa-user-shield me-1"></i> 1. Profile, Billing &amp; AI Knowledge
+      <button class="tab-pill active" data-tab="tab-auto" onclick="switchTab('tab-auto')">
+        <i class="fa-solid fa-car me-1"></i> Auto
       </button>
-      <button class="tab-pill" data-tab="tab-details" onclick="switchTab('tab-details')">
-        <i class="fa-solid fa-file-contract me-1"></i> 2. Declarations (Details)
+      <button class="tab-pill" data-tab="tab-home" onclick="switchTab('tab-home')">
+        <i class="fa-solid fa-house me-1"></i> Home
+      </button>
+      <button class="tab-pill" data-tab="tab-life" onclick="switchTab('tab-life')">
+        <i class="fa-solid fa-heart-pulse me-1"></i> Life
       </button>
       <button class="tab-pill" data-tab="tab-quotes" onclick="switchTab('tab-quotes')">
-        <i class="fa-solid fa-file-invoice-dollar me-1"></i> 3. Quotes (3-Tier Display)
+        <i class="fa-solid fa-file-invoice-dollar me-1"></i> Quotes (3-Tier Display)
       </button>
     </div>
 
     <!-- =================================================================== -->
-    <!-- TAB 1: PROFILE, BILLING & AI KNOWLEDGE                              -->
+    <!-- TAB 1: AUTO                                                         -->
     <!-- =================================================================== -->
-    <section id="tab-profile" class="edit-section active">
-      <div class="card">
-        <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 1rem;">
-          <i class="fa-solid fa-id-card text-cyan me-2"></i>Client Basic Info &amp; Billing
-        </h2>
-        <div class="form-grid">
-          <div><label class="mini-label">Full Name</label><input id="p-name" class="mini-input" /></div>
-          <div><label class="mini-label">Email on File</label><input id="p-email" class="mini-input" /></div>
-          <div><label class="mini-label">Phone on File</label><input id="p-phone" class="mini-input" /></div>
-          <div><label class="mini-label">Physical Address</label><input id="p-address" class="mini-input" /></div>
-          <div><label class="mini-label">Mailing Address</label><input id="p-mailing" class="mini-input" /></div>
-          <div><label class="mini-label">Member Since</label><input id="p-since" class="mini-input" /></div>
-          <div><label class="mini-label">Approx. Monthly Total ($)</label><input id="p-monthly" type="number" step="0.01" class="mini-input" /></div>
-        </div>
-
-        <h3 style="font-size: 0.9rem; font-weight: 800; margin: 1rem 0 0.6rem 0; color: var(--text-muted); text-transform: uppercase;">Payment Due Dates</h3>
-        <div class="form-grid">
-          <div><label class="mini-label">Auto Due Date</label><input id="p-due-auto" class="mini-input" /></div>
-          <div><label class="mini-label">Home Due Date</label><input id="p-due-home" class="mini-input" /></div>
-          <div><label class="mini-label">Life Due Date</label><input id="p-due-life" class="mini-input" /></div>
-        </div>
-      </div>
-
-      <!-- Detailed Yearly & Installment Breakdown -->
-      <div class="card" style="border-top: 4px solid var(--emerald);">
-        <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 0.4rem;">
-          <i class="fa-solid fa-calendar-days me-2" style="color: var(--emerald);"></i>Yearly Payment &amp; Deposit Breakdown
-        </h2>
-        <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 1rem;">
-          Auto-filled when you upload a Foremost packet or payment notice. Displays on the client's Dashboard.
-        </p>
-        <div class="form-grid">
-          <div><label class="mini-label">Annual Policy Premium</label><input id="b-annual" class="mini-input" placeholder="$2,333.00" /></div>
-          <div><label class="mini-label">Payment Method</label><input id="b-method" class="mini-input" placeholder="Automatic EFT / Direct Bill" /></div>
-          <div><label class="mini-label">Initial Deposit / 1st Payment</label><input id="b-init-amt" class="mini-input" placeholder="$398.70" /></div>
-          <div><label class="mini-label">1st Payment Due Date</label><input id="b-init-due" class="mini-input" placeholder="SEP 27, 2025" /></div>
-          <div><label class="mini-label">Regular Installment</label><input id="b-reg-amt" class="mini-input" placeholder="$195.63" /></div>
-          <div><label class="mini-label">Installment Fee Note</label><input id="b-fee-note" class="mini-input" placeholder="Includes $2.00 service fee" /></div>
-        </div>
-        <div>
-          <label class="mini-label">Full Payment Schedule (One per line: Due Date | Amount | Note)</label>
-          <textarea id="b-schedule" rows="5" class="mini-input" placeholder="10/26/25 | $195.63 | Installment 2"></textarea>
-        </div>
-      </div>
-
-      <!-- AI Policy Knowledge Summary -->
-      <div class="card" style="border-top: 4px solid #6366f1;">
-        <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 0.4rem;">
-          <i class="fa-solid fa-robot me-2" style="color: #6366f1;"></i>AI Policy Knowledge Summary (For Client Chat)
-        </h2>
-        <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 0.8rem;">
-          Condensed policy coverages, endorsements, exclusions, and billing notes used by the AI assistant when this client is logged in.
-        </p>
-        <textarea id="b-knowledge" rows="6" class="mini-input" placeholder="Auto-filled when you upload a policy packet..."></textarea>
-      </div>
-
-      <div class="card">
-        <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 0.5rem;">
-          <i class="fa-solid fa-chart-pie text-cyan me-2"></i>Section Completion % (Auto / Home / Life)
-        </h2>
-        <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 1rem;">
-          100% = Dec page or full coverage complete • 50% = Basic quote info • 25% = Partial info • 0% = Nothing / Wish not to complete
-        </p>
-        <div class="form-grid">
-          <div>
-            <label class="mini-label">Auto Completion %</label>
-            <select id="p-pct-auto" class="mini-input">
-              <option value="100">100% — Declaration Page / Full Info</option>
-              <option value="50">50% — Basic Quote Info</option>
-              <option value="25">25% — Partial Info</option>
-              <option value="0">0% — Wish Not to Complete / None</option>
-            </select>
-            <input id="p-status-auto" class="mini-input" style="margin-top: 6px;" placeholder="Status label" />
-          </div>
-
-          <div>
-            <label class="mini-label">Home Completion %</label>
-            <select id="p-pct-home" class="mini-input">
-              <option value="100">100% — Declaration Page / Full Info</option>
-              <option value="50">50% — Basic Quote Info</option>
-              <option value="25">25% — Partial Info</option>
-              <option value="0">0% — Wish Not to Complete / None</option>
-            </select>
-            <input id="p-status-home" class="mini-input" style="margin-top: 6px;" placeholder="Status label" />
-          </div>
-
-          <div>
-            <label class="mini-label">Life Completion %</label>
-            <select id="p-pct-life" class="mini-input">
-              <option value="100">100% — Declaration Page / Full Info</option>
-              <option value="50">50% — Basic Quote Info</option>
-              <option value="25">25% — Partial Info</option>
-              <option value="0">0% — Wish Not to Complete / None</option>
-            </select>
-            <input id="p-status-life" class="mini-input" style="margin-top: 6px;" placeholder="Status label" />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- TAB 2: DECLARATIONS (MATCHES details.html)                          -->
-    <!-- =================================================================== -->
-    <section id="tab-details" class="edit-section">
-
-      <!-- AUTO DEC -->
+    <section id="tab-auto" class="edit-section active">
       <div class="card" style="border-top: 4px solid var(--cyan);">
-        <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 1rem;">
-          <i class="fa-solid fa-car text-cyan me-2"></i>Auto Declarations
-        </h2>
-        <div class="form-grid">
-          <div><label class="mini-label">Carrier</label><input id="d-auto-carrier" class="mini-input" /></div>
-          <div><label class="mini-label">Policy Number</label><input id="d-auto-pol" class="mini-input" /></div>
-          <div><label class="mini-label">Policy Term</label><input id="d-auto-term" class="mini-input" /></div>
-          <div><label class="mini-label">Approx. Monthly</label><input id="d-auto-mo" class="mini-input" /></div>
-          <div><label class="mini-label">Dec Page PDF Path</label><input id="d-auto-pdf" class="mini-input" placeholder="downloads/auto-dec.pdf" /></div>
-          <div><label class="mini-label">Vehicle (Year Make Model)</label><input id="d-auto-veh" class="mini-input" /></div>
-          <div><label class="mini-label">VIN</label><input id="d-auto-vin" class="mini-input" /></div>
-          <div><label class="mini-label">Ownership / Use</label><input id="d-auto-use" class="mini-input" placeholder="Financed / Commute" /></div>
+        <div class="section-header">
+          <h2 style="font-size: 1.2rem; font-weight: 800; margin: 0;">
+            <i class="fa-solid fa-car text-cyan me-2"></i>Auto Policy &amp; Coverages
+          </h2>
+          <label class="btn" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem; cursor: pointer;">
+            <i class="fa-solid fa-upload me-1"></i> Upload Auto File
+            <input type="file" accept=".pdf,.json,.txt,.csv" onchange="uploadPolicyFile(this, 'auto')" style="display: none;" />
+          </label>
         </div>
-        <div>
-          <label class="mini-label">Auto Coverages (One per line: Name | Limit | Deductible)</label>
-          <textarea id="d-auto-covs" rows="5" class="mini-input"></textarea>
-        </div>
-      </div>
 
-      <!-- HOME DEC -->
-      <div class="card" style="border-top: 4px solid var(--emerald);">
-        <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 1rem;">
-          <i class="fa-solid fa-house me-2" style="color: var(--emerald);"></i>Home Declarations
-        </h2>
-        <div class="form-grid">
-          <div><label class="mini-label">Carrier</label><input id="d-home-carrier" class="mini-input" /></div>
-          <div><label class="mini-label">Policy Number</label><input id="d-home-pol" class="mini-input" /></div>
-          <div><label class="mini-label">Policy Term</label><input id="d-home-term" class="mini-input" placeholder="09/01/25 - 09/01/26" /></div>
-          <div><label class="mini-label">Approx. Monthly</label><input id="d-home-mo" class="mini-input" /></div>
-          <div><label class="mini-label">Dec Page PDF Path</label><input id="d-home-pdf" class="mini-input" placeholder="downloads/home-dec.pdf" /></div>
-          <div><label class="mini-label">Property Type</label><input id="d-home-type" class="mini-input" placeholder="Primary / Rental / Mobile Home" /></div>
-          <div><label class="mini-label">Roof Age / Year Built</label><input id="d-home-roof" class="mini-input" /></div>
-        </div>
-        <div>
-          <label class="mini-label">Home Coverages (One per line: Name | Limit | Deductible)</label>
-          <textarea id="d-home-covs" rows="5" class="mini-input"></textarea>
-        </div>
-      </div>
+        <div id="files-auto" class="file-list"></div>
 
-      <!-- LIFE / IUL / TERM DEC -->
-      <div class="card" style="border-top: 4px solid #6366f1;">
-        <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 1rem;">
-          <i class="fa-solid fa-heart-pulse me-2" style="color: #6366f1;"></i>Life Declarations (IUL / Whole Life / Term)
-        </h2>
+        <div class="sub-heading"><span>1. Policy &amp; Billing Info</span></div>
+        <div class="form-grid">
+          <div><label class="mini-label">Carrier</label><input id="a-carrier" class="mini-input" /></div>
+          <div><label class="mini-label">Policy / Quote Number</label><input id="a-pol" class="mini-input" /></div>
+          <div><label class="mini-label">State</label><input id="a-state" class="mini-input" placeholder="SC" /></div>
+          <div><label class="mini-label">Garaging Zip Code</label><input id="a-zip" class="mini-input" /></div>
+          <div><label class="mini-label">Policy Term</label><input id="a-term" class="mini-input" /></div>
+          <div><label class="mini-label">Quoted Pay Plan</label><input id="a-payplan" class="mini-input" /></div>
+          <div><label class="mini-label">Total Premium ($)</label><input id="a-total-prem" class="mini-input" placeholder="$0.00" /></div>
+          <div><label class="mini-label">Proposed Down Payment</label><input id="a-down" class="mini-input" /></div>
+          <div><label class="mini-label">Monthly / Installment ($)</label><input id="a-monthly" class="mini-input" placeholder="$0.00" /></div>
+          <div><label class="mini-label">Total Discounts</label><input id="a-discounts-tot" class="mini-input" /></div>
+        </div>
+
+        <div class="sub-heading">
+          <span>2. Vehicles &amp; Per-Vehicle Coverages</span>
+          <button type="button" class="btn btn-outline" style="min-height: 34px; padding: 0.3rem 0.75rem; font-size: 0.8rem;" onclick="addAutoVehicle()">
+            <i class="fa-solid fa-plus me-1"></i> Add Vehicle
+          </button>
+        </div>
+        <div id="auto-vehicles-root"></div>
+
+        <div class="sub-heading">
+          <span>3. Drivers &amp; Violations</span>
+          <button type="button" class="btn btn-outline" style="min-height: 34px; padding: 0.3rem 0.75rem; font-size: 0.8rem;" onclick="addAutoDriver()">
+            <i class="fa-solid fa-plus me-1"></i> Add Driver
+          </button>
+        </div>
+        <div id="auto-drivers-root"></div>
+
+        <div class="sub-heading"><span>4. Prior Insurance &amp; Discounts</span></div>
         <div class="form-grid">
           <div>
-            <label class="mini-label">Policy Type</label>
-            <select id="d-life-type" class="mini-input">
-              <option value="IUL">IUL (Indexed Universal Life)</option>
-              <option value="Whole Life">Whole Life / Final Expense</option>
-              <option value="Term">Term (Shows N/A for growth + Convertible)</option>
+            <label class="mini-label">Proof of Prior Insurance</label>
+            <select id="a-prior-proof" class="mini-input">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
             </select>
           </div>
-          <div><label class="mini-label">Carrier</label><input id="d-life-carrier" class="mini-input" /></div>
-          <div><label class="mini-label">Policy Number</label><input id="d-life-pol" class="mini-input" /></div>
-          <div><label class="mini-label">Death Benefit</label><input id="d-life-db" class="mini-input" placeholder="$250,000" /></div>
-          <div><label class="mini-label">Approx. Monthly</label><input id="d-life-mo" class="mini-input" placeholder="$165.00 / mo" /></div>
-          <div><label class="mini-label">Dec Page PDF Path</label><input id="d-life-pdf" class="mini-input" placeholder="downloads/life-dec.pdf" /></div>
+          <div>
+            <label class="mini-label">Prior Carrier</label>
+            <select id="a-prior-carrier" class="mini-input" onchange="togglePriorCarrierOther()">
+              <option value="">Select Prior Carrier...</option>
+              <option value="State Farm">State Farm</option>
+              <option value="Progressive">Progressive</option>
+              <option value="GEICO">GEICO</option>
+              <option value="Allstate">Allstate</option>
+              <option value="USAA">USAA</option>
+              <option value="Farmers">Farmers</option>
+              <option value="Liberty Mutual">Liberty Mutual</option>
+              <option value="Travelers">Travelers</option>
+              <option value="AAA">AAA</option>
+              <option value="American Family">American Family</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div id="a-prior-other-wrap" style="display: none;">
+            <label class="mini-label">Other Prior Carrier Name</label>
+            <input id="a-prior-other" class="mini-input" placeholder="Enter carrier name" />
+          </div>
+          <div><label class="mini-label">Prior Expiration Date</label><input id="a-prior-exp" class="mini-input" /></div>
+          <div><label class="mini-label">Previous Vehicle Limits</label><input id="a-prior-limits" class="mini-input" placeholder="e.g. 25/50/25" /></div>
         </div>
 
-        <h3 style="font-size: 0.85rem; font-weight: 800; color: #4f46e5; text-transform: uppercase; margin: 1rem 0 0.6rem 0;">
-          IUL / Cash Value &amp; Term Convertibility Fields
-        </h3>
-        <div class="form-grid">
-          <div><label class="mini-label">Interest / Growth Rate %</label><input id="d-life-rate" class="mini-input" placeholder="6.50% Est. Annual" /></div>
-          <div><label class="mini-label">Floor / Cap</label><input id="d-life-floorcap" class="mini-input" placeholder="0% Floor / 10.5% Cap" /></div>
-          <div><label class="mini-label">Current Cash Value</label><input id="d-life-cv" class="mini-input" placeholder="$14,820" /></div>
-          <div><label class="mini-label">Available Borrow Amount</label><input id="d-life-borrow" class="mini-input" placeholder="$12,590" /></div>
-          <div><label class="mini-label">Term Convertible? (Yes / No / N/A)</label><input id="d-life-conv" class="mini-input" placeholder="Yes or N/A" /></div>
-          <div><label class="mini-label">Conversion Deadline</label><input id="d-life-convdead" class="mini-input" placeholder="Up to Age 70 or N/A" /></div>
-        </div>
-
-        <div>
-          <label class="mini-label">Benefits &amp; Living Riders (One per line: Name | Amount/Status | Details)</label>
-          <textarea id="d-life-covs" rows="5" class="mini-input"></textarea>
-        </div>
+        <label class="mini-label">Auto Discounts</label>
+        <div id="auto-discounts-grid" class="check-grid"></div>
       </div>
-
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 3: QUOTES (MATCHES quotes.html 3-TIER DISPLAY)                  -->
+    <!-- TAB 2: HOME (INCLUDING MOBILE HOMES & ALL FOREMOSTSTAR SLOTS)       -->
+    <!-- =================================================================== -->
+    <section id="tab-home" class="edit-section">
+      <div class="card" style="border-top: 4px solid var(--emerald);">
+        <div class="section-header">
+          <h2 style="font-size: 1.2rem; font-weight: 800; margin: 0;">
+            <i class="fa-solid fa-house me-2" style="color: var(--emerald);"></i>Home &amp; Mobile Home Policies
+          </h2>
+          <label class="btn btn-emerald" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem; cursor: pointer;">
+            <i class="fa-solid fa-upload me-1"></i> Upload Home File
+            <input type="file" accept=".pdf,.json,.txt,.csv" onchange="uploadPolicyFile(this, 'home')" style="display: none;" />
+          </label>
+        </div>
+
+        <div id="files-home" class="file-list"></div>
+
+        <!-- Property Switcher -->
+        <div class="property-tabs" id="home-property-tabs"></div>
+
+        <!-- 1. Policy & Property Info -->
+        <div class="sub-heading"><span>1. Policy &amp; Property Info</span></div>
+        <div class="form-grid">
+          <div><label class="mini-label">Carrier</label><input id="h-carrier" class="mini-input" /></div>
+          <div><label class="mini-label">Policy / Quote Number</label><input id="h-pol" class="mini-input" /></div>
+          <div><label class="mini-label">Policy Form</label><input id="h-form" class="mini-input" placeholder="Foremost Choice Homeowners / DF3" /></div>
+          <div><label class="mini-label">Package Tier</label><input id="h-tier" class="mini-input" placeholder="Standard / Plus / Platinum" /></div>
+          <div><label class="mini-label">Orig Policy Inception</label><input id="h-inception" class="mini-input" /></div>
+          <div><label class="mini-label">Effective Date</label><input id="h-effective" class="mini-input" /></div>
+          <div><label class="mini-label">Policy Term</label><input id="h-term" class="mini-input" /></div>
+          <div>
+            <label class="mini-label">Dwelling Use / Type</label>
+            <select id="h-occupancy" class="mini-input" onchange="toggleMobileHomeBox()">
+              <option value="Primary">Primary</option>
+              <option value="Rental">Rental / Landlord</option>
+              <option value="Mobile Home">Mobile / Manufactured Home</option>
+              <option value="Seasonal">Seasonal</option>
+              <option value="Vacant">Vacant</option>
+            </select>
+          </div>
+          <div><label class="mini-label">Dwelling Address</label><input id="h-address" class="mini-input" /></div>
+          <div><label class="mini-label">Rating State</label><input id="h-state" class="mini-input" /></div>
+          <div><label class="mini-label">Rating County</label><input id="h-county" class="mini-input" /></div>
+          <div><label class="mini-label">Territory</label><input id="h-territory" class="mini-input" /></div>
+          <div><label class="mini-label">Fire Protection Class</label><input id="h-fireclass" class="mini-input" /></div>
+          <div><label class="mini-label">Year Built</label><input id="h-yearbuilt" class="mini-input" /></div>
+          <div><label class="mini-label">Roof Age</label><input id="h-roofage" class="mini-input" /></div>
+          <div><label class="mini-label">Construction</label><input id="h-construction" class="mini-input" /></div>
+          <div><label class="mini-label">Total 1-Year Premium ($)</label><input id="h-annual" class="mini-input" placeholder="$0.00" /></div>
+          <div><label class="mini-label">Monthly / Installment ($)</label><input id="h-monthly" class="mini-input" placeholder="$0.00" /></div>
+          <div><label class="mini-label">Taxes &amp; Fees</label><input id="h-taxes" class="mini-input" /></div>
+          <div><label class="mini-label">Total Discounts / Surcharges</label><input id="h-disc-total" class="mini-input" /></div>
+        </div>
+
+        <!-- Mobile / Manufactured Home Details -->
+        <div id="mobile-home-box" class="mobile-home-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+            <strong style="font-size:0.95rem; color:#92400e;">
+              <i class="fa-solid fa-trailer me-1"></i> Mobile / Manufactured Home Details
+            </strong>
+          </div>
+          <div class="form-grid" style="margin-bottom:0;">
+            <div><label class="mini-label">Manufacturer</label><input id="h-mob-mfg" class="mini-input" placeholder="e.g. Clayton, Champion, Fleetwood" /></div>
+            <div><label class="mini-label">Model Name / Model #</label><input id="h-mob-model" class="mini-input" placeholder="Model # or Name" /></div>
+            <div><label class="mini-label">Serial Number / VIN</label><input id="h-mob-vin" class="mini-input" /></div>
+            <div><label class="mini-label">HUD Label / Tag #</label><input id="h-mob-hud" class="mini-input" /></div>
+            <div><label class="mini-label">Width / Size</label><input id="h-mob-size" class="mini-input" placeholder="Single-Wide / Double-Wide" /></div>
+            <div><label class="mini-label">Year Manufactured</label><input id="h-mob-year" class="mini-input" /></div>
+            <div><label class="mini-label">Tie-Down / Skirting</label><input id="h-mob-tiedown" class="mini-input" placeholder="Anchored / Vinyl Skirting" /></div>
+          </div>
+        </div>
+
+        <!-- 2. Core Coverages -->
+        <div class="sub-heading"><span>2. Core Coverages (Limit | Deductible | Premium)</span></div>
+        <div id="home-core-covs-root"></div>
+
+        <!-- 3. Specialty & Endorsement Slots -->
+        <div class="sub-heading"><span>3. Specialty &amp; Endorsement Slots</span></div>
+        <div id="home-specialty-root" class="form-grid"></div>
+
+        <!-- 4. Exclusions -->
+        <div class="sub-heading"><span>4. Exclusions</span></div>
+        <div class="form-grid">
+          <div>
+            <label class="mini-label">Specific Structure Exclusion</label>
+            <select id="h-exc-struct" class="mini-input">
+              <option value="No Exclusion">No Exclusion</option>
+              <option value="Excluded">Excluded</option>
+            </select>
+          </div>
+          <div>
+            <label class="mini-label">Trampoline Liability Exclusion</label>
+            <select id="h-exc-tramp" class="mini-input">
+              <option value="No Exclusion">No Exclusion</option>
+              <option value="Excluded">Excluded</option>
+            </select>
+          </div>
+          <div>
+            <label class="mini-label">Animal Liability Exclusion</label>
+            <select id="h-exc-animal" class="mini-input">
+              <option value="No Exclusion">No Exclusion</option>
+              <option value="Excluded">Excluded</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 5. Discounts & Surcharges -->
+        <div class="sub-heading"><span>5. Discounts &amp; Surcharges</span></div>
+        <div id="home-discounts-grid" class="check-grid"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: LIFE (TERM, UNIVERSAL / IUL, WHOLE LIFE)                     -->
+    <!-- =================================================================== -->
+    <section id="tab-life" class="edit-section">
+      <div class="card" style="border-top: 4px solid #6366f1;">
+        <div class="section-header">
+          <h2 style="font-size: 1.2rem; font-weight: 800; margin: 0;">
+            <i class="fa-solid fa-heart-pulse me-2" style="color: #6366f1;"></i>Life Insurance Policies
+          </h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem;" onclick="addLifePolicy()">
+              <i class="fa-solid fa-plus me-1"></i> Add Life Policy
+            </button>
+            <label class="btn" style="min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.84rem; cursor: pointer; background: #6366f1; border-color: #6366f1;">
+              <i class="fa-solid fa-upload me-1"></i> Upload Life File
+              <input type="file" accept=".pdf,.json,.txt,.csv" onchange="uploadPolicyFile(this, 'life')" style="display: none;" />
+            </label>
+          </div>
+        </div>
+
+        <div id="files-life" class="file-list"></div>
+        <div id="life-policies-root"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: QUOTES (3-TIER DISPLAY)                                      -->
     <!-- =================================================================== -->
     <section id="tab-quotes" class="edit-section">
       <div id="quotes-editor-root"></div>
@@ -435,7 +614,7 @@
     <div class="save-bar">
       <div style="font-size: 0.88rem;">
         <strong>Editing:</strong> <span id="editing-name-label" style="color: #38bdf8;">—</span>
-        <span style="color: #94a3b8; font-size: 0.8rem; margin-left: 8px;">(Saves directly to consumer pages)</span>
+        <span style="color: #94a3b8; font-size: 0.8rem; margin-left: 8px;">(Auto-sums premiums &amp; updates customer pages)</span>
       </div>
       <button class="btn btn-emerald" onclick="saveCurrentClientFromButton()">
         <i class="fa-solid fa-floppy-disk me-2"></i> Save Client File
@@ -447,24 +626,160 @@
   <div id="toast" class="toast"></div>
 
   <script>
+    const AUTO_COVERAGE_KEYS = [
+      "Bodily Injury / PD",
+      "PIP",
+      "Uninsured Motorist",
+      "Underinsured Motorist",
+      "Medical",
+      "OTC (Comprehensive)",
+      "COL (Collision)",
+      "Rental",
+      "Towing",
+      "Other"
+    ];
+
+    const AUTO_DISCOUNT_LIST = [
+      "Homeowner",
+      "Mature / Senior Driver",
+      "Good Student",
+      "Anti-Lock Brakes",
+      "Anti-Theft Device",
+      "Air Bag",
+      "Anti-Theft Recovery Device"
+    ];
+
+    const VIOLATION_TYPES = [
+      "Speeding",
+      "Accident / Collision",
+      "Running Red Light / Stop Sign",
+      "Failure to Yield",
+      "Improper Lane Change",
+      "Following Too Closely",
+      "Distracted Driving",
+      "Reckless Driving",
+      "DUI / DWI",
+      "Driving Suspended / No Insurance",
+      "Other"
+    ];
+
+    const CORE_HOME_COVERAGE_NAMES = [
+      "Dwelling",
+      "Extended Replacement Cost",
+      "Other Structures",
+      "Other Structures - Described",
+      "Personal Property",
+      "Replacement Cost Personal Property",
+      "Scheduled Personal Property",
+      "Additional Living Expense",
+      "Comprehensive Personal Liability",
+      "Medical Payments",
+      "Personal Injury Liability"
+    ];
+
+    const SPECIALTY_HOME_FIELDS = [
+      { key: "waterBackup", label: "Water Backup of Sewers or Drains" },
+      { key: "serviceLine", label: "Service Line Coverage" },
+      { key: "equipmentBreakdown", label: "Equipment Breakdown Enhancement" },
+      { key: "roofMatching", label: "Roof Covering Matching Coverage" },
+      { key: "marringOtherThanMetal", label: "Marring Coverage Other Than Metal" },
+      { key: "earthquakeInclMasonry", label: "Earthquake Including Masonry Veneer" },
+      { key: "earthquakeExclMasonry", label: "Earthquake Excluding Masonry Veneer" },
+      { key: "lossAssessment", label: "Loss Assessment Increase" },
+      { key: "personalPropComprehensive", label: "Personal Property Comprehensive Coverage" },
+      { key: "businessPersonalProp", label: "Special Amt for Business Pers Prop" },
+      { key: "permittedIncidentalBusiness", label: "Permitted Incidental Business" },
+      { key: "watercraft", label: "Special Amount for Watercraft" },
+      { key: "vehiclesConveyances", label: "Special Amount for Vehicles or Conveyances" },
+      { key: "theftConstructionMaterial", label: "Theft of Construction Material" },
+      { key: "homeSharing", label: "Home Sharing" },
+      { key: "unrelatedNamedInsured", label: "Unrelated Named Insured" },
+      { key: "addlResidenceRented", label: "Add'l Residence - Rented to Others" },
+      { key: "addlResidenceOwnerOcc", label: "Add'l Residence - Owner-Occupied" },
+      { key: "onPremisesStructuresRented", label: "On Premises Structures Rented to Others" }
+    ];
+
+    const HOME_DISCOUNTS = [
+      "Burglar Alarm",
+      "Central Fire Alarm",
+      "Smoke Detector",
+      "Deadbolt",
+      "Smart Home",
+      "Early Shopping",
+      "Insured Full Pay",
+      "Insured Age",
+      "Claims Free",
+      "Platinum Package",
+      "Multi-Policy",
+      "Tenant Screening"
+    ];
+
+    let clients = [];
+    let activeId = null;
+    let activeHomeIndex = 0;
+
+    function getToken() {
+      return localStorage.getItem("az_token") || localStorage.getItem("token") || localStorage.getItem("agentzenn_token");
+    }
+
+    function createDefaultHome(idx = 1) {
+      return {
+        id: "home-" + idx + "-" + Date.now(),
+        title: "Homeowners Declarations",
+        percent: 0,
+        statusLabel: "No policy on file",
+        carrier: "",
+        policyNumber: "",
+        policyForm: "",
+        packageTier: "",
+        inceptionDate: "",
+        effectiveDate: "",
+        term: "",
+        occupancy: "Primary",
+        address: "",
+        ratingState: "",
+        ratingCounty: "",
+        territory: "",
+        fireProtectionClass: "",
+        yearBuilt: "",
+        roofAge: "",
+        construction: "",
+        mobileManufacturer: "",
+        mobileModelNumber: "",
+        mobileSerialVin: "",
+        mobileHudTag: "",
+        mobileWidthSize: "",
+        mobileYear: "",
+        mobileTieDown: "",
+        monthlyApprox: "",
+        monthlyNum: 0,
+        annualPremium: "",
+        annualPremiumNum: 0,
+        taxesFees: "",
+        discountsTotal: "",
+        dueDate: "",
+        paymentMethod: "",
+        decPdfPath: "",
+        coverages: CORE_HOME_COVERAGE_NAMES.map(name => ({ name, limit: "", deductible: "", premium: "" })),
+        specialtyCoverages: {},
+        exclusions: {
+          specificStructure: "No Exclusion",
+          trampolineLiability: "No Exclusion",
+          animalLiability: "No Exclusion"
+        },
+        discounts: []
+      };
+    }
+
     function createDefaultClient(name = "") {
       const emptyTier = (tierKey, badge) => ({
-        tierKey,
-        badge,
-        name: "",
-        tagline: "",
-        monthly: 0,
-        quarterly: 0,
-        yearly: 0,
-        limits: "",
-        deductible: "",
-        included: [],
-        excluded: [],
-        addons: []
+        tierKey, badge, name: "", tagline: "", monthly: 0, quarterly: 0, yearly: 0,
+        limits: "", deductible: "", included: [], excluded: [], addons: []
       });
 
       return {
         id: "client-" + Date.now(),
+        uploadedFiles: [],
         profile: {
           name,
           address: "",
@@ -473,66 +788,48 @@
           phone: "",
           memberSince: "",
           approxMonthly: 0,
-          dueDates: [],
+          dueDates: [
+            { line: "Auto", day: "" },
+            { line: "Home", day: "" },
+            { line: "Life", day: "" }
+          ],
           sections: {
             auto: { label: "Auto", icon: "fa-car", percent: 0, statusText: "No information on file" },
             home: { label: "Home", icon: "fa-house", percent: 0, statusText: "No information on file" },
             life: { label: "Life", icon: "fa-heart-pulse", percent: 0, statusText: "No information on file" }
           }
         },
-        billing: {
-          annualPremium: "",
-          paymentMethod: "",
-          initialPaymentAmount: "",
-          initialPaymentDueDate: "",
-          regularInstallmentAmount: "",
-          installmentFeeNote: "",
-          schedule: []
-        },
+        billing: { annualPremium: "", paymentMethod: "", regularInstallmentAmount: "", schedule: [] },
         policies: {
           namedInsured: name,
           garagingAddress: "",
           auto: {
             id: "auto", title: "Auto Insurance Declarations", percent: 0, statusLabel: "No policy on file",
-            carrier: "", policyNumber: "", term: "", monthlyApprox: "", dueDate: "", decPdfPath: "",
-            drivers: [], vehicles: [], coverages: [], notes: []
+            carrier: "", policyNumber: "", state: "", garagingZip: "", term: "", payPlan: "",
+            totalPremium: "", downPayment: "", monthlyApprox: "", dueDate: "", discountsTotal: "",
+            vehicles: [], drivers: [],
+            priorInsurance: { proofOfPrior: "No", priorCarrier: "", priorCarrierOther: "", expirationDate: "", previousLimits: "" },
+            discounts: [], coverages: []
           },
-          home: {
-            id: "home", title: "Homeowners Declarations", percent: 0, statusLabel: "No policy on file",
-            carrier: "", policyNumber: "", term: "", monthlyApprox: "", dueDate: "", decPdfPath: "",
-            propertyDetails: [], coverages: [], notes: []
-          },
+          homes: [createDefaultHome(1)],
+          home: createDefaultHome(1),
+          lifes: [],
           life: {
             id: "life", title: "Life Insurance Declarations", percent: 0, statusLabel: "No policy on file",
-            policyType: "", carrier: "", policyNumber: "", deathBenefit: "", termLength: "",
-            monthlyApprox: "", dueDate: "", decPdfPath: "", interestRate: "", floorCap: "",
-            cashValue: "", borrowAmount: "", loanDetails: "", surrenderValue: "",
-            isConvertible: "", conversionDeadline: "", beneficiaries: [], coverages: [], notes: []
+            policyType: "Term", carrier: "", policyNumber: "", deathBenefit: "", termLength: "",
+            monthlyApprox: "", dueDate: "", interestRate: "", floorCap: "", cashValue: "",
+            borrowAmount: "", surrenderValue: "", isConvertible: "", conversionDeadline: "",
+            coverages: [], notes: []
           }
         },
         quotes: {
           clientName: name,
-          auto: {
-            subtitle: "", pdfPath: "",
-            tiers: [emptyTier("top", "Top Tier"), emptyTier("standard", "Standard"), emptyTier("basic", "Basic")]
-          },
-          home: {
-            subtitle: "", pdfPath: "",
-            tiers: [emptyTier("top", "Top Tier"), emptyTier("standard", "Standard"), emptyTier("basic", "Basic")]
-          },
+          auto: { subtitle: "", pdfPath: "", tiers: [emptyTier("top", "Top Tier"), emptyTier("standard", "Standard"), emptyTier("basic", "Basic")] },
+          home: { subtitle: "", pdfPath: "", tiers: [emptyTier("top", "Top Tier"), emptyTier("standard", "Standard"), emptyTier("basic", "Basic")] },
           life: {
-            finalExpense: {
-              subtitle: "", pdfPath: "",
-              tiers: [emptyTier("top", "Option 1"), emptyTier("standard", "Option 2"), emptyTier("basic", "Option 3")]
-            },
-            incomeReplacement: {
-              subtitle: "", pdfPath: "",
-              tiers: [emptyTier("top", "Option 1"), emptyTier("standard", "Option 2"), emptyTier("basic", "Option 3")]
-            },
-            wealth: {
-              subtitle: "", pdfPath: "",
-              tiers: [emptyTier("top", "Option 1"), emptyTier("standard", "Option 2"), emptyTier("basic", "Option 3")]
-            }
+            finalExpense: { subtitle: "", pdfPath: "", tiers: [emptyTier("top", "Option 1"), emptyTier("standard", "Option 2"), emptyTier("basic", "Option 3")] },
+            incomeReplacement: { subtitle: "", pdfPath: "", tiers: [emptyTier("top", "Option 1"), emptyTier("standard", "Option 2"), emptyTier("basic", "Option 3")] },
+            wealth: { subtitle: "", pdfPath: "", tiers: [emptyTier("top", "Option 1"), emptyTier("standard", "Option 2"), emptyTier("basic", "Option 3")] }
           }
         },
         policyKnowledge: ""
@@ -542,62 +839,41 @@
     function ensureClientStructure(rawRow) {
       const defaults = createDefaultClient(rawRow.full_name || "");
       const cd = rawRow.client_data || {};
-      return {
+      const merged = {
         ...defaults,
         ...cd,
         id: String(rawRow.id),
+        uploadedFiles: Array.isArray(cd.uploadedFiles) ? cd.uploadedFiles : [],
         profile: {
           ...defaults.profile,
           ...(cd.profile || {}),
-          name: rawRow.full_name,
-          email: rawRow.email,
+          name: rawRow.full_name || cd.profile?.name || "",
+          email: rawRow.email || cd.profile?.email || "",
           sections: {
             auto: { ...defaults.profile.sections.auto, ...(cd.profile?.sections?.auto || {}) },
             home: { ...defaults.profile.sections.home, ...(cd.profile?.sections?.home || {}) },
             life: { ...defaults.profile.sections.life, ...(cd.profile?.sections?.life || {}) }
           }
         },
-        billing: {
-          ...defaults.billing,
-          ...(cd.billing || {})
-        },
         policies: {
           ...defaults.policies,
           ...(cd.policies || {}),
-          auto: { ...defaults.policies.auto, ...(cd.policies?.auto || {}) },
-          home: { ...defaults.policies.home, ...(cd.policies?.home || {}) },
-          life: { ...defaults.policies.life, ...(cd.policies?.life || {}) }
+          auto: {
+            ...defaults.policies.auto,
+            ...(cd.policies?.auto || {}),
+            vehicles: Array.isArray(cd.policies?.auto?.vehicles) ? cd.policies.auto.vehicles : [],
+            drivers: Array.isArray(cd.policies?.auto?.drivers) ? cd.policies.auto.drivers : [],
+            priorInsurance: { ...defaults.policies.auto.priorInsurance, ...(cd.policies?.auto?.priorInsurance || {}) },
+            discounts: Array.isArray(cd.policies?.auto?.discounts) ? cd.policies.auto.discounts : []
+          },
+          homes: Array.isArray(cd.policies?.homes) && cd.policies.homes.length
+            ? cd.policies.homes.map((h, i) => ({ ...createDefaultHome(i + 1), ...h }))
+            : [cd.policies?.home ? { ...createDefaultHome(1), ...cd.policies.home } : createDefaultHome(1)],
+          lifes: Array.isArray(cd.policies?.lifes) ? cd.policies.lifes : []
         },
-        quotes: cd.quotes || defaults.quotes,
-        policyKnowledge: typeof cd.policyKnowledge === "string" ? cd.policyKnowledge : ""
+        quotes: cd.quotes || defaults.quotes
       };
-    }
-
-    // ─── STORAGE & STATE ────────────────────────────────────────────────────
-    let clients = [];
-    let activeId = null;
-
-    async function loadAll() {
-      const token = localStorage.getItem("az_token") || localStorage.getItem("token") || localStorage.getItem("agentzenn_token");
-      const res = await fetch("/api/admin/clients", {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      const data = await res.json().catch(() => []);
-      if (!res.ok) throw new Error(data.error || "Unable to load client accounts.");
-
-      clients = data.map(ensureClientStructure);
-
-      if (!clients.length) {
-        document.getElementById("client-select").innerHTML = '<option value="">No client accounts</option>';
-        document.getElementById("editing-name-label").textContent = "No client selected";
-        return;
-      }
-
-      const savedActive = localStorage.getItem("agentzenn_active_id");
-      activeId = clients.some(c => c.id === savedActive) ? savedActive : clients[0].id;
-      syncActiveToConsumer();
-      populateClientSelect();
-      fillFormsFromClient(getActive());
+      return merged;
     }
 
     function getActive() {
@@ -618,56 +894,443 @@
       document.getElementById("editing-name-label").textContent = getActive()?.profile?.name || "Unnamed Client";
     }
 
-    function switchClient(id) {
-      activeId = id;
-      syncActiveToConsumer();
-      populateClientSelect();
-      fillFormsFromClient(getActive());
-      showToast("Switched to " + getActive().profile.name);
-    }
+    // ─── RENDER FILE LISTS PER SECTION ──────────────────────────────────────
+    function renderFileList(section, files) {
+      const container = document.getElementById(`files-${section}`);
+      const list = (files || []).filter(f => (f.section || "home") === section);
 
-    async function createNewClient() {
-      const name = prompt("Enter the new client's full name:");
-      if (!name || !name.trim()) return;
-      const email = prompt("Enter the new client's email address:");
-      if (!email || !email.trim()) return;
-      const phone = prompt("Enter the new client's phone number (optional):") || "";
-      const token = localStorage.getItem("az_token") || localStorage.getItem("token") || localStorage.getItem("agentzenn_token");
-
-      try {
-        const res = await fetch("/api/admin/clients", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ name: name.trim(), email: email.trim(), phone: phone.trim() })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || "Unable to create the client account.");
-
-        const nc = ensureClientStructure(data.client);
-        clients.push(nc);
-        activeId = nc.id;
-        syncActiveToConsumer();
-        populateClientSelect();
-        fillFormsFromClient(nc);
-        window.alert(
-          `Account created for ${data.client.full_name}.\n\nTemporary password:\n${data.temporaryPassword}\n\nIt was also emailed to ${data.client.email}.`
-        );
-        showToast("Created account for " + data.client.full_name);
-      } catch (err) {
-        showToast(err.message);
+      if (!list.length) {
+        container.innerHTML = `<div class="file-list-title">Uploaded Files</div><div class="file-meta">No files uploaded to this section yet.</div>`;
+        return;
       }
+
+      container.innerHTML = `
+        <div class="file-list-title">Uploaded Files (${list.length})</div>
+        ${list.map(f => {
+          const dateStr = f.uploadedAt ? new Date(f.uploadedAt).toLocaleDateString() : "";
+          const info = [f.docType, f.policyNumber, dateStr].filter(Boolean).join(" • ");
+          return `
+            <div class="file-row">
+              <div>
+                <strong>${f.fileName}</strong>
+                <div class="file-meta">${info}</div>
+              </div>
+              <button type="button" class="btn-delete-file" onclick="deleteUploadedFile('${f.id}', '${f.fileName.replace(/'/g, "\\'")}')">
+                <i class="fa-solid fa-trash me-1"></i> Delete
+              </button>
+            </div>
+          `;
+        }).join("")}
+      `;
     }
 
-    // ─── POPULATE FORMS ─────────────────────────────────────────────────────
-    function fillFormsFromClient(c) {
-      const p = c.profile;
-      const b = c.billing || {};
-      const d = c.policies;
+    // ─── AUTO RENDERERS ─────────────────────────────────────────────────────
+    function renderAutoSection(c) {
+      const a = c.policies.auto;
+      document.getElementById("a-carrier").value = a.carrier || "";
+      document.getElementById("a-pol").value = a.policyNumber || "";
+      document.getElementById("a-state").value = a.state || "";
+      document.getElementById("a-zip").value = a.garagingZip || "";
+      document.getElementById("a-term").value = a.term || "";
+      document.getElementById("a-payplan").value = a.payPlan || "";
+      document.getElementById("a-total-prem").value = a.totalPremium || "";
+      document.getElementById("a-down").value = a.downPayment || "";
+      document.getElementById("a-monthly").value = a.monthlyApprox || "";
+      document.getElementById("a-discounts-tot").value = a.discountsTotal || "";
 
-      // Tab 1: Profile & Billing
+      // Vehicles
+      const vRoot = document.getElementById("auto-vehicles-root");
+      if (!a.vehicles.length) {
+        vRoot.innerHTML = `<p class="text-muted" style="font-size:0.86rem;">No vehicles added yet. Click "+ Add Vehicle" to enter vehicle & coverage slots.</p>`;
+      } else {
+        vRoot.innerHTML = a.vehicles.map((v, idx) => {
+          const covMap = {};
+          (v.coverages || []).forEach(cv => { covMap[cv.name] = cv; });
+          return `
+            <div class="sub-item-card" data-veh-idx="${idx}">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                <strong>Vehicle #${idx + 1}</strong>
+                <button type="button" class="btn-delete-file" onclick="removeAutoVehicle(${idx})">Remove Vehicle</button>
+              </div>
+              <div class="form-grid">
+                <div><label class="mini-label">Year</label><input class="mini-input v-year" value="${v.year || ""}" /></div>
+                <div><label class="mini-label">Make</label><input class="mini-input v-make" value="${v.make || ""}" /></div>
+                <div><label class="mini-label">Model</label><input class="mini-input v-model" value="${v.model || ""}" /></div>
+                <div><label class="mini-label">VIN #</label><input class="mini-input v-vin" value="${v.vin || ""}" /></div>
+                <div>
+                  <label class="mini-label">Rideshare Use?</label>
+                  <select class="mini-input v-rideshare">
+                    <option value="No" ${v.rideshare !== "Yes" ? "selected" : ""}>No</option>
+                    <option value="Yes" ${v.rideshare === "Yes" ? "selected" : ""}>Yes</option>
+                  </select>
+                </div>
+                <div><label class="mini-label">Vehicle Premium Total</label><input class="mini-input v-total" value="${v.vehicleTotal || ""}" placeholder="$0.00" /></div>
+              </div>
+
+              <div class="mini-label" style="margin-top:0.5rem;">Vehicle #${idx + 1} Coverages</div>
+              ${AUTO_COVERAGE_KEYS.map(cname => {
+                const existing = covMap[cname] || {};
+                return `
+                  <div class="cov-table-grid-3" data-cov-name="${cname}">
+                    <span style="font-size:0.84rem; font-weight:700;">${cname}</span>
+                    <input class="mini-input vc-limit" placeholder="Limit / Deductible" value="${existing.limit || ""}" />
+                    <input class="mini-input vc-prem" placeholder="Premium ($)" value="${existing.premium || ""}" />
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Drivers
+      const dRoot = document.getElementById("auto-drivers-root");
+      if (!a.drivers.length) {
+        dRoot.innerHTML = `<p class="text-muted" style="font-size:0.86rem;">No drivers added yet. Click "+ Add Driver" to add drivers & violations.</p>`;
+      } else {
+        dRoot.innerHTML = a.drivers.map((dr, idx) => {
+          const violations = Array.isArray(dr.violations) ? dr.violations : [];
+          return `
+            <div class="sub-item-card" data-drv-idx="${idx}">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                <strong>Driver #${idx + 1}</strong>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-outline" style="min-height:30px; padding:0.2rem 0.65rem; font-size:0.78rem;" onclick="addDriverViolation(${idx})">+ Violation</button>
+                  <button type="button" class="btn-delete-file" onclick="removeAutoDriver(${idx})">Remove Driver</button>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div><label class="mini-label">Driver Name</label><input class="mini-input dr-name" value="${dr.name || ""}" /></div>
+                <div><label class="mini-label">Date of Birth</label><input class="mini-input dr-dob" value="${dr.dob || ""}" placeholder="MM/DD/YYYY" /></div>
+                <div><label class="mini-label">Gender / Marital Status</label><input class="mini-input dr-gm" value="${dr.genderMarital || ""}" placeholder="F / Single" /></div>
+                <div><label class="mini-label">Driver License No.</label><input class="mini-input dr-lic" value="${dr.licenseNo || ""}" /></div>
+              </div>
+
+              <div class="mini-label">Traffic Violations / Accidents</div>
+              ${violations.length ? violations.map((viol, vIdx) => `
+                <div class="violation-row" data-viol-idx="${vIdx}">
+                  <select class="mini-input viol-type" onchange="toggleViolOther(this)">
+                    ${VIOLATION_TYPES.map(vt => `<option value="${vt}" ${viol.type === vt ? "selected" : ""}>${vt}</option>`).join("")}
+                  </select>
+                  <input class="mini-input viol-other" placeholder="Describe violation" value="${viol.otherText || ""}" style="display:${viol.type === "Other" ? "block" : "none"};" />
+                  <select class="mini-input viol-fault">
+                    <option value="At Fault" ${viol.fault !== "Not At Fault" ? "selected" : ""}>At Fault</option>
+                    <option value="Not At Fault" ${viol.fault === "Not At Fault" ? "selected" : ""}>Not At Fault</option>
+                  </select>
+                  <input class="mini-input viol-date" placeholder="Date" value="${viol.date || ""}" />
+                  <button type="button" class="btn-delete-file" onclick="removeDriverViolation(${idx}, ${vIdx})">X</button>
+                </div>
+              `).join("") : `<div class="file-meta">No violations recorded for this driver.</div>`}
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Prior Insurance & Discounts
+      const prior = a.priorInsurance || {};
+      document.getElementById("a-prior-proof").value = prior.proofOfPrior || "No";
+      document.getElementById("a-prior-carrier").value = prior.priorCarrier || "";
+      document.getElementById("a-prior-other").value = prior.priorCarrierOther || "";
+      togglePriorCarrierOther();
+      document.getElementById("a-prior-exp").value = prior.expirationDate || "";
+      document.getElementById("a-prior-limits").value = prior.previousLimits || "";
+
+      const activeDisc = new Set(a.discounts || []);
+      document.getElementById("auto-discounts-grid").innerHTML = AUTO_DISCOUNT_LIST.map(label => `
+        <label class="check-pill">
+          <input type="checkbox" class="auto-disc-chk" value="${label}" ${activeDisc.has(label) ? "checked" : ""} />
+          <span>${label}</span>
+        </label>
+      `).join("");
+    }
+
+    function togglePriorCarrierOther() {
+      const val = document.getElementById("a-prior-carrier").value;
+      document.getElementById("a-prior-other-wrap").style.display = val === "Other" ? "block" : "none";
+    }
+
+    function toggleViolOther(sel) {
+      const row = sel.closest(".violation-row");
+      const otherInput = row.querySelector(".viol-other");
+      otherInput.style.display = sel.value === "Other" ? "block" : "none";
+    }
+
+    function addAutoVehicle() {
+      readAutoFormIntoState();
+      getActive().policies.auto.vehicles.push({
+        year: "", make: "", model: "", vin: "", rideshare: "No", vehicleTotal: "", coverages: []
+      });
+      renderAutoSection(getActive());
+    }
+
+    function removeAutoVehicle(idx) {
+      readAutoFormIntoState();
+      getActive().policies.auto.vehicles.splice(idx, 1);
+      renderAutoSection(getActive());
+    }
+
+    function addAutoDriver() {
+      readAutoFormIntoState();
+      getActive().policies.auto.drivers.push({
+        name: "", dob: "", genderMarital: "", licenseNo: "", violations: []
+      });
+      renderAutoSection(getActive());
+    }
+
+    function removeAutoDriver(idx) {
+      readAutoFormIntoState();
+      getActive().policies.auto.drivers.splice(idx, 1);
+      renderAutoSection(getActive());
+    }
+
+    function addDriverViolation(drvIdx) {
+      readAutoFormIntoState();
+      getActive().policies.auto.drivers[drvIdx].violations.push({
+        type: "Speeding", otherText: "", fault: "At Fault", date: ""
+      });
+      renderAutoSection(getActive());
+    }
+
+    function removeDriverViolation(drvIdx, violIdx) {
+      readAutoFormIntoState();
+      getActive().policies.auto.drivers[drvIdx].violations.splice(violIdx, 1);
+      renderAutoSection(getActive());
+    }
+
+    // ─── HOME RENDERERS (MULTI-PROPERTY + MOBILE HOMES + ALL SLOTS) ─────────
+    function renderHomeSection(c) {
+      const homes = c.policies.homes;
+      if (activeHomeIndex >= homes.length) activeHomeIndex = 0;
+
+      // Property Switcher Tabs
+      const tabsEl = document.getElementById("home-property-tabs");
+      tabsEl.innerHTML = homes.map((h, i) => `
+        <button type="button" class="prop-pill ${i === activeHomeIndex ? "active" : ""}" onclick="switchHomeProperty(${i})">
+          ${h.occupancy || "Property"} #${i + 1}${h.policyNumber ? ` (${h.policyNumber})` : ""}
+        </button>
+      `).join("") + `
+        <button type="button" class="btn btn-outline" style="min-height:34px; padding:0.3rem 0.75rem; font-size:0.8rem;" onclick="addHomeProperty()">
+          <i class="fa-solid fa-plus me-1"></i> Add Property
+        </button>
+      `;
+
+      const h = homes[activeHomeIndex];
+      document.getElementById("h-carrier").value = h.carrier || "";
+      document.getElementById("h-pol").value = h.policyNumber || "";
+      document.getElementById("h-form").value = h.policyForm || "";
+      document.getElementById("h-tier").value = h.packageTier || "";
+      document.getElementById("h-inception").value = h.inceptionDate || "";
+      document.getElementById("h-effective").value = h.effectiveDate || "";
+      document.getElementById("h-term").value = h.term || "";
+      document.getElementById("h-occupancy").value = h.occupancy || "Primary";
+      document.getElementById("h-address").value = h.address || "";
+      document.getElementById("h-state").value = h.ratingState || "";
+      document.getElementById("h-county").value = h.ratingCounty || "";
+      document.getElementById("h-territory").value = h.territory || "";
+      document.getElementById("h-fireclass").value = h.fireProtectionClass || "";
+      document.getElementById("h-yearbuilt").value = h.yearBuilt || "";
+      document.getElementById("h-roofage").value = h.roofAge || "";
+      document.getElementById("h-construction").value = h.construction || "";
+      document.getElementById("h-annual").value = h.annualPremium || "";
+      document.getElementById("h-monthly").value = h.monthlyApprox || "";
+      document.getElementById("h-taxes").value = h.taxesFees || "";
+      document.getElementById("h-disc-total").value = h.discountsTotal || "";
+
+      // Mobile Home Fields
+      document.getElementById("h-mob-mfg").value = h.mobileManufacturer || "";
+      document.getElementById("h-mob-model").value = h.mobileModelNumber || "";
+      document.getElementById("h-mob-vin").value = h.mobileSerialVin || "";
+      document.getElementById("h-mob-hud").value = h.mobileHudTag || "";
+      document.getElementById("h-mob-size").value = h.mobileWidthSize || "";
+      document.getElementById("h-mob-year").value = h.mobileYear || "";
+      document.getElementById("h-mob-tiedown").value = h.mobileTieDown || "";
+      toggleMobileHomeBox();
+
+      // Core Coverages
+      const covMap = {};
+      (h.coverages || []).forEach(cv => { covMap[cv.name] = cv; });
+      document.getElementById("home-core-covs-root").innerHTML = CORE_HOME_COVERAGE_NAMES.map(name => {
+        const existing = covMap[name] || {};
+        return `
+          <div class="cov-table-grid" data-home-cov="${name}">
+            <span style="font-size:0.84rem; font-weight:700;">${name}</span>
+            <input class="mini-input hc-limit" placeholder="Limit" value="${existing.limit || ""}" />
+            <input class="mini-input hc-ded" placeholder="Deductible" value="${existing.deductible || ""}" />
+            <input class="mini-input hc-prem" placeholder="Premium" value="${existing.premium || ""}" />
+          </div>
+        `;
+      }).join("");
+
+      // Specialty & Endorsement Slots
+      const spec = h.specialtyCoverages || {};
+      document.getElementById("home-specialty-root").innerHTML = SPECIALTY_HOME_FIELDS.map(f => `
+        <div>
+          <label class="mini-label">${f.label}</label>
+          <input class="mini-input h-spec-input" data-spec-key="${f.key}" value="${spec[f.key] || ""}" placeholder="No Coverage" />
+        </div>
+      `).join("");
+
+      // Exclusions
+      const exc = h.exclusions || {};
+      document.getElementById("h-exc-struct").value = exc.specificStructure || "No Exclusion";
+      document.getElementById("h-exc-tramp").value = exc.trampolineLiability || "No Exclusion";
+      document.getElementById("h-exc-animal").value = exc.animalLiability || "No Exclusion";
+
+      // Discounts
+      const activeDisc = new Set(h.discounts || []);
+      document.getElementById("home-discounts-grid").innerHTML = HOME_DISCOUNTS.map(label => `
+        <label class="check-pill">
+          <input type="checkbox" class="home-disc-chk" value="${label}" ${activeDisc.has(label) ? "checked" : ""} />
+          <span>${label}</span>
+        </label>
+      `).join("");
+    }
+
+    function toggleMobileHomeBox() {
+      const occ = document.getElementById("h-occupancy").value;
+      const hasMobileData = Boolean(
+        document.getElementById("h-mob-mfg").value ||
+        document.getElementById("h-mob-model").value ||
+        document.getElementById("h-mob-vin").value
+      );
+      document.getElementById("mobile-home-box").style.display =
+        (occ === "Mobile Home" || hasMobileData) ? "block" : "none";
+    }
+
+    function switchHomeProperty(idx) {
+      readHomeFormIntoState();
+      activeHomeIndex = idx;
+      renderHomeSection(getActive());
+    }
+
+    function addHomeProperty() {
+      readHomeFormIntoState();
+      const homes = getActive().policies.homes;
+      homes.push(createDefaultHome(homes.length + 1));
+      activeHomeIndex = homes.length - 1;
+      renderHomeSection(getActive());
+    }
+
+    // ─── LIFE RENDERERS (TERM, UNIVERSAL / IUL, WHOLE LIFE) ──────────────────
+    function renderLifeSection(c) {
+      const lifes = c.policies.lifes;
+      const root = document.getElementById("life-policies-root");
+      if (!lifes.length) {
+        root.innerHTML = `<p class="text-muted" style="font-size:0.86rem;">No life policies added yet. Click "+ Add Life Policy" or upload a life policy file.</p>`;
+        return;
+      }
+
+      root.innerHTML = lifes.map((l, idx) => {
+        const type = l.policyType || "Term";
+        return `
+          <div class="sub-item-card" data-life-idx="${idx}">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+              <strong>Life Policy #${idx + 1} (${type})</strong>
+              <button type="button" class="btn-delete-file" onclick="removeLifePolicy(${idx})">Remove Policy</button>
+            </div>
+
+            <div class="form-grid">
+              <div>
+                <label class="mini-label">Policy Type</label>
+                <select class="mini-input l-type" onchange="changeLifePolicyType(${idx}, this.value)">
+                  <option value="Term" ${type === "Term" ? "selected" : ""}>Term Life</option>
+                  <option value="Universal Life / IUL" ${type === "Universal Life / IUL" || type === "IUL" ? "selected" : ""}>Universal Life / IUL</option>
+                  <option value="Whole Life" ${type === "Whole Life" ? "selected" : ""}>Whole Life</option>
+                </select>
+              </div>
+              <div><label class="mini-label">Carrier</label><input class="mini-input l-carrier" value="${l.carrier || ""}" /></div>
+              <div><label class="mini-label">Policy Number</label><input class="mini-input l-pol" value="${l.policyNumber || ""}" /></div>
+              <div><label class="mini-label">Issue Age</label><input class="mini-input l-age" value="${l.issueAge || ""}" /></div>
+              <div><label class="mini-label">Rate Class</label><input class="mini-input l-class" value="${l.rateClass || ""}" placeholder="Preferred Non-Tobacco" /></div>
+              <div><label class="mini-label">Death Benefit (Specified Amt)</label><input class="mini-input l-db" value="${l.deathBenefit || ""}" placeholder="$500,000" /></div>
+              <div><label class="mini-label">Monthly Premium</label><input class="mini-input l-mo" value="${l.monthlyApprox || ""}" placeholder="$0.00" /></div>
+              <div><label class="mini-label">Annual Premium</label><input class="mini-input l-yr" value="${l.annualPremium || ""}" placeholder="$0.00" /></div>
+              <div><label class="mini-label">Due Date</label><input class="mini-input l-due" value="${l.dueDate || ""}" /></div>
+              <div><label class="mini-label">Beneficiaries</label><input class="mini-input l-bene" value="${l.beneficiaries || ""}" /></div>
+            </div>
+
+            ${type === "Term" ? `
+              <div class="sub-heading"><span>Term Life Specifics</span></div>
+              <div class="form-grid">
+                <div><label class="mini-label">Term Length (Years)</label><input class="mini-input l-term-len" value="${l.termLength || ""}" placeholder="15 / 20 / 30 Years" /></div>
+                <div><label class="mini-label">Post-Term Renewal Rate</label><input class="mini-input l-post-rate" value="${l.postTermRate || ""}" placeholder="Annual rate after level term" /></div>
+                <div>
+                  <label class="mini-label">Convertible?</label>
+                  <select class="mini-input l-conv">
+                    <option value="Yes" ${l.isConvertible !== "No" ? "selected" : ""}>Yes</option>
+                    <option value="No" ${l.isConvertible === "No" ? "selected" : ""}>No</option>
+                  </select>
+                </div>
+                <div><label class="mini-label">Conversion Deadline</label><input class="mini-input l-conv-dead" value="${l.conversionDeadline || ""}" placeholder="e.g. Age 70" /></div>
+              </div>
+            ` : ""}
+
+            ${(type === "Universal Life / IUL" || type === "IUL") ? `
+              <div class="sub-heading"><span>Universal Life / IUL Ledger &amp; Cash Value</span></div>
+              <div class="form-grid">
+                <div><label class="mini-label">Policy Value (Cash Value)</label><input class="mini-input l-cv" value="${l.cashValue || ""}" /></div>
+                <div><label class="mini-label">Cash Surrender Value</label><input class="mini-input l-surrender" value="${l.surrenderValue || ""}" /></div>
+                <div><label class="mini-label">Available Borrow / Loan Amt</label><input class="mini-input l-borrow" value="${l.borrowAmount || ""}" /></div>
+                <div><label class="mini-label">Interest / Illustrated IRR %</label><input class="mini-input l-rate" value="${l.interestRate || ""}" placeholder="e.g. 2.50% - 6.50%" /></div>
+                <div><label class="mini-label">Floor / Cap</label><input class="mini-input l-floorcap" value="${l.floorCap || ""}" placeholder="0% Floor / 10.5% Cap" /></div>
+                <div><label class="mini-label">Net Premium Outlay</label><input class="mini-input l-net-outlay" value="${l.netPremiumOutlay || ""}" placeholder="$0 if paid-up" /></div>
+              </div>
+            ` : ""}
+
+            ${type === "Whole Life" ? `
+              <div class="sub-heading"><span>Whole Life Cash Value &amp; Dividends</span></div>
+              <div class="form-grid">
+                <div><label class="mini-label">Cash Value</label><input class="mini-input l-cv" value="${l.cashValue || ""}" /></div>
+                <div><label class="mini-label">Cash Surrender Value</label><input class="mini-input l-surrender" value="${l.surrenderValue || ""}" /></div>
+                <div><label class="mini-label">Available Borrow / Loan Amt</label><input class="mini-input l-borrow" value="${l.borrowAmount || ""}" /></div>
+                <div><label class="mini-label">Current Annual Dividend</label><input class="mini-input l-div" value="${l.annualDividend || ""}" /></div>
+                <div><label class="mini-label">Dividend Option</label><input class="mini-input l-div-opt" value="${l.dividendOption || ""}" placeholder="Paid-Up Additions / Cash" /></div>
+                <div><label class="mini-label">Cumulative Premium Outlay</label><input class="mini-input l-cum-outlay" value="${l.cumulativeOutlay || ""}" /></div>
+                <div><label class="mini-label">Paid-Up Status</label><input class="mini-input l-paidup" value="${l.paidUpStatus || ""}" placeholder="Active / Paid-Up" /></div>
+              </div>
+            ` : ""}
+
+            <div>
+              <label class="mini-label">Living Benefit Riders &amp; Notes</label>
+              <textarea class="mini-input l-riders" rows="2" placeholder="Chronic Illness, Terminal Illness, Accidental Death...">${l.ridersText || ""}</textarea>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addLifePolicy() {
+      readLifeFormIntoState();
+      const lifes = getActive().policies.lifes;
+      lifes.push({
+        id: "life-" + (lifes.length + 1) + "-" + Date.now(),
+        policyType: "Term", carrier: "", policyNumber: "", issueAge: "", rateClass: "",
+        deathBenefit: "", monthlyApprox: "", annualPremium: "", dueDate: "", beneficiaries: "",
+        termLength: "", postTermRate: "", isConvertible: "Yes", conversionDeadline: "",
+        cashValue: "", surrenderValue: "", borrowAmount: "", interestRate: "", floorCap: "",
+        netPremiumOutlay: "", annualDividend: "", dividendOption: "", cumulativeOutlay: "",
+        paidUpStatus: "", ridersText: ""
+      });
+      renderLifeSection(getActive());
+    }
+
+    function removeLifePolicy(idx) {
+      readLifeFormIntoState();
+      getActive().policies.lifes.splice(idx, 1);
+      renderLifeSection(getActive());
+    }
+
+    function changeLifePolicyType(idx, newType) {
+      readLifeFormIntoState();
+      getActive().policies.lifes[idx].policyType = newType;
+      renderLifeSection(getActive());
+    }
+
+    // ─── POPULATE ALL FORMS ─────────────────────────────────────────────────
+    function fillFormsFromClient(c) {
+      if (!c) return;
+      const p = c.profile;
+
       document.getElementById("p-name").value = p.name || "";
       document.getElementById("p-email").value = p.email || "";
       document.getElementById("p-phone").value = p.phone || "";
@@ -679,222 +1342,272 @@
       document.getElementById("p-due-home").value = p.dueDates?.[1]?.day || "";
       document.getElementById("p-due-life").value = p.dueDates?.[2]?.day || "";
 
-      // Detailed Yearly & Installment Breakdown
-      document.getElementById("b-annual").value = b.annualPremium || "";
-      document.getElementById("b-method").value = b.paymentMethod || "";
-      document.getElementById("b-init-amt").value = b.initialPaymentAmount || "";
-      document.getElementById("b-init-due").value = b.initialPaymentDueDate || "";
-      document.getElementById("b-reg-amt").value = b.regularInstallmentAmount || "";
-      document.getElementById("b-fee-note").value = b.installmentFeeNote || "";
-      document.getElementById("b-schedule").value = (b.schedule || [])
-        .map(item => `${item.dueDate || ""} | ${item.amount || ""}${item.note ? " | " + item.note : ""}`)
-        .join("\n");
+      renderFileList("auto", c.uploadedFiles);
+      renderFileList("home", c.uploadedFiles);
+      renderFileList("life", c.uploadedFiles);
 
-      // AI Policy Knowledge Summary
-      document.getElementById("b-knowledge").value = c.policyKnowledge || "";
-
-      ["auto", "home", "life"].forEach(k => {
-        document.getElementById(`p-pct-${k}`).value = String(p.sections[k]?.percent ?? 0);
-        document.getElementById(`p-status-${k}`).value = p.sections[k]?.statusText || "";
-      });
-
-      // Tab 2: Declarations
-      document.getElementById("d-auto-carrier").value = d.auto.carrier || "";
-      document.getElementById("d-auto-pol").value = d.auto.policyNumber || "";
-      document.getElementById("d-auto-term").value = d.auto.term || "";
-      document.getElementById("d-auto-mo").value = d.auto.monthlyApprox || "";
-      document.getElementById("d-auto-pdf").value = d.auto.decPdfPath || "";
-      document.getElementById("d-auto-veh").value = d.auto.vehicles?.[0]?.yearMakeModel || "";
-      document.getElementById("d-auto-vin").value = d.auto.vehicles?.[0]?.vin || "";
-      document.getElementById("d-auto-use").value = `${d.auto.vehicles?.[0]?.ownership || ""} / ${d.auto.vehicles?.[0]?.use || ""}`;
-      document.getElementById("d-auto-covs").value = (d.auto.coverages || []).map(x => `${x.name} | ${x.limit} | ${x.deductible}`).join("\n");
-
-      document.getElementById("d-home-carrier").value = d.home.carrier || "";
-      document.getElementById("d-home-pol").value = d.home.policyNumber || "";
-      document.getElementById("d-home-term").value = d.home.term || "";
-      document.getElementById("d-home-mo").value = d.home.monthlyApprox || "";
-      document.getElementById("d-home-pdf").value = d.home.decPdfPath || "";
-      document.getElementById("d-home-type").value = d.home.propertyDetails?.[0]?.value || "";
-      document.getElementById("d-home-roof").value = d.home.propertyDetails?.[1]?.value || "";
-      document.getElementById("d-home-covs").value = (d.home.coverages || []).map(x => `${x.name} | ${x.limit} | ${x.deductible}`).join("\n");
-
-      document.getElementById("d-life-type").value = d.life.policyType || "IUL";
-      document.getElementById("d-life-carrier").value = d.life.carrier || "";
-      document.getElementById("d-life-pol").value = d.life.policyNumber || "";
-      document.getElementById("d-life-db").value = d.life.deathBenefit || "";
-      document.getElementById("d-life-mo").value = d.life.monthlyApprox || "";
-      document.getElementById("d-life-pdf").value = d.life.decPdfPath || "";
-      document.getElementById("d-life-rate").value = d.life.interestRate || "";
-      document.getElementById("d-life-floorcap").value = d.life.floorCap || "";
-      document.getElementById("d-life-cv").value = d.life.cashValue || "";
-      document.getElementById("d-life-borrow").value = d.life.borrowAmount || "";
-      document.getElementById("d-life-conv").value = d.life.isConvertible || "";
-      document.getElementById("d-life-convdead").value = d.life.conversionDeadline || "";
-      document.getElementById("d-life-covs").value = (d.life.coverages || []).map(x => `${x.name} | ${x.limit} | ${x.detail || ""}`).join("\n");
-
-      // Tab 3: Quotes Editor
+      renderAutoSection(c);
+      renderHomeSection(c);
+      renderLifeSection(c);
       renderQuotesEditor(c.quotes);
     }
 
-    // ─── APPLY AI EXTRACTED DATA & AUTO-SAVE ────────────────────────────────
-    async function applyExtractedPolicies(extracted) {
+    // ─── READ FORMS BACK INTO CLIENT STATE ──────────────────────────────────
+    function readAutoFormIntoState() {
       const c = getActive();
-      if (!c) throw new Error("Create or select a client before applying extracted data.");
+      if (!c) return;
+      const a = c.policies.auto;
+      a.carrier = document.getElementById("a-carrier").value.trim();
+      a.policyNumber = document.getElementById("a-pol").value.trim();
+      a.state = document.getElementById("a-state").value.trim();
+      a.garagingZip = document.getElementById("a-zip").value.trim();
+      a.term = document.getElementById("a-term").value.trim();
+      a.payPlan = document.getElementById("a-payplan").value.trim();
+      a.totalPremium = document.getElementById("a-total-prem").value.trim();
+      a.downPayment = document.getElementById("a-down").value.trim();
+      a.monthlyApprox = document.getElementById("a-monthly").value.trim();
+      a.dueDate = document.getElementById("p-due-auto").value.trim();
+      a.discountsTotal = document.getElementById("a-discounts-tot").value.trim();
 
-      const policies = extracted.policies || {};
-      const billing = extracted.billing || {};
-      const auto = policies.auto || {};
-      const home = policies.home || {};
-      const life = policies.life || {};
+      a.vehicles = [...document.querySelectorAll("#auto-vehicles-root .sub-item-card")].map(card => {
+        const coverages = [...card.querySelectorAll("[data-cov-name]")].map(row => ({
+          name: row.dataset.covName,
+          limit: row.querySelector(".vc-limit").value.trim(),
+          premium: row.querySelector(".vc-prem").value.trim()
+        })).filter(cv => cv.limit || cv.premium);
 
-      const mergeText = (val, existing) => val || existing || "";
-      const mergeArray = (val, existing) => (Array.isArray(val) && val.length ? val : existing);
-
-      // 1. Update Billing & Payment Schedule (Tab 1)
-      c.billing = {
-        annualPremium: mergeText(billing.annualPremium, c.billing?.annualPremium),
-        paymentMethod: mergeText(billing.paymentMethod, c.billing?.paymentMethod),
-        initialPaymentAmount: mergeText(billing.initialPaymentAmount, c.billing?.initialPaymentAmount),
-        initialPaymentDueDate: mergeText(billing.initialPaymentDueDate, c.billing?.initialPaymentDueDate),
-        regularInstallmentAmount: mergeText(billing.regularInstallmentAmount, c.billing?.regularInstallmentAmount),
-        installmentFeeNote: mergeText(billing.installmentFeeNote, c.billing?.installmentFeeNote),
-        schedule: mergeArray(billing.schedule, c.billing?.schedule || [])
-      };
-
-      if (billing.approxMonthly > 0) {
-        c.profile.approxMonthly = billing.approxMonthly;
-      }
-
-      const existingDue = c.profile.dueDates || [];
-      c.profile.dueDates = [
-        { line: "Auto", day: mergeText(billing.autoDueDate || auto.dueDate, existingDue[0]?.day) },
-        { line: "Home", day: mergeText(billing.homeDueDate || home.dueDate || billing.initialPaymentDueDate, existingDue[1]?.day) },
-        { line: "Life", day: mergeText(billing.lifeDueDate || life.dueDate, existingDue[2]?.day) }
-      ];
-
-      // 2. Update AI Policy Knowledge Summary
-      if (extracted.policySummary) {
-        const lineTag = (extracted.policyLine || "POLICY").toUpperCase();
-        const header = `[${lineTag} SUMMARY]`;
-        const existingKnowledge = (c.policyKnowledge || "").trim();
-        if (existingKnowledge && !existingKnowledge.includes(header)) {
-          c.policyKnowledge = `${existingKnowledge}\n\n${header}\n${extracted.policySummary}`;
-        } else {
-          c.policyKnowledge = `${header}\n${extracted.policySummary}`;
-        }
-      }
-
-      // 3. Update Declarations (Tab 2)
-      c.policies.auto = {
-        ...c.policies.auto,
-        carrier: mergeText(auto.carrier, c.policies.auto.carrier),
-        policyNumber: mergeText(auto.policyNumber, c.policies.auto.policyNumber),
-        term: mergeText(auto.term, c.policies.auto.term),
-        monthlyApprox: mergeText(auto.monthlyApprox, c.policies.auto.monthlyApprox),
-        dueDate: mergeText(auto.dueDate || billing.autoDueDate, c.policies.auto.dueDate),
-        vehicles: mergeArray(auto.vehicles, c.policies.auto.vehicles),
-        coverages: mergeArray(auto.coverages, c.policies.auto.coverages),
-        notes: mergeArray(auto.notes, c.policies.auto.notes)
-      };
-
-      c.policies.home = {
-        ...c.policies.home,
-        carrier: mergeText(home.carrier, c.policies.home.carrier),
-        policyNumber: mergeText(home.policyNumber, c.policies.home.policyNumber),
-        term: mergeText(home.term, c.policies.home.term),
-        monthlyApprox: mergeText(home.monthlyApprox, c.policies.home.monthlyApprox),
-        dueDate: mergeText(home.dueDate || billing.homeDueDate || billing.initialPaymentDueDate, c.policies.home.dueDate),
-        propertyDetails: mergeArray(home.propertyDetails, c.policies.home.propertyDetails),
-        coverages: mergeArray(home.coverages, c.policies.home.coverages),
-        notes: mergeArray(home.notes, c.policies.home.notes)
-      };
-
-      c.policies.life = {
-        ...c.policies.life,
-        policyType: mergeText(life.policyType, c.policies.life.policyType),
-        carrier: mergeText(life.carrier, c.policies.life.carrier),
-        policyNumber: mergeText(life.policyNumber, c.policies.life.policyNumber),
-        deathBenefit: mergeText(life.deathBenefit, c.policies.life.deathBenefit),
-        monthlyApprox: mergeText(life.monthlyApprox, c.policies.life.monthlyApprox),
-        dueDate: mergeText(life.dueDate || billing.lifeDueDate, c.policies.life.dueDate),
-        interestRate: mergeText(life.interestRate, c.policies.life.interestRate),
-        floorCap: mergeText(life.floorCap, c.policies.life.floorCap),
-        cashValue: mergeText(life.cashValue, c.policies.life.cashValue),
-        borrowAmount: mergeText(life.borrowAmount, c.policies.life.borrowAmount),
-        isConvertible: mergeText(life.isConvertible, c.policies.life.isConvertible),
-        conversionDeadline: mergeText(life.conversionDeadline, c.policies.life.conversionDeadline),
-        coverages: mergeArray(life.coverages, c.policies.life.coverages),
-        notes: mergeArray(life.notes, c.policies.life.notes)
-      };
-
-      // 4. Mark extracted sections 100% complete so they display on Dashboard & Declarations
-      ["auto", "home", "life"].forEach(k => {
-        const pol = policies[k];
-        if (pol && (pol.carrier || pol.policyNumber || (pol.coverages && pol.coverages.length))) {
-          c.profile.sections[k].percent = 100;
-          c.profile.sections[k].statusText = "Declaration page on file";
-          c.policies[k].percent = 100;
-          c.policies[k].statusLabel = "Declaration page on file";
-        }
+        return {
+          year: card.querySelector(".v-year").value.trim(),
+          make: card.querySelector(".v-make").value.trim(),
+          model: card.querySelector(".v-model").value.trim(),
+          yearMakeModel: [card.querySelector(".v-year").value, card.querySelector(".v-make").value, card.querySelector(".v-model").value].filter(Boolean).join(" "),
+          vin: card.querySelector(".v-vin").value.trim(),
+          rideshare: card.querySelector(".v-rideshare").value,
+          vehicleTotal: card.querySelector(".v-total").value.trim(),
+          coverages
+        };
       });
 
-      // 5. Populate forms & auto-save straight to PostgreSQL
-      fillFormsFromClient(c);
-      await saveCurrentClient();
-      showToast("Extracted & saved to database! Check Tab 1 & Tab 2.");
+      a.drivers = [...document.querySelectorAll("#auto-drivers-root .sub-item-card")].map(card => {
+        const violations = [...card.querySelectorAll(".violation-row")].map(row => ({
+          type: row.querySelector(".viol-type").value,
+          otherText: row.querySelector(".viol-other").value.trim(),
+          fault: row.querySelector(".viol-fault").value,
+          date: row.querySelector(".viol-date").value.trim()
+        }));
+        return {
+          name: card.querySelector(".dr-name").value.trim(),
+          dob: card.querySelector(".dr-dob").value.trim(),
+          genderMarital: card.querySelector(".dr-gm").value.trim(),
+          licenseNo: card.querySelector(".dr-lic").value.trim(),
+          violations
+        };
+      });
+
+      a.priorInsurance = {
+        proofOfPrior: document.getElementById("a-prior-proof").value,
+        priorCarrier: document.getElementById("a-prior-carrier").value,
+        priorCarrierOther: document.getElementById("a-prior-other").value.trim(),
+        expirationDate: document.getElementById("a-prior-exp").value.trim(),
+        previousLimits: document.getElementById("a-prior-limits").value.trim()
+      };
+
+      a.discounts = [...document.querySelectorAll(".auto-disc-chk:checked")].map(chk => chk.value);
     }
 
-    async function extractPolicyData(input) {
-  const file = input.files?.[0];
-  if (!file) return;
+    function readHomeFormIntoState() {
+      const c = getActive();
+      if (!c) return;
+      const h = c.policies.homes[activeHomeIndex];
+      if (!h) return;
 
-  const c = getActive();
-  if (!c) {
-    showToast("Select a client before uploading.");
-    input.value = "";
-    return;
-  }
+      h.carrier = document.getElementById("h-carrier").value.trim();
+      h.policyNumber = document.getElementById("h-pol").value.trim();
+      h.policyForm = document.getElementById("h-form").value.trim();
+      h.packageTier = document.getElementById("h-tier").value.trim();
+      h.inceptionDate = document.getElementById("h-inception").value.trim();
+      h.effectiveDate = document.getElementById("h-effective").value.trim();
+      h.term = document.getElementById("h-term").value.trim();
+      h.occupancy = document.getElementById("h-occupancy").value;
+      h.address = document.getElementById("h-address").value.trim();
+      h.ratingState = document.getElementById("h-state").value.trim();
+      h.ratingCounty = document.getElementById("h-county").value.trim();
+      h.territory = document.getElementById("h-territory").value.trim();
+      h.fireProtectionClass = document.getElementById("h-fireclass").value.trim();
+      h.yearBuilt = document.getElementById("h-yearbuilt").value.trim();
+      h.roofAge = document.getElementById("h-roofage").value.trim();
+      h.construction = document.getElementById("h-construction").value.trim();
+      h.annualPremium = document.getElementById("h-annual").value.trim();
+      h.annualPremiumNum = parseFloat(h.annualPremium.replace(/[^0-9.]/g, "")) || 0;
+      h.monthlyApprox = document.getElementById("h-monthly").value.trim();
+      h.monthlyNum = parseFloat(h.monthlyApprox.replace(/[^0-9.]/g, "")) || 0;
+      h.taxesFees = document.getElementById("h-taxes").value.trim();
+      h.discountsTotal = document.getElementById("h-disc-total").value.trim();
 
-  const token = localStorage.getItem("az_token") || localStorage.getItem("token") || localStorage.getItem("agentzenn_token");
-  const formData = new FormData();
-  formData.append("document", file);
-  formData.append("clientId", c.id);
+      // Mobile home
+      h.mobileManufacturer = document.getElementById("h-mob-mfg").value.trim();
+      h.mobileModelNumber = document.getElementById("h-mob-model").value.trim();
+      h.mobileSerialVin = document.getElementById("h-mob-vin").value.trim();
+      h.mobileHudTag = document.getElementById("h-mob-hud").value.trim();
+      h.mobileWidthSize = document.getElementById("h-mob-size").value.trim();
+      h.mobileYear = document.getElementById("h-mob-year").value.trim();
+      h.mobileTieDown = document.getElementById("h-mob-tiedown").value.trim();
 
-  try {
-    showToast("Reading Foremost file & saving...");
-    const res = await fetch("/api/admin/extract-policies", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
-      body: formData
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "Unable to extract policy data.");
+      // Core coverages
+      h.coverages = [...document.querySelectorAll("#home-core-covs-root [data-home-cov]")].map(row => ({
+        name: row.dataset.homeCov,
+        limit: row.querySelector(".hc-limit").value.trim(),
+        deductible: row.querySelector(".hc-ded").value.trim(),
+        premium: row.querySelector(".hc-prem").value.trim()
+      })).filter(cv => cv.limit || cv.deductible || cv.premium);
 
-    // Replace active client with the newly saved database record
-    const updated = ensureClientStructure({
-      id: c.id,
-      full_name: c.profile.name,
-      email: c.profile.email,
-      client_data: data.client_data
-    });
-    const idx = clients.findIndex(x => x.id === c.id);
-    if (idx > -1) clients[idx] = updated;
+      // Specialty coverages
+      const spec = {};
+      document.querySelectorAll(".h-spec-input").forEach(inp => {
+        spec[inp.dataset.specKey] = inp.value.trim();
+      });
+      h.specialtyCoverages = spec;
 
-    syncActiveToConsumer();
-    populateClientSelect();
-    fillFormsFromClient(updated);
-    showToast(`Saved Foremost ${data.docType} to database!`);
-  } catch (err) {
-    showToast(err.message);
-  } finally {
-    input.value = "";
-  }
-}
+      // Exclusions
+      h.exclusions = {
+        specificStructure: document.getElementById("h-exc-struct").value,
+        trampolineLiability: document.getElementById("h-exc-tramp").value,
+        animalLiability: document.getElementById("h-exc-animal").value
+      };
+
+      // Discounts
+      h.discounts = [...document.querySelectorAll(".home-disc-chk:checked")].map(chk => chk.value);
+    }
+
+    function readLifeFormIntoState() {
+      const c = getActive();
+      if (!c) return;
+      c.policies.lifes = [...document.querySelectorAll("#life-policies-root .sub-item-card")].map((card, idx) => {
+        const existing = c.policies.lifes[idx] || {};
+        const type = card.querySelector(".l-type").value;
+        const moStr = card.querySelector(".l-mo").value.trim();
+        const yrStr = card.querySelector(".l-yr").value.trim();
+        return {
+          ...existing,
+          policyType: type,
+          carrier: card.querySelector(".l-carrier").value.trim(),
+          policyNumber: card.querySelector(".l-pol").value.trim(),
+          issueAge: card.querySelector(".l-age").value.trim(),
+          rateClass: card.querySelector(".l-class").value.trim(),
+          deathBenefit: card.querySelector(".l-db").value.trim(),
+          monthlyApprox: moStr,
+          monthlyNum: parseFloat(moStr.replace(/[^0-9.]/g, "")) || 0,
+          annualPremium: yrStr,
+          annualPremiumNum: parseFloat(yrStr.replace(/[^0-9.]/g, "")) || 0,
+          dueDate: card.querySelector(".l-due").value.trim(),
+          beneficiaries: card.querySelector(".l-bene").value.trim(),
+          termLength: card.querySelector(".l-term-len")?.value.trim() || "",
+          postTermRate: card.querySelector(".l-post-rate")?.value.trim() || "",
+          isConvertible: card.querySelector(".l-conv")?.value || "Yes",
+          conversionDeadline: card.querySelector(".l-conv-dead")?.value.trim() || "",
+          cashValue: card.querySelector(".l-cv")?.value.trim() || "",
+          surrenderValue: card.querySelector(".l-surrender")?.value.trim() || "",
+          borrowAmount: card.querySelector(".l-borrow")?.value.trim() || "",
+          interestRate: card.querySelector(".l-rate")?.value.trim() || "",
+          floorCap: card.querySelector(".l-floorcap")?.value.trim() || "",
+          netPremiumOutlay: card.querySelector(".l-net-outlay")?.value.trim() || "",
+          annualDividend: card.querySelector(".l-div")?.value.trim() || "",
+          dividendOption: card.querySelector(".l-div-opt")?.value.trim() || "",
+          cumulativeOutlay: card.querySelector(".l-cum-outlay")?.value.trim() || "",
+          paidUpStatus: card.querySelector(".l-paidup")?.value.trim() || "",
+          ridersText: card.querySelector(".l-riders").value.trim()
+        };
+      });
+    }
+
+    // ─── UPLOAD & DOUBLE-CHECK DELETE ───────────────────────────────────────
+    async function uploadPolicyFile(input, section) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const c = getActive();
+      if (!c) {
+        showToast("Select a client before uploading.");
+        input.value = "";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("document", file);
+      formData.append("clientId", c.id);
+      formData.append("section", section);
+
+      try {
+        showToast(`Stripping ${section.toUpperCase()} file & adding premiums...`);
+        const res = await fetch("/api/admin/extract-policies", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${getToken()}` },
+          body: formData
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Upload failed.");
+
+        const updated = ensureClientStructure({
+          id: c.id,
+          full_name: c.profile.name,
+          email: c.profile.email,
+          client_data: data.client_data
+        });
+        const idx = clients.findIndex(x => x.id === c.id);
+        if (idx > -1) clients[idx] = updated;
+
+        syncActiveToConsumer();
+        fillFormsFromClient(updated);
+        showToast(`Saved ${file.name} to ${section.toUpperCase()}!`);
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        input.value = "";
+      }
+    }
+
+    async function deleteUploadedFile(fileId, fileName) {
+      const c = getActive();
+      if (!c) return;
+
+      const firstCheck = window.confirm(
+        `Delete "${fileName}"?\n\nThis will also wipe the policy information that came from this file.`
+      );
+      if (!firstCheck) return;
+
+      const secondCheck = window.confirm(
+        `Final check: Are you sure you want to permanently delete "${fileName}" and remove its data from ${c.profile.name}'s file?`
+      );
+      if (!secondCheck) return;
+
+      try {
+        showToast("Deleting file & recalculating...");
+        const res = await fetch(`/api/admin/clients/${encodeURIComponent(c.id)}/files/${encodeURIComponent(fileId)}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${getToken()}` }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Unable to delete file.");
+
+        const updated = ensureClientStructure({
+          id: c.id,
+          full_name: c.profile.name,
+          email: c.profile.email,
+          client_data: data.client_data
+        });
+        const idx = clients.findIndex(x => x.id === c.id);
+        if (idx > -1) clients[idx] = updated;
+
+        syncActiveToConsumer();
+        fillFormsFromClient(updated);
+        showToast(`Deleted "${fileName}" and updated totals.`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
 
     // ─── RENDER 3-TIER QUOTES EDITOR ────────────────────────────────────────
     function renderQuotesEditor(q) {
       const root = document.getElementById("quotes-editor-root");
-
       function tierGroupHTML(groupId, title, subtitle, pdfPath, tiers, accentClass, mode) {
         return `
           <div class="sub-heading">
@@ -907,44 +1620,19 @@
           <div class="tiers-edit-grid">
             ${tiers.map((t, i) => `
               <div class="tier-edit-card ${accentClass}">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <strong style="font-size:0.95rem;">Tier ${i + 1}: ${t.badge}</strong>
-                </div>
+                <strong>Tier ${i + 1}: ${t.badge}</strong>
                 <div><label class="mini-label">Tier Title</label><input id="q-${groupId}-${i}-name" class="mini-input" value="${t.name || ""}" /></div>
                 <div class="price-row-3">
                   <div><label class="mini-label">Monthly $</label><input id="q-${groupId}-${i}-mo" type="number" step="0.01" class="mini-input" value="${t.monthly || 0}" /></div>
                   <div><label class="mini-label">Quarterly $</label><input id="q-${groupId}-${i}-qtr" type="number" step="0.01" class="mini-input" value="${t.quarterly || 0}" /></div>
                   <div><label class="mini-label">Yearly $</label><input id="q-${groupId}-${i}-yr" type="number" step="0.01" class="mini-input" value="${t.yearly || 0}" /></div>
                 </div>
-
                 ${mode === "autoHome" ? `
                   <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
                     <div><label class="mini-label">Limits</label><input id="q-${groupId}-${i}-lim" class="mini-input" value="${t.limits || ""}" /></div>
                     <div><label class="mini-label">Deductible</label><input id="q-${groupId}-${i}-ded" class="mini-input" value="${t.deductible || ""}" /></div>
                   </div>
-                  ${i === 1 ? `
-                    <div>
-                      <label class="mini-label">Add-On Price Diffs (Label | +$X / mo)</label>
-                      <textarea id="q-${groupId}-${i}-addons" rows="3" class="mini-input">${(t.addons || []).map(a => `${a.label} | ${a.diff}`).join("\n")}</textarea>
-                    </div>
-                  ` : ""}
                 ` : ""}
-
-                ${mode === "lifeAcc" ? `
-                  <div><label class="mini-label">Accidental Price Diff</label><input id="q-${groupId}-${i}-accdiff" class="mini-input" value="${t.accidentalDiff || ""}" placeholder="+$6 / mo" /></div>
-                  <div><label class="mini-label">Accidental Total Note</label><input id="q-${groupId}-${i}-acctot" class="mini-input" value="${t.accidentalTotal || ""}" placeholder="$70 / mo with Accidental" /></div>
-                ` : ""}
-
-                ${mode === "wealth" ? `
-                  <div><label class="mini-label">Interest / Floor</label><input id="q-${groupId}-${i}-rate" class="mini-input" value="${t.interestRate || ""}" /></div>
-                  <div><label class="mini-label">Build-Up Highlight</label><input id="q-${groupId}-${i}-build" class="mini-input" value="${t.buildupHighlight || ""}" /></div>
-                  <div class="price-row-3">
-                    <div><label class="mini-label">5-Yr Payout</label><input id="q-${groupId}-${i}-p5" class="mini-input" value="${t.payouts?.yr5 || ""}" /></div>
-                    <div><label class="mini-label">10-Yr Payout</label><input id="q-${groupId}-${i}-p10" class="mini-input" value="${t.payouts?.yr10 || ""}" /></div>
-                    <div><label class="mini-label">20-Yr Payout</label><input id="q-${groupId}-${i}-p20" class="mini-input" value="${t.payouts?.yr20 || ""}" /></div>
-                  </div>
-                ` : ""}
-
                 <div>
                   <label class="mini-label">Included (One per line)</label>
                   <textarea id="q-${groupId}-${i}-inc" rows="3" class="mini-input">${(t.included || []).join("\n")}</textarea>
@@ -958,119 +1646,54 @@
       root.innerHTML =
         tierGroupHTML("auto", "Auto Quotes (Full / Standard / Basic)", q.auto.subtitle, q.auto.pdfPath, q.auto.tiers, "", "autoHome") +
         tierGroupHTML("home", "Home Quotes (Top Tier / Standard / Basic Fire)", q.home.subtitle, q.home.pdfPath, q.home.tiers, "home-accent", "autoHome") +
-        tierGroupHTML("fe", "Life — Final Expense ($50k / $25k / $10k)", q.life.finalExpense.subtitle, q.life.finalExpense.pdfPath, q.life.finalExpense.tiers, "life-accent", "lifeAcc") +
-        tierGroupHTML("inc", "Life — Income Replacement (10x / 5x / 3x)", q.life.incomeReplacement.subtitle, q.life.incomeReplacement.pdfPath, q.life.incomeReplacement.tiers, "life-accent", "lifeAcc") +
+        tierGroupHTML("fe", "Life — Final Expense", q.life.finalExpense.subtitle, q.life.finalExpense.pdfPath, q.life.finalExpense.tiers, "life-accent", "lifeAcc") +
+        tierGroupHTML("inc", "Life — Income Replacement", q.life.incomeReplacement.subtitle, q.life.incomeReplacement.pdfPath, q.life.incomeReplacement.tiers, "life-accent", "lifeAcc") +
         tierGroupHTML("wlth", "Life — Wealth (IUL & Annuities)", q.life.wealth.subtitle, q.life.wealth.pdfPath, q.life.wealth.tiers, "life-accent", "wealth");
     }
 
-    // ─── SAVE FORMS BACK TO ACTIVE CLIENT ───────────────────────────────────
     function parseLines(text) {
       return (text || "").split("\n").map(l => l.trim()).filter(Boolean);
     }
 
+    // ─── SAVE CLIENT + AUTO-SUM MONTHLY PREMIUMS ────────────────────────────
     async function saveCurrentClient() {
       const c = getActive();
       if (!c) throw new Error("Create or select a client before saving.");
       const p = c.profile;
-      const d = c.policies;
-      const q = c.quotes;
 
-      // 1. Save Profile
       p.name = document.getElementById("p-name").value.trim() || "Client";
       p.email = document.getElementById("p-email").value.trim();
       p.phone = document.getElementById("p-phone").value.trim();
       p.address = document.getElementById("p-address").value.trim();
       p.mailingAddress = document.getElementById("p-mailing").value.trim();
       p.memberSince = document.getElementById("p-since").value.trim();
-      p.approxMonthly = parseFloat(document.getElementById("p-monthly").value) || 0;
       p.dueDates = [
-        { line: "Auto", day: document.getElementById("p-due-auto").value.trim() || "—" },
-        { line: "Home", day: document.getElementById("p-due-home").value.trim() || "—" },
-        { line: "Life", day: document.getElementById("p-due-life").value.trim() || "—" }
+        { line: "Auto", day: document.getElementById("p-due-auto").value.trim() },
+        { line: "Home", day: document.getElementById("p-due-home").value.trim() },
+        { line: "Life", day: document.getElementById("p-due-life").value.trim() }
       ];
 
-      // 2. Save Yearly & Installment Billing Breakdown
-      c.billing = {
-        annualPremium: document.getElementById("b-annual").value.trim(),
-        paymentMethod: document.getElementById("b-method").value.trim(),
-        initialPaymentAmount: document.getElementById("b-init-amt").value.trim(),
-        initialPaymentDueDate: document.getElementById("b-init-due").value.trim(),
-        regularInstallmentAmount: document.getElementById("b-reg-amt").value.trim(),
-        installmentFeeNote: document.getElementById("b-fee-note").value.trim(),
-        schedule: parseLines(document.getElementById("b-schedule").value).map(line => {
-          const [dueDate, amount, note] = line.split("|").map(s => (s || "").trim());
-          return { dueDate: dueDate || "", amount: amount || "", note: note || "" };
-        })
-      };
+      readAutoFormIntoState();
+      readHomeFormIntoState();
+      readLifeFormIntoState();
 
-      // 3. Save AI Policy Knowledge Summary
-      c.policyKnowledge = document.getElementById("b-knowledge").value.trim();
+      // Auto-sum monthly premiums across Auto + Homes + Life
+      const parseNum = val => parseFloat(String(val || "").replace(/[^0-9.]/g, "")) || 0;
+      const autoMo = parseNum(c.policies.auto.monthlyApprox) || (parseNum(c.policies.auto.totalPremium) / 12);
+      const homesMo = c.policies.homes.reduce((s, h) => s + (h.monthlyNum || (h.annualPremiumNum / 12)), 0);
+      const lifesMo = c.policies.lifes.reduce((s, l) => s + (l.monthlyNum || (l.annualPremiumNum / 12)), 0);
+      const summedMonthly = Number((autoMo + homesMo + lifesMo).toFixed(2));
+      const manualMonthly = parseFloat(document.getElementById("p-monthly").value) || 0;
+      p.approxMonthly = summedMonthly > 0 ? summedMonthly : manualMonthly;
+      document.getElementById("p-monthly").value = p.approxMonthly;
 
-      ["auto", "home", "life"].forEach(k => {
-        const pct = parseInt(document.getElementById(`p-pct-${k}`).value, 10) || 0;
-        const txt = document.getElementById(`p-status-${k}`).value.trim();
-        p.sections[k].percent = pct;
-        p.sections[k].statusText = txt;
-        d[k].percent = pct;
-        d[k].statusLabel = txt;
-      });
+      // Sync primary home -> legacy c.policies.home
+      const primaryHome = c.policies.homes.find(h => /primary/i.test(h.occupancy)) || c.policies.homes[0];
+      if (primaryHome) c.policies.home = { ...c.policies.home, ...primaryHome };
+      if (c.policies.lifes[0]) c.policies.life = { ...c.policies.life, ...c.policies.lifes[0] };
 
-      // 4. Save Declarations
-      d.namedInsured = p.name;
-      d.garagingAddress = p.address;
-      d.auto.carrier = document.getElementById("d-auto-carrier").value.trim();
-      d.auto.policyNumber = document.getElementById("d-auto-pol").value.trim();
-      d.auto.term = document.getElementById("d-auto-term").value.trim();
-      d.auto.monthlyApprox = document.getElementById("d-auto-mo").value.trim();
-      d.auto.dueDate = p.dueDates[0].day;
-      d.auto.decPdfPath = document.getElementById("d-auto-pdf").value.trim();
-      const [own, use] = (document.getElementById("d-auto-use").value || "/").split("/");
-      d.auto.drivers = [{ name: p.name, role: "Named Insured", status: "Active" }];
-      d.auto.vehicles = [{
-        yearMakeModel: document.getElementById("d-auto-veh").value.trim(),
-        vin: document.getElementById("d-auto-vin").value.trim(),
-        ownership: (own || "").trim(),
-        use: (use || "").trim()
-      }];
-      d.auto.coverages = parseLines(document.getElementById("d-auto-covs").value).map(line => {
-        const [name, limit, deductible] = line.split("|").map(s => (s || "").trim());
-        return { name, limit: limit || "—", deductible: deductible || "None" };
-      });
-
-      d.home.carrier = document.getElementById("d-home-carrier").value.trim();
-      d.home.policyNumber = document.getElementById("d-home-pol").value.trim();
-      d.home.term = document.getElementById("d-home-term").value.trim();
-      d.home.monthlyApprox = document.getElementById("d-home-mo").value.trim();
-      d.home.dueDate = p.dueDates[1].day;
-      d.home.decPdfPath = document.getElementById("d-home-pdf").value.trim();
-      d.home.propertyDetails = [
-        { label: "Property Type", value: document.getElementById("d-home-type").value.trim() || "—" },
-        { label: "Roof Age / Year Built", value: document.getElementById("d-home-roof").value.trim() || "—" }
-      ];
-      d.home.coverages = parseLines(document.getElementById("d-home-covs").value).map(line => {
-        const [name, limit, deductible] = line.split("|").map(s => (s || "").trim());
-        return { name, limit: limit || "—", deductible: deductible || "None" };
-      });
-
-      d.life.policyType = document.getElementById("d-life-type").value;
-      d.life.carrier = document.getElementById("d-life-carrier").value.trim();
-      d.life.policyNumber = document.getElementById("d-life-pol").value.trim();
-      d.life.deathBenefit = document.getElementById("d-life-db").value.trim();
-      d.life.monthlyApprox = document.getElementById("d-life-mo").value.trim();
-      d.life.dueDate = p.dueDates[2].day;
-      d.life.decPdfPath = document.getElementById("d-life-pdf").value.trim();
-      d.life.interestRate = document.getElementById("d-life-rate").value.trim();
-      d.life.floorCap = document.getElementById("d-life-floorcap").value.trim();
-      d.life.cashValue = document.getElementById("d-life-cv").value.trim();
-      d.life.borrowAmount = document.getElementById("d-life-borrow").value.trim();
-      d.life.isConvertible = document.getElementById("d-life-conv").value.trim();
-      d.life.conversionDeadline = document.getElementById("d-life-convdead").value.trim();
-      d.life.coverages = parseLines(document.getElementById("d-life-covs").value).map(line => {
-        const [name, limit, detail] = line.split("|").map(s => (s || "").trim());
-        return { name, limit: limit || "Included", detail: detail || "" };
-      });
-
-      // 5. Save Quotes
+      // Save Quotes
+      const q = c.quotes;
       q.clientName = p.name;
       function saveGroup(groupId, targetObj, mode) {
         targetObj.subtitle = document.getElementById(`qsub-${groupId}`).value.trim();
@@ -1081,31 +1704,12 @@
           t.quarterly = parseFloat(document.getElementById(`q-${groupId}-${i}-qtr`).value) || 0;
           t.yearly = parseFloat(document.getElementById(`q-${groupId}-${i}-yr`).value) || 0;
           t.included = parseLines(document.getElementById(`q-${groupId}-${i}-inc`).value);
-
           if (mode === "autoHome") {
             t.limits = document.getElementById(`q-${groupId}-${i}-lim`).value.trim();
             t.deductible = document.getElementById(`q-${groupId}-${i}-ded`).value.trim();
-            if (i === 1) {
-              t.addons = parseLines(document.getElementById(`q-${groupId}-${i}-addons`).value).map(line => {
-                const [label, diff] = line.split("|").map(s => (s || "").trim());
-                return { label, diff: diff || "" };
-              });
-            }
-          } else if (mode === "lifeAcc") {
-            t.accidentalDiff = document.getElementById(`q-${groupId}-${i}-accdiff`).value.trim();
-            t.accidentalTotal = document.getElementById(`q-${groupId}-${i}-acctot`).value.trim();
-          } else if (mode === "wealth") {
-            t.interestRate = document.getElementById(`q-${groupId}-${i}-rate`).value.trim();
-            t.buildupHighlight = document.getElementById(`q-${groupId}-${i}-build`).value.trim();
-            t.payouts = {
-              yr5: document.getElementById(`q-${groupId}-${i}-p5`).value.trim(),
-              yr10: document.getElementById(`q-${groupId}-${i}-p10`).value.trim(),
-              yr20: document.getElementById(`q-${groupId}-${i}-p20`).value.trim()
-            };
           }
         });
       }
-
       saveGroup("auto", q.auto, "autoHome");
       saveGroup("home", q.home, "autoHome");
       saveGroup("fe", q.life.finalExpense, "lifeAcc");
@@ -1115,11 +1719,10 @@
       syncActiveToConsumer();
       populateClientSelect();
 
-      const token = localStorage.getItem("az_token") || localStorage.getItem("token") || localStorage.getItem("agentzenn_token");
       const res = await fetch(`/api/admin/clients/${encodeURIComponent(c.id)}`, {
         method: "PUT",
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
           "Content-Type": "application/json"
         },
         body: JSON.stringify({ client_data: c })
@@ -1127,21 +1730,55 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Unable to save the client file.");
 
-      showToast("Saved! Refresh Dashboard, Declarations, or Quotes to see updates.");
+      showToast("Saved! Premiums added up & customer pages updated.");
     }
 
     function saveCurrentClientFromButton() {
       saveCurrentClient().catch(err => showToast(err.message));
     }
 
-    // ─── EXPORT / IMPORT JSON ───────────────────────────────────────────────
-    async function exportClientFile() {
+    function switchClient(id) {
+      activeId = id;
+      activeHomeIndex = 0;
+      syncActiveToConsumer();
+      populateClientSelect();
+      fillFormsFromClient(getActive());
+      showToast("Switched to " + getActive().profile.name);
+    }
+
+    async function createNewClient() {
+      const name = prompt("Enter the new client's full name:");
+      if (!name || !name.trim()) return;
+      const email = prompt("Enter the new client's email address:");
+      if (!email || !email.trim()) return;
+      const phone = prompt("Enter the new client's phone number (optional):") || "";
+
       try {
-        await saveCurrentClient();
+        const res = await fetch("/api/admin/clients", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${getToken()}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ name: name.trim(), email: email.trim(), phone: phone.trim() })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Unable to create client.");
+
+        const nc = ensureClientStructure(data.client);
+        clients.push(nc);
+        activeId = nc.id;
+        syncActiveToConsumer();
+        populateClientSelect();
+        fillFormsFromClient(nc);
+        window.alert(`Account created for ${data.client.full_name}.\n\nTemporary password:\n${data.temporaryPassword}\n\nIt was also emailed to ${data.client.email}.`);
       } catch (err) {
         showToast(err.message);
-        return;
       }
+    }
+
+    async function exportClientFile() {
+      try { await saveCurrentClient(); } catch (err) { showToast(err.message); return; }
       const c = getActive();
       const safe = (c.profile.name || "client").toLowerCase().replace(/[^a-z0-9]+/g, "-");
       const blob = new Blob([JSON.stringify(c, null, 2)], { type: "application/json" });
@@ -1158,11 +1795,11 @@
       reader.onload = e => {
         try {
           const imported = JSON.parse(e.target.result);
-          if (!imported.profile || !imported.policies || !imported.quotes) {
-            showToast("That file isn't a full Agent Zenn admin file.");
+          if (!imported.profile || !imported.policies) {
+            showToast("That file isn't a valid Agent Zenn client file.");
             return;
           }
-          imported.id = imported.id || "client-" + Date.now();
+          imported.id = getActive()?.id || imported.id || "client-" + Date.now();
           const idx = clients.findIndex(x => x.id === imported.id);
           if (idx > -1) clients[idx] = imported;
           else clients.push(imported);
@@ -1171,7 +1808,7 @@
           populateClientSelect();
           fillFormsFromClient(imported);
           showToast("Imported " + imported.profile.name);
-        } catch (err) {
+        } catch {
           showToast("Could not read JSON file.");
         }
       };
@@ -1196,24 +1833,42 @@
       window.location.href = "auth.html?return=admin.html";
     }
 
+    async function loadAll() {
+      const res = await fetch("/api/admin/clients", {
+        headers: { Authorization: `Bearer ${getToken()}` }
+      });
+      const data = await res.json().catch(() => []);
+      if (!res.ok) throw new Error(data.error || "Unable to load client accounts.");
+
+      clients = data.map(ensureClientStructure);
+      if (!clients.length) {
+        document.getElementById("client-select").innerHTML = '<option value="">No client accounts</option>';
+        document.getElementById("editing-name-label").textContent = "No client selected";
+        return;
+      }
+
+      const savedActive = localStorage.getItem("agentzenn_active_id");
+      activeId = clients.some(c => c.id === savedActive) ? savedActive : clients[0].id;
+      syncActiveToConsumer();
+      populateClientSelect();
+      fillFormsFromClient(getActive());
+    }
+
     async function requireAdminSession() {
-      const token = localStorage.getItem("az_token") || localStorage.getItem("token") || localStorage.getItem("agentzenn_token");
+      const token = getToken();
       if (!token) {
         window.location.href = "auth.html?return=admin.html";
         return;
       }
-
       try {
         const res = await fetch("/api/admin/session", {
           headers: { Authorization: `Bearer ${token}` }
         });
         const data = await res.json().catch(() => ({}));
-
         if (!res.ok || data.role !== "admin") {
           window.location.href = "auth.html?return=admin.html&denied=1";
           return;
         }
-
         document.body.classList.remove("admin-gate");
         loadAll().catch(err => showToast(err.message));
       } catch {

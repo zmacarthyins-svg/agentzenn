@@ -7,8 +7,11 @@ const jwt = require("jsonwebtoken");
 const multer = require("multer");
 const pdfParse = require("pdf-parse");
 const { Pool } = require("pg");
-const { parseForemostDocument, mergeForemostIntoClient } = require("./public/script");
-const OpenAI = require("openai");
+const {
+  parseForemostDocument,
+  mergeForemostIntoClient,
+  removeUploadedFileFromClient
+} = require("./public/script");
 
 const app = express();
 app.use(express.json({ limit: "2mb" }));
@@ -343,6 +346,7 @@ app.post("/api/admin/extract-policies", requireAdmin, (req, res) => {
     if (!req.file) return res.status(400).json({ error: "Choose a PDF, JSON, TXT, or CSV file." });
 
     const clientId = req.body?.clientId;
+    const section = ["auto", "home", "life"].includes(req.body?.section) ? req.body.section : "home";
     if (!clientId) return res.status(400).json({ error: "Select a client before uploading." });
 
     try {
@@ -358,20 +362,19 @@ app.post("/api/admin/extract-policies", requireAdmin, (req, res) => {
         return res.status(422).json({ error: "The uploaded file does not contain readable text." });
       }
 
-      // 1. Parse Foremost Dec Page or Billing Sheet using script.js (No AI API)
-      const parsed = parseForemostDocument(documentText);
+      const parsed = parseForemostDocument(documentText, section);
 
-      // 2. Load current client_data from PostgreSQL
       const userRes = await pool.query(
         "SELECT id, full_name, email, client_data FROM users WHERE id = $1",
         [clientId]
       );
       if (!userRes.rows[0]) return res.status(404).json({ error: "Client account not found." });
 
-      // 3. Merge into client_data, auto-sum premiums, and build chat knowledge
-      const updatedClientData = mergeForemostIntoClient(userRes.rows[0].client_data, parsed);
+      const updatedClientData = mergeForemostIntoClient(userRes.rows[0].client_data, parsed, {
+        section,
+        fileName: req.file.originalname
+      });
 
-      // 4. Save straight back to PostgreSQL
       await pool.query(
         "UPDATE users SET client_data = $1 WHERE id = $2",
         [updatedClientData, clientId]
@@ -379,6 +382,7 @@ app.post("/api/admin/extract-policies", requireAdmin, (req, res) => {
 
       res.json({
         success: true,
+        section,
         docType: parsed.docType,
         client_data: updatedClientData
       });
@@ -387,6 +391,29 @@ app.post("/api/admin/extract-policies", requireAdmin, (req, res) => {
       res.status(500).json({ error: `Extraction failed: ${err.message}` });
     }
   });
+});
+
+app.delete("/api/admin/clients/:id/files/:fileId", requireAdmin, async (req, res) => {
+  try {
+    const { id, fileId } = req.params;
+    const userRes = await pool.query(
+      "SELECT id, client_data FROM users WHERE id = $1",
+      [id]
+    );
+    if (!userRes.rows[0]) return res.status(404).json({ error: "Client account not found." });
+
+    const updatedClientData = removeUploadedFileFromClient(userRes.rows[0].client_data, fileId);
+
+    await pool.query(
+      "UPDATE users SET client_data = $1 WHERE id = $2",
+      [updatedClientData, id]
+    );
+
+    res.json({ success: true, client_data: updatedClientData });
+  } catch (err) {
+    console.error("Delete uploaded file error:", err);
+    res.status(500).json({ error: "Unable to delete uploaded file." });
+  }
 });
 
 app.post("/api/auth/login", async (req, res) => {
