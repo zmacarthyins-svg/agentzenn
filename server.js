@@ -290,6 +290,50 @@ function requireAdmin(req, res, next) {
   });
 }
 
+app.post("/api/admin/login", async (req, res) => {
+  try {
+    const { username, password } = req.body;
+    const cleanUsername = typeof username === "string" ? username.trim().toLowerCase() : "";
+
+    if (!cleanUsername || typeof password !== "string" || !password) {
+      return res.status(400).json({ error: "Username and password are required." });
+    }
+
+    const result = await pool.query(
+      "SELECT username, password_hash FROM admin_credentials WHERE id = 1"
+    );
+    const credentials = result.rows[0];
+    if (
+      !credentials ||
+      credentials.username !== cleanUsername ||
+      !(await bcrypt.compare(password, credentials.password_hash))
+    ) {
+      return res.status(401).json({ error: "Invalid admin username or password." });
+    }
+
+    const token = jwt.sign(
+      { role: "admin", admin: true, username: credentials.username },
+      JWT_SECRET,
+      { expiresIn: "12h" }
+    );
+
+    res.json({
+      token,
+      user: { role: "admin", username: credentials.username }
+    });
+  } catch (err) {
+    console.error("Admin login error:", err);
+    res.status(500).json({ error: "Unable to sign in as admin." });
+  }
+});
+
+app.get("/api/admin/session", requireAdmin, (req, res) => {
+  res.json({
+    role: "admin",
+    username: req.user.username || ""
+  });
+});
+
 app.post("/api/admin/extract-policies", requireAdmin, (req, res) => {
   documentUpload.single("document")(req, res, async uploadError => {
     if (uploadError) {
