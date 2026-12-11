@@ -845,30 +845,51 @@
     }
 
     async function extractPolicyData(input) {
-      const file = input.files?.[0];
-      if (!file) return;
+  const file = input.files?.[0];
+  if (!file) return;
 
-      const token = localStorage.getItem("az_token") || localStorage.getItem("token") || localStorage.getItem("agentzenn_token");
-      const formData = new FormData();
-      formData.append("document", file);
+  const c = getActive();
+  if (!c) {
+    showToast("Select a client before uploading.");
+    input.value = "";
+    return;
+  }
 
-      try {
-        showToast("Reading document & saving to database...");
-        const res = await fetch("/api/admin/extract-policies", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${token}` },
-          body: formData
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || "Unable to extract policy data.");
+  const token = localStorage.getItem("az_token") || localStorage.getItem("token") || localStorage.getItem("agentzenn_token");
+  const formData = new FormData();
+  formData.append("document", file);
+  formData.append("clientId", c.id);
 
-        await applyExtractedPolicies(data);
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        input.value = "";
-      }
-    }
+  try {
+    showToast("Reading Foremost file & saving...");
+    const res = await fetch("/api/admin/extract-policies", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: formData
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Unable to extract policy data.");
+
+    // Replace active client with the newly saved database record
+    const updated = ensureClientStructure({
+      id: c.id,
+      full_name: c.profile.name,
+      email: c.profile.email,
+      client_data: data.client_data
+    });
+    const idx = clients.findIndex(x => x.id === c.id);
+    if (idx > -1) clients[idx] = updated;
+
+    syncActiveToConsumer();
+    populateClientSelect();
+    fillFormsFromClient(updated);
+    showToast(`Saved Foremost ${data.docType} to database!`);
+  } catch (err) {
+    showToast(err.message);
+  } finally {
+    input.value = "";
+  }
+}
 
     // ─── RENDER 3-TIER QUOTES EDITOR ────────────────────────────────────────
     function renderQuotesEditor(q) {

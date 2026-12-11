@@ -7,6 +7,7 @@ const jwt = require("jsonwebtoken");
 const multer = require("multer");
 const pdfParse = require("pdf-parse");
 const { Pool } = require("pg");
+const { parseForemostDocument, mergeForemostIntoClient } = require("./script");
 const OpenAI = require("openai");
 
 const app = express();
@@ -289,101 +290,59 @@ function requireAdmin(req, res, next) {
   });
 }
 
-app.post("/api/admin/login", async (req, res) => {
-  try {
-    const username = typeof req.body.username === "string" ? req.body.username.trim().toLowerCase() : "";
-    const password = typeof req.body.password === "string" ? req.body.password : "";
-    if (!username || !password) {
-      return res.status(400).json({ error: "Username and password are required." });
+app.post("/api/admin/extract-policies", requireAdmin, (req, res) => {
+  documentUpload.single("document")(req, res, async uploadError => {
+    if (uploadError) {
+      const status = uploadError.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+      return res.status(status).json({ error: uploadError.message });
     }
+    if (!req.file) return res.status(400).json({ error: "Choose a PDF, JSON, TXT, or CSV file." });
 
-    const result = await pool.query(
-      "SELECT username, password_hash FROM admin_credentials WHERE id = 1"
-    );
-    const credentials = result.rows[0];
-    if (!credentials || credentials.username !== username ||
-        !(await bcrypt.compare(password, credentials.password_hash))) {
-      return res.status(401).json({ error: "Invalid username or password." });
+    const clientId = req.body?.clientId;
+    if (!clientId) return res.status(400).json({ error: "Select a client before uploading." });
+
+    try {
+      let documentText;
+      if (req.file.mimetype === "application/pdf") {
+        const parsedPdf = await pdfParse(req.file.buffer);
+        documentText = parsedPdf.text;
+      } else {
+        documentText = req.file.buffer.toString("utf8");
+      }
+
+      if (!documentText || !documentText.trim()) {
+        return res.status(422).json({ error: "The uploaded file does not contain readable text." });
+      }
+
+      // 1. Parse Foremost Dec Page or Billing Sheet using script.js (No AI API)
+      const parsed = parseForemostDocument(documentText);
+
+      // 2. Load current client_data from PostgreSQL
+      const userRes = await pool.query(
+        "SELECT id, full_name, email, client_data FROM users WHERE id = $1",
+        [clientId]
+      );
+      if (!userRes.rows[0]) return res.status(404).json({ error: "Client account not found." });
+
+      // 3. Merge into client_data, auto-sum premiums, and build chat knowledge
+      const updatedClientData = mergeForemostIntoClient(userRes.rows[0].client_data, parsed);
+
+      // 4. Save straight back to PostgreSQL
+      await pool.query(
+        "UPDATE users SET client_data = $1 WHERE id = $2",
+        [updatedClientData, clientId]
+      );
+
+      res.json({
+        success: true,
+        docType: parsed.docType,
+        client_data: updatedClientData
+      });
+    } catch (err) {
+      console.error("Policy extraction error:", err);
+      res.status(500).json({ error: `Extraction failed: ${err.message}` });
     }
-
-    const token = jwt.sign(
-      { admin: true, username: credentials.username },
-      JWT_SECRET,
-      { expiresIn: "8h" }
-    );
-    res.json({
-      token,
-      user: { username: credentials.username, role: "admin" }
-    });
-  } catch (err) {
-    console.error("Admin login error:", err);
-    res.status(500).json({ error: "Unable to sign in." });
-  }
-});
-
-app.get("/api/admin/session", requireAdmin, async (req, res) => {
-  res.json({ username: req.user.username, role: "admin" });
-});
-
-// ─── 3. SIGN UP, SIGN IN & 2-STEP VERIFICATION ROUTES ───────────────────────
-app.post("/api/auth/signup", async (req, res) => {
-  try {
-    const { fullName, email, password, phone } = req.body;
-    if (
-      typeof fullName !== "string" ||
-      typeof email !== "string" ||
-      typeof password !== "string" ||
-      !fullName.trim() ||
-      !email.trim() ||
-      !password
-    ) {
-      return res.status(400).json({ error: "Name, email, and password are required." });
-    }
-
-    const cleanEmail = email.trim().toLowerCase();
-    const hash = await bcrypt.hash(password, 10);
-
-    const starterData = {
-      profile: {
-        name: fullName.trim(),
-        email: cleanEmail,
-        phone: phone || "",
-        address: "",
-        mailingAddress: "",
-        memberSince: new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" }),
-        approxMonthly: 0,
-        dueDates: [],
-        sections: {
-          auto: { label: "Auto", icon: "fa-car", percent: 0, statusText: "Not started yet" },
-          home: { label: "Home", icon: "fa-house", percent: 0, statusText: "Not started yet" },
-          life: { label: "Life", icon: "fa-heart-pulse", percent: 0, statusText: "Not started yet" }
-        }
-      },
-      billing: null,
-      policies: null,
-      quotes: null,
-      policyKnowledge: null
-    };
-
-    const result = await pool.query(
-      `INSERT INTO users (full_name, email, password_hash, client_data, email_verified)
-       VALUES ($1, $2, $3, $4, FALSE) RETURNING id, full_name, email, role`,
-      [fullName.trim(), cleanEmail, hash, starterData]
-    );
-
-    const user = result.rows[0];
-    await issueOtpForUser(user.id, user.email, user.full_name, "signup");
-
-    res.json({
-      requiresVerification: true,
-      email: user.email,
-      message: "We sent a 6-digit confirmation code to your email."
-    });
-  } catch (err) {
-    if (err.code === "23505") return res.status(400).json({ error: "An account with that email already exists." });
-    console.error(err);
-    res.status(500).json({ error: err.message || "Sign up failed." });
-  }
+  });
 });
 
 app.post("/api/auth/login", async (req, res) => {
