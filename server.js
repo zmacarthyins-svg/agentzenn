@@ -140,7 +140,7 @@ app.post("/api/extract/:tab", upload.single("file"), async (req, res) => {
 
     // Send PDF text to Groq for structured JSON extraction
     const completion = await groq.chat.completions.create({
-      model: process.env.OPENAI_MODEL || "llama-3.3-70b-versatile",
+      model: process.env.OPENAI_MODEL || "openai/gpt-oss-120b",
       response_format: { type: "json_object" },
       temperature: 0,
       messages: [
