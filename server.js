@@ -7,6 +7,7 @@ const jwt = require("jsonwebtoken");
 const multer = require("multer");
 const pdfParse = require("pdf-parse");
 const { Pool } = require("pg");
+const OpenAI = require("openai");
 const {
   parseForemostDocument,
   mergeForemostIntoClient,
