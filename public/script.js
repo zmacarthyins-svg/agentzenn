@@ -52,6 +52,14 @@ function matchFirst(text, regex, group = 1) {
   return m && m[group] ? m[group].trim() : "";
 }
 
+function extractLabeledValue(text, labels, pattern) {
+  for (const label of labels) {
+    const value = matchFirst(text, new RegExp(`${label}\\s*[:#-]?\\s*(${pattern})`, "i"));
+    if (value) return value;
+  }
+  return "";
+}
+
 function createEmptyHomeSlot(index = 1) {
   return {
     id: "home-" + index + "-" + Date.now(),
@@ -186,7 +194,7 @@ function createEmptyLifeSlot(index = 1) {
 }
 
 // ─── 1. PARSE FOREMOSTSTAR BILLING PRINTOUT ─────────────────────────────────
-function parseForemostBilling(rawText) {
+function parseForemostBilling(rawText, sectionHint = "home") {
   const flat = rawText.replace(/\r/g, "\n");
   const oneLine = flat.replace(/\s+/g, " ");
 
@@ -215,7 +223,7 @@ function parseForemostBilling(rawText) {
 
   return {
     docType: "billing",
-    section: "home",
+    section: sectionHint,
     carrier: "Foremost Insurance Company",
     policyNumber,
     policyTerm,
@@ -377,7 +385,7 @@ function parseForemostHomeDoc(rawText) {
 
   const annualPremiumStr =
     matchFirst(oneLine, /Total 1 Year (?:Policy )?Premium:\s*\|?\s*\$?\s*([\d,]+\.\d{2})/i) ||
-    matchFirst(oneLine, /TOTAL ANNUAL POLICY PREMIUM\s*\$?\s*([\d,]+\.\d{2})/i);
+    matchFirst(oneLine, /TOTAL ANNUAL POLICY PREMIUM:?\s*\|?\s*\$?\s*([\d,]+\.\d{2})/i);
   const annualNum = cleanMoney(annualPremiumStr);
 
   const endorsementCodes = Object.keys(FOREMOST_ENDORSEMENTS).filter(code =>
@@ -416,11 +424,120 @@ function parseForemostHomeDoc(rawText) {
 }
 
 // ─── 3. MAIN DETECTOR ───────────────────────────────────────────────────────
+function parseGenericPolicyDocument(rawText, section) {
+  const oneLine = rawText.replace(/\r/g, "\n").replace(/\s+/g, " ").trim();
+  const policyNumber = extractLabeledValue(
+    oneLine,
+    ["POLICY(?:\\s+NUMBER)?", "POLICY\\s*(?:NO|#)", "QUOTE(?:\\s+NUMBER)?"],
+    "[A-Z0-9][A-Z0-9-]{4,}"
+  );
+  const carrier = extractLabeledValue(
+    oneLine,
+    ["CARRIER", "INSURANCE\\s+COMPANY", "COMPANY"],
+    "[A-Z][A-Z0-9&.,' -]{2,60}?(?=\\s+(?:POLICY(?:\\s+NUMBER)?|QUOTE(?:\\s+NUMBER)?|EFFECTIVE|INCEPTION|TERM|ADDRESS|PREMISES|STATE|GARAGING)\\b)"
+  ) || (/Foremost/i.test(oneLine) ? "Foremost Insurance Company" : "");
+  const term = extractLabeledValue(
+    oneLine,
+    ["POLICY\\s+TERM", "POLICY\\s+PERIOD", "TERM"],
+    "\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}\\s*(?:-|TO)\\s*\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}"
+  );
+  const effectiveDate = extractLabeledValue(
+    oneLine,
+    ["EFFECTIVE(?:\\s+DATE)?", "INCEPTION(?:\\s+DATE)?"],
+    "\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}"
+  );
+  const dueDate = extractLabeledValue(
+    oneLine,
+    ["DUE\\s+DATE", "NEXT\\s+(?:PAYMENT\\s+)?DUE(?:\\s+DATE)?", "PAYMENT\\s+DUE"],
+    "\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}"
+  );
+  const premium = extractLabeledValue(
+    oneLine,
+    ["TOTAL\\s+(?:ANNUAL\\s+)?(?:POLICY\\s+)?PREMIUM", "ANNUAL\\s+PREMIUM", "TOTAL\\s+PREMIUM"],
+    "\\$?[\\d,]+(?:\\.\\d{2})?"
+  );
+  const monthlyPremium = extractLabeledValue(
+    oneLine,
+    ["MONTHLY\\s+(?:PREMIUM|PAYMENT)", "INSTALLMENT\\s+(?:AMOUNT|PREMIUM)", "CURRENT\\s+AMOUNT\\s+DUE"],
+    "\\$?[\\d,]+(?:\\.\\d{2})?"
+  );
+
+  if (section === "auto") {
+    return {
+      docType: "declarations",
+      section,
+      carrier,
+      policyNumber,
+      term,
+      state: extractLabeledValue(oneLine, ["STATE", "GARAGING\\s+STATE"], "[A-Z]{2}") || "",
+      garagingZip: extractLabeledValue(oneLine, ["GARAGING\\s+ZIP(?:\\s+CODE)?", "ZIP(?:\\s+CODE)?"], "\\d{5}(?:-\\d{4})?") || "",
+      totalPremium: premium,
+      monthlyApprox: monthlyPremium,
+      dueDate
+    };
+  }
+
+  if (section === "life") {
+    return {
+      docType: "declarations",
+      section,
+      carrier,
+      policyNumber,
+      term,
+      effectiveDate,
+      deathBenefit: extractLabeledValue(
+        oneLine,
+        ["DEATH\\s+BENEFIT", "FACE\\s+(?:AMOUNT|VALUE)", "AMOUNT\\s+OF\\s+INSURANCE"],
+        "\\$?[\\d,]+(?:\\.\\d{2})?"
+      ),
+      monthlyApprox: monthlyPremium,
+      annualPremium: premium,
+      dueDate
+    };
+  }
+
+  return {
+    docType: "declarations",
+    section: "home",
+    carrier,
+    policyNumber,
+    policyTerm: term,
+    effectiveDate,
+    address: extractLabeledValue(
+      oneLine,
+      ["DWELLING\\s+ADDRESS", "PROPERTY\\s+ADDRESS", "RISK\\s+ADDRESS", "INSURED\\s+LOCATION", "PREMISES\\s+ADDRESS"],
+      "\\d+\\s+[A-Z0-9.' -]+?,\\s*[A-Z.' -]+?,\\s*[A-Z]{2}\\s*\\d{5}(?:-\\d{4})?"
+    ),
+    annualPremium: premium,
+    annualPremiumNum: cleanMoney(premium),
+    monthlyApprox: monthlyPremium,
+    monthlyNum: cleanMoney(monthlyPremium),
+    dueDate,
+    coverages: []
+  };
+}
+
 function parseForemostDocument(rawText, sectionHint = "home") {
   if (/ForemostSTAR Policy|Current Payment Information|Total Policy Cost/i.test(rawText)) {
-    return parseForemostBilling(rawText);
+    return parseForemostBilling(rawText, sectionHint);
   }
-  return parseForemostHomeDoc(rawText);
+
+  const parsed = sectionHint === "home"
+    ? parseForemostHomeDoc(rawText)
+    : parseGenericPolicyDocument(rawText, sectionHint);
+
+  if (
+    parsed.policyNumber ||
+    parsed.address ||
+    parsed.deathBenefit ||
+    parsed.totalPremium ||
+    parsed.annualPremiumNum ||
+    parsed.coverages?.length
+  ) {
+    return parsed;
+  }
+
+  return parseGenericPolicyDocument(rawText, sectionHint);
 }
 
 // ─── 4. RECALCULATE TOTALS, DUE DATES & AI CHAT KNOWLEDGE ───────────────────
@@ -643,6 +760,51 @@ function mergeForemostIntoClient(clientData, parsed, fileMeta = {}) {
       target.percent = 100;
       target.statusLabel = "Active policy on file";
     }
+  }
+
+  if (section === "auto") {
+    const target = cd.policies.auto || createEmptyAutoSlot();
+    if (parsed.carrier) target.carrier = parsed.carrier;
+    if (parsed.policyNumber) target.policyNumber = parsed.policyNumber;
+    if (parsed.state) target.state = parsed.state;
+    if (parsed.garagingZip) target.garagingZip = parsed.garagingZip;
+    if (parsed.term) target.term = parsed.term;
+    if (parsed.totalPremium) target.totalPremium = parsed.totalPremium;
+    if (parsed.monthlyApprox) {
+      target.monthlyApprox = parsed.monthlyApprox;
+      target.monthlyNum = cleanMoney(parsed.monthlyApprox);
+    }
+    if (parsed.dueDate) target.dueDate = parsed.dueDate;
+    target.percent = 100;
+    target.statusLabel = parsed.docType === "billing" ? "Active policy on file" : "Declaration page on file";
+    cd.policies.auto = target;
+  }
+
+  if (section === "life") {
+    const incomingBase = basePolicyNumber(parsed.policyNumber);
+    let target = cd.policies.lifes.find(l => incomingBase && basePolicyNumber(l.policyNumber) === incomingBase);
+    if (!target) {
+      target = createEmptyLifeSlot(cd.policies.lifes.length + 1);
+      cd.policies.lifes.push(target);
+    }
+
+    if (parsed.carrier) target.carrier = parsed.carrier;
+    if (parsed.policyNumber) target.policyNumber = parsed.policyNumber;
+    if (parsed.policyType) target.policyType = parsed.policyType;
+    if (parsed.term) target.termLength = parsed.term;
+    if (parsed.effectiveDate) target.issueDate = parsed.effectiveDate;
+    if (parsed.deathBenefit) target.deathBenefit = parsed.deathBenefit;
+    if (parsed.monthlyApprox) {
+      target.monthlyApprox = parsed.monthlyApprox;
+      target.monthlyNum = cleanMoney(parsed.monthlyApprox);
+    }
+    if (parsed.annualPremium) {
+      target.annualPremium = parsed.annualPremium;
+      target.annualPremiumNum = cleanMoney(parsed.annualPremium);
+    }
+    if (parsed.dueDate) target.dueDate = parsed.dueDate;
+    target.percent = 100;
+    target.statusLabel = "Declaration page on file";
   }
 
   return recalculateClientTotals(cd);
