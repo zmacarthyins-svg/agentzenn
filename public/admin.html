@@ -1546,13 +1546,19 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || "Upload failed.");
 
-        const updated = ensureClientStructure({
-          id: c.id,
-          full_name: c.profile.name,
-          email: c.profile.email,
-          client_data: data.client_data
+        const refreshRes = await fetch("/api/admin/clients", {
+          headers: { Authorization: `Bearer ${getToken()}` }
         });
-        const idx = clients.findIndex(x => x.id === c.id);
+        const refreshedClients = await refreshRes.json().catch(() => []);
+        if (!refreshRes.ok) {
+          throw new Error(refreshedClients.error || "The file was uploaded but the client list could not be refreshed.");
+        }
+
+        const refreshed = refreshedClients.find(client => String(client.id) === String(c.id));
+        if (!refreshed) throw new Error("The uploaded file was saved, but the client account could not be reloaded.");
+
+        const updated = ensureClientStructure(refreshed);
+        const idx = clients.findIndex(x => String(x.id) === String(c.id));
         if (idx > -1) clients[idx] = updated;
 
         syncActiveToConsumer();
