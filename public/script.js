@@ -1,5 +1,5 @@
 // ==========================================
-// 1. APP STATE (Holds current client data)
+// 1. APP STATE
 // ==========================================
 const state = {
   homeProperties: [createEmptyHome("Primary")],
@@ -42,7 +42,7 @@ function createEmptyLife(label) {
 }
 
 // ==========================================
-// 2. INITIALIZE ON PAGE LOAD
+// 2. INIT
 // ==========================================
 document.addEventListener("DOMContentLoaded", () => {
   renderHomeSwitcher();
@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ==========================================
-// 3. TOP BAR & TAB SWITCHING
+// 3. TABS & DASHBOARD
 // ==========================================
 function switchTab(tabName, btn) {
   document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
@@ -71,19 +71,19 @@ function openCustomerDashboard() {
 }
 
 // ==========================================
-// 4. REAL GPT UPLOAD & DOUBLE-CHECK DELETE
+// 4. UPLOAD & EXTRACT
 // ==========================================
 async function uploadAndExtract(tabName) {
   const fileInput = document.getElementById(`file-${tabName}`);
   const statusEl = document.getElementById(`status-${tabName}`);
 
   if (!fileInput.files[0]) {
-    alert(`Please choose a ${tabName.toUpperCase()} PDF file first.`);
+    alert(`Choose a ${tabName.toUpperCase()} PDF file first.`);
     return;
   }
 
   const file = fileInput.files[0];
-  statusEl.textContent = `Extracting ${file.name} with GPT...`;
+  statusEl.textContent = `Extracting ${file.name}...`;
 
   const formData = new FormData();
   formData.append("file", file);
@@ -93,19 +93,25 @@ async function uploadAndExtract(tabName) {
       method: "POST",
       body: formData
     });
+
     const result = await res.json();
     if (!res.ok) throw new Error(result.error || "Extraction failed.");
 
-    // Save file name to list
+    // Unwrap if Groq wrapped the response in { data: ... } or { home/auto/life: ... }
+    let payload = result.data ?? result;
+    const wrapped = pick(payload, tabName);
+    if (wrapped && typeof wrapped === "object" && !Array.isArray(wrapped)) {
+      payload = wrapped;
+    }
+
     state[`${tabName}Files`].push(file.name);
     renderFileList(tabName);
 
-    // Push JSON into the right tab
-    if (tabName === "home") populateHomeTab(result.data);
-    if (tabName === "auto") populateAutoTab(result.data);
-    if (tabName === "life") populateLifeTab(result.data);
+    if (tabName === "home") populateHomeTab(payload);
+    if (tabName === "auto") populateAutoTab(payload);
+    if (tabName === "life") populateLifeTab(payload);
 
-    statusEl.textContent = `Done! Extracted data from ${file.name}.`;
+    statusEl.textContent = `Extracted ${file.name}.`;
     fileInput.value = "";
   } catch (err) {
     console.error(err);
@@ -140,7 +146,6 @@ function deleteUploadedFile(tabName, index) {
   renderFileList(tabName);
   document.getElementById(`status-${tabName}`).textContent = "";
 
-  // Wipe fields in that tab
   const panel = document.getElementById(`tab-${tabName}`);
   panel.querySelectorAll("input, select, textarea").forEach(el => {
     if (el.type === "file") return;
@@ -166,7 +171,7 @@ function deleteUploadedFile(tabName, index) {
 }
 
 // ==========================================
-// 5. HOME TAB (Property Switcher + Mobile Home + 5 Groups)
+// 5. HOME TAB
 // ==========================================
 function renderHomeSwitcher() {
   const container = document.getElementById("home-property-switcher");
@@ -202,58 +207,59 @@ function toggleMobileHomeSection() {
 }
 
 function populateHomeTab(data) {
+  if (!data || typeof data !== "object") return;
   state.homeProperties[state.activeHomeIndex].data = data;
 
-  // 1. Policy & Property Info
-  const info = data.policyInfo || {};
+  const info = pick(data, "policyInfo") || data;
   setFields("home-", info, [
     "carrier", "policyNumber", "form", "packageTier", "inceptionDate", "effectiveDate",
     "termDate", "dwellingUse", "propertyType", "address", "ratingState", "county",
     "territory", "fireProtectionClass", "annualPremium", "taxesFees", "totalDiscounts"
   ]);
 
-  // Mobile Home sub-fields
-  const mh = info.mobileHome || {};
+  const mh = pick(info, "mobileHome") || pick(data, "mobileHome") || {};
   setFields("home-mh-", mh, [
     "manufacturer", "modelNumber", "serialVin", "hudTag", "widthSize", "yearManufactured", "tieDownSkirting"
   ]);
   toggleMobileHomeSection();
 
-  // 2. Core Coverages (Limit | Deductible | Premium)
-  const core = data.coreCoverages || {};
+  const core = pick(data, "coreCoverages") || data;
   const coreKeys = [
     "dwelling", "extendedReplacementCost", "otherStructures", "personalProperty",
     "replacementCostPP", "ppComprehensive", "scheduledPP", "aleLossOfRents",
     "liability", "medicalPayments", "personalInjuryLiability"
   ];
   coreKeys.forEach(k => {
-    const row = core[k] || {};
-    setVal(`home-cov-${k}-limit`, row.limit);
-    setVal(`home-cov-${k}-deductible`, row.deductible);
-    setVal(`home-cov-${k}-premium`, row.premium);
+    const row = pick(core, k) || {};
+    if (typeof row === "object") {
+      setVal(`home-cov-${k}-limit`, pick(row, "limit"));
+      setVal(`home-cov-${k}-deductible`, pick(row, "deductible"));
+      setVal(`home-cov-${k}-premium`, pick(row, "premium"));
+    } else {
+      setVal(`home-cov-${k}-limit`, row);
+    }
   });
 
-  // 3. Specialty & Endorsements
-  setFields("home-spec-", data.specialty || {}, [
+  const spec = pick(data, "specialty") || data;
+  setFields("home-spec-", spec, [
     "waterBackup", "serviceLine", "equipmentBreakdown", "roofMatching", "marring",
     "earthquakeMasonry", "lossAssessment", "businessPP", "permittedIncidentalBusiness",
     "watercraft", "vehiclesConveyances", "theftConstructionMaterial", "homeSharing",
     "unrelatedNamedInsured", "additionalResidences", "onPremisesStructuresRented"
   ]);
 
-  // 4. Exclusions
-  setFields("home-excl-", data.exclusions || {}, ["specificStructure", "trampolineLiability", "animalLiability"]);
+  const excl = pick(data, "exclusions") || data;
+  setFields("home-excl-", excl, ["specificStructure", "trampolineLiability", "animalLiability"]);
 
-  // 5. Discounts (Checkboxes)
-  const disc = data.discounts || {};
+  const disc = pick(data, "discounts") || data;
   [
     "burglarAlarm", "centralFireAlarm", "smokeDetector", "deadbolt", "smartHome",
     "earlyShopping", "insuredFullPay", "insuredAge", "claimsFree", "platinumPackage"
-  ].forEach(k => setCheck(`home-disc-${k}`, disc[k]));
+  ].forEach(k => setCheck(`home-disc-${k}`, pick(disc, k)));
 }
 
 // ==========================================
-// 6. AUTO TAB (Multi-Vehicle, Multi-Driver, Violations, Prior)
+// 6. AUTO TAB
 // ==========================================
 const VIOLATION_TYPES = [
   "Speeding", "Accident / Collision", "Running Red Light / Stop Sign", "Failure to Yield",
@@ -396,33 +402,64 @@ function togglePriorCarrierOther() {
 }
 
 function populateAutoTab(data) {
-  setFields("auto-pb-", data.policyBilling || {}, [
+  if (!data || typeof data !== "object") return;
+
+  const pb = pick(data, "policyBilling") || data;
+  setFields("auto-pb-", pb, [
     "carrier", "policyNumber", "state", "garagingZip", "policyTerm",
     "payPlan", "totalPremium", "downPayment", "installments", "totalDiscounts"
   ]);
 
-  if (Array.isArray(data.vehicles) && data.vehicles.length) {
-    state.autoVehicles = data.vehicles.map(v => ({ ...createEmptyVehicle(), ...v, coverages: { ...createEmptyVehicle().coverages, ...(v.coverages || {}) } }));
+  const vehicles = pick(data, "vehicles");
+  if (Array.isArray(vehicles) && vehicles.length) {
+    state.autoVehicles = vehicles.map(v => {
+      const base = createEmptyVehicle();
+      const rawCov = pick(v, "coverages") || {};
+      const mappedCov = {};
+      Object.keys(base.coverages).forEach(k => {
+        const c = pick(rawCov, k) || {};
+        mappedCov[k] = typeof c === "object"
+          ? { limit: pick(c, "limit") ?? "", premium: pick(c, "premium") ?? "" }
+          : { limit: c, premium: "" };
+      });
+      return {
+        year: pick(v, "year") ?? "",
+        make: pick(v, "make") ?? "",
+        model: pick(v, "model") ?? "",
+        vin: pick(v, "vin") ?? "",
+        rideshare: pick(v, "rideshare") || "No",
+        vehiclePremiumTotal: pick(v, "vehiclePremiumTotal") ?? "",
+        coverages: mappedCov
+      };
+    });
   }
   renderAutoVehicles();
 
-  if (Array.isArray(data.drivers) && data.drivers.length) {
-    state.autoDrivers = data.drivers.map(d => ({ ...createEmptyDriver(), ...d, violations: d.violations || [] }));
+  const drivers = pick(data, "drivers");
+  if (Array.isArray(drivers) && drivers.length) {
+    state.autoDrivers = drivers.map(d => ({
+      name: pick(d, "name") ?? "",
+      dob: pick(d, "dob") ?? "",
+      genderMarital: pick(d, "genderMarital") ?? "",
+      licenseNumber: pick(d, "licenseNumber") ?? "",
+      violations: Array.isArray(pick(d, "violations")) ? pick(d, "violations") : []
+    }));
   }
   renderAutoDrivers();
 
-  setFields("auto-prior-", data.priorInsurance || {}, [
+  const prior = pick(data, "priorInsurance") || data;
+  setFields("auto-prior-", prior, [
     "proofOfPrior", "expirationDate", "previousLimits", "priorCarrier", "priorCarrierOther"
   ]);
   togglePriorCarrierOther();
 
-  const disc = data.discounts || {};
+  const disc = pick(data, "discounts") || data;
   ["homeowner", "matureSenior", "goodStudent", "antiLockBrakes", "antiTheftDevice", "airBag", "antiTheftRecovery"]
-    .forEach(k => setCheck(`auto-disc-${k}`, disc[k]));
+    .forEach(k => setCheck(`auto-disc-${k}`, pick(disc, k)));
 }
 
 // ==========================================
-// 7. LIFE TAB (Multi-Policy + Dynamic Term / IUL / Whole)
+// 7. LIFE TAB
 // ==========================================
 function renderLifeSwitcher() {
   const container = document.getElementById("life-policy-switcher");
@@ -458,41 +495,55 @@ function toggleLifeTypeSections() {
 }
 
 function populateLifeTab(data) {
+  if (!data || typeof data !== "object") return;
   state.lifePolicies[state.activeLifeIndex].data = data;
 
-  setFields("life-core-", data.core || {}, [
+  const core = pick(data, "core") || data;
+  setFields("life-core-", core, [
     "policyType", "carrier", "policyNumber", "issueAge", "rateClass",
     "deathBenefit", "premiumOutlay", "dueDate", "beneficiaries", "livingBenefitRiders"
   ]);
   toggleLifeTypeSections();
 
-  setFields("life-term-", data.term || {}, [
+  setFields("life-term-", pick(data, "term") || data, [
     "termLength", "guaranteedLevelPremium", "postTermRenewalRate", "convertible", "conversionDeadline"
   ]);
-  setFields("life-iul-", data.universal || {}, [
+  setFields("life-iul-", pick(data, "universal") || data, [
     "currentPolicyValue", "cashSurrenderValue", "availableLoanAmount", "interestIrr", "floorCap", "netPremiumOutlay"
   ]);
-  setFields("life-whole-", data.whole || {}, [
+  setFields("life-whole-", pick(data, "whole") || data, [
     "cashValue", "cashSurrenderValue", "availableLoanAmount", "currentAnnualDividend",
     "dividendOption", "cumulativePremiumOutlay", "paidUpStatus"
   ]);
 }
 
 // ==========================================
-// 8. SMALL HELPERS
+// 8. SMART KEY MATCHER & DOM HELPERS
 // ==========================================
+function pick(obj, key) {
+  if (!obj || typeof obj !== "object") return undefined;
+  if (key in obj) return obj[key];
+  const target = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+  for (const k of Object.keys(obj)) {
+    if (k.toLowerCase().replace(/[^a-z0-9]/g, "") === target) {
+      return obj[k];
+    }
+  }
+  return undefined;
+}
+
 function setVal(id, value) {
   const el = document.getElementById(id);
-  if (el) el.value = value ?? "";
+  if (el && value !== undefined && value !== null) el.value = value;
 }
 
 function setCheck(id, value) {
   const el = document.getElementById(id);
-  if (el) el.checked = Boolean(value);
+  if (el && value !== undefined) el.checked = Boolean(value);
 }
 
 function setFields(prefix, obj, keys) {
-  keys.forEach(k => setVal(`${prefix}${k}`, obj[k]));
+  keys.forEach(k => setVal(`${prefix}${k}`, pick(obj, k)));
 }
 
 function esc(str) {
