@@ -12,7 +12,11 @@ const state = {
 
   lifePolicies: [createEmptyLife("Policy 1")],
   activeLifeIndex: 0,
-  lifeFiles: []
+  lifeFiles: [],
+
+  billingPolicies: [createEmptyBilling("Billing 1")],
+  activeBillingIndex: 0,
+  billingFiles: []
 };
 
 function createEmptyHome(label) {
@@ -41,6 +45,10 @@ function createEmptyLife(label) {
   return { label, data: {} };
 }
 
+function createEmptyBilling(label) {
+  return { label, data: {} };
+}
+
 // ==========================================
 // 2. INIT
 // ==========================================
@@ -49,6 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderAutoVehicles();
   renderAutoDrivers();
   renderLifeSwitcher();
+  renderBillingSwitcher();
   toggleMobileHomeSection();
   toggleLifeTypeSections();
   togglePriorCarrierOther();
@@ -110,6 +119,7 @@ async function uploadAndExtract(tabName) {
     if (tabName === "home") populateHomeTab(payload);
     if (tabName === "auto") populateAutoTab(payload);
     if (tabName === "life") populateLifeTab(payload);
+    if (tabName === "billing") populateBillingTab(payload);
 
     statusEl.textContent = `Extracted ${file.name}.`;
     fileInput.value = "";
@@ -141,6 +151,7 @@ function renderFileList(tabName) {
 function deleteUploadedFile(tabName, index) {
   if (!confirm(`Delete this ${tabName.toUpperCase()} file and wipe its extracted data?`)) return;
   if (!confirm(`Are you 100% sure? All ${tabName.toUpperCase()} fields on this tab will be cleared.`)) return;
+  
 
   state[`${tabName}Files`].splice(index, 1);
   renderFileList(tabName);
@@ -167,6 +178,9 @@ function deleteUploadedFile(tabName, index) {
   if (tabName === "life") {
     state.lifePolicies[state.activeLifeIndex].data = {};
     toggleLifeTypeSections();
+  }
+  if (tabName === "billing") {
+    state.billingPolicies[state.activeBillingIndex].data = {};
   }
 }
 
@@ -516,7 +530,63 @@ function populateLifeTab(data) {
     "dividendOption", "cumulativePremiumOutlay", "paidUpStatus"
   ]);
 }
+// ==========================================
+// 7B. BILLING TAB
+// ==========================================
+function renderBillingSwitcher() {
+  const container = document.getElementById("billing-policy-switcher");
+  if (!container) return;
 
+  container.innerHTML = state.billingPolicies
+    .map((pol, i) => `
+      <button type="button" class="sub-tab ${i === state.activeBillingIndex ? "active" : ""}" onclick="switchBillingPolicy(${i})">
+        ${pol.label}
+      </button>
+    `)
+    .join("") + `<button type="button" class="btn-add" onclick="addBillingPolicy()">+ Add Billing Policy</button>`;
+}
+
+function switchBillingPolicy(index) {
+  state.activeBillingIndex = index;
+  renderBillingSwitcher();
+  populateBillingTab(state.billingPolicies[index].data || {});
+}
+
+function addBillingPolicy() {
+  const name = prompt("Billing policy label (e.g., Home Billing, Auto Billing):", `Billing ${state.billingPolicies.length + 1}`);
+  if (!name) return;
+  state.billingPolicies.push(createEmptyBilling(name));
+  switchBillingPolicy(state.billingPolicies.length - 1);
+}
+
+function populateBillingTab(data) {
+  if (!data || typeof data !== "object") return;
+  state.billingPolicies[state.activeBillingIndex].data = data;
+
+  const acc = pick(data, "account") || data;
+  setFields("billing-acc-", acc, [
+    "carrier", "policyNumber", "policyType", "status",
+    "policyTerm", "origInceptionDate", "namedInsured", "address"
+  ]);
+
+  const cur = pick(data, "currentPayment") || data;
+  setFields("billing-cur-", cur, [
+    "currentAmountDue", "currentDueDate", "billingStatus", "payPlan",
+    "autoPay", "autoPayMethod", "escrowBilled", "paperlessBilling"
+  ]);
+
+  const bal = pick(data, "balances") || data;
+  setFields("billing-bal-", bal, [
+    "totalPolicyPremium", "taxesSurcharges", "serviceFees", "totalPolicyCost",
+    "totalPaidToDate", "outstandingBalance", "lastPaymentReceived", "lastPaymentDate"
+  ]);
+
+  const sch = pick(data, "scheduleAlerts") || data;
+  setFields("billing-sch-", sch, [
+    "nextPaymentAmount", "nextPaymentDate", "pendingPayments",
+    "scheduledFutureActivity", "processDate"
+  ]);
+}
 // ==========================================
 // 8. SMART KEY MATCHER & DOM HELPERS
 // ==========================================

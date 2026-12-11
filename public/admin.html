@@ -92,7 +92,8 @@
     <button type="button" onclick="switchTab('home', this)">Home</button>
     <button type="button" onclick="switchTab('life', this)">Life</button>
     <button type="button" onclick="switchTab('quotes', this)">Quotes (3-Tier Display)</button>
-  </div>
+    <button type="button" onclick="switchTab('billing', this)">Billing</button>
+    </div>
 
   <!-- ==================== AUTO TAB ==================== -->
   <div id="tab-auto" class="tab-panel active">
@@ -370,6 +371,73 @@
     </div>
   </div>
 
+  <!-- ==================== BILLING TAB ==================== -->
+  <div id="tab-billing" class="tab-panel">
+    <div class="upload-bar">
+      <div class="upload-row">
+        <input type="file" id="file-billing" accept=".pdf" />
+        <button type="button" class="btn-primary" onclick="uploadAndExtract('billing')">Upload Billing File</button>
+        <span id="status-billing" class="muted"></span>
+      </div>
+      <div id="filelist-billing" class="file-list"><span class="muted">No files uploaded yet.</span></div>
+    </div>
+
+    <div id="billing-policy-switcher" class="switcher-bar"></div>
+
+    <div class="section-box">
+      <h3>1. Policy &amp; Account Status</h3>
+      <div class="grid-4">
+        <div class="field"><label>Carrier</label><input type="text" id="billing-acc-carrier" /></div>
+        <div class="field"><label>Policy Number</label><input type="text" id="billing-acc-policyNumber" /></div>
+        <div class="field"><label>Policy Type</label><input type="text" id="billing-acc-policyType" /></div>
+        <div class="field"><label>Policy Status</label><input type="text" id="billing-acc-status" /></div>
+        <div class="field"><label>Policy Term</label><input type="text" id="billing-acc-policyTerm" /></div>
+        <div class="field"><label>Orig Inception Date</label><input type="text" id="billing-acc-origInceptionDate" /></div>
+        <div class="field"><label>Named Insured</label><input type="text" id="billing-acc-namedInsured" /></div>
+        <div class="field"><label>Property / Mailing Address</label><input type="text" id="billing-acc-address" /></div>
+      </div>
+    </div>
+
+    <div class="section-box">
+      <h3>2. Current Payment &amp; AutoPay</h3>
+      <div class="grid-4">
+        <div class="field"><label>Current Amount Due</label><input type="text" id="billing-cur-currentAmountDue" /></div>
+        <div class="field"><label>Current Due Date</label><input type="text" id="billing-cur-currentDueDate" /></div>
+        <div class="field"><label>Billing Status</label><input type="text" id="billing-cur-billingStatus" /></div>
+        <div class="field"><label>Pay Plan</label><input type="text" id="billing-cur-payPlan" /></div>
+        <div class="field"><label>AutoPay</label><input type="text" id="billing-cur-autoPay" /></div>
+        <div class="field"><label>AutoPay Method</label><input type="text" id="billing-cur-autoPayMethod" /></div>
+        <div class="field"><label>Escrow Billed</label><input type="text" id="billing-cur-escrowBilled" /></div>
+        <div class="field"><label>Paperless Billing</label><input type="text" id="billing-cur-paperlessBilling" /></div>
+      </div>
+    </div>
+
+    <div class="section-box">
+      <h3>3. Totals &amp; Balances</h3>
+      <div class="grid-4">
+        <div class="field"><label>Total Policy Premium</label><input type="text" id="billing-bal-totalPolicyPremium" /></div>
+        <div class="field"><label>Taxes / Surcharges</label><input type="text" id="billing-bal-taxesSurcharges" /></div>
+        <div class="field"><label>Service Fees</label><input type="text" id="billing-bal-serviceFees" /></div>
+        <div class="field"><label>Total Policy Cost</label><input type="text" id="billing-bal-totalPolicyCost" /></div>
+        <div class="field"><label>Total Paid to Date</label><input type="text" id="billing-bal-totalPaidToDate" /></div>
+        <div class="field"><label>Outstanding Balance</label><input type="text" id="billing-bal-outstandingBalance" /></div>
+        <div class="field"><label>Last Payment Received</label><input type="text" id="billing-bal-lastPaymentReceived" /></div>
+        <div class="field"><label>Last Payment Date</label><input type="text" id="billing-bal-lastPaymentDate" /></div>
+      </div>
+    </div>
+
+    <div class="section-box">
+      <h3>4. Pending Payments &amp; Scheduled Alerts</h3>
+      <div class="grid-4">
+        <div class="field"><label>Next Payment Due Amount</label><input type="text" id="billing-sch-nextPaymentAmount" /></div>
+        <div class="field"><label>Next Payment Due Date</label><input type="text" id="billing-sch-nextPaymentDate" /></div>
+        <div class="field"><label>Pending Payments</label><input type="text" id="billing-sch-pendingPayments" /></div>
+        <div class="field"><label>Scheduled Future Activity</label><input type="text" id="billing-sch-scheduledFutureActivity" /></div>
+        <div class="field"><label>Alert Process Date</label><input type="text" id="billing-sch-processDate" /></div>
+      </div>
+    </div>
+  </div>
+  
   <!-- ==================== QUOTES TAB ==================== -->
   <div id="tab-quotes" class="tab-panel">
     <div class="section-box">

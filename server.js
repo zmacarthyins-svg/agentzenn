@@ -126,7 +126,26 @@ const tabSchemas = {
     }
   }`
 };
-
+billing: `Return ONLY a valid JSON object with this exact structure (use "" for missing text):
+  {
+    "account": {
+      "carrier": "", "policyNumber": "", "policyType": "", "status": "",
+      "policyTerm": "", "origInceptionDate": "", "namedInsured": "", "address": ""
+    },
+    "currentPayment": {
+      "currentAmountDue": "", "currentDueDate": "", "billingStatus": "",
+      "payPlan": "", "autoPay": "", "autoPayMethod": "", "escrowBilled": "", "paperlessBilling": ""
+    },
+    "balances": {
+      "totalPolicyPremium": "", "taxesSurcharges": "", "serviceFees": "",
+      "totalPolicyCost": "", "totalPaidToDate": "", "outstandingBalance": "",
+      "lastPaymentReceived": "", "lastPaymentDate": ""
+    },
+    "scheduleAlerts": {
+      "nextPaymentAmount": "", "nextPaymentDate": "",
+      "pendingPayments": "", "scheduledFutureActivity": "", "processDate": ""
+    }
+  }`
 // ==========================================
 // PDF EXTRACTION ROUTE -> USES GEMINI
 // ==========================================
