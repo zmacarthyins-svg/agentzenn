@@ -290,36 +290,109 @@ function requireAdmin(req, res, next) {
   });
 }
 
-app.post("/api/admin/login", async (req, res) => {
-  try {
-    const username = typeof req.body.username === "string" ? req.body.username.trim().toLowerCase() : "";
-    const password = typeof req.body.password === "string" ? req.body.password : "";
-    if (!username || !password) {
-      return res.status(400).json({ error: "Username and password are required." });
-    }
+function condensePolicyText(rawText, maxChars = 12000) {
+  // Drop trailing Privacy Policy section
+  const privacyIdx = rawText.search(/Privacy Policy/i);
+  const cleaned = (privacyIdx > 2000 ? rawText.slice(0, privacyIdx) : rawText).replace(/\r/g, "\n");
 
-    const result = await pool.query(
-      "SELECT username, password_hash FROM admin_credentials WHERE id = 1"
-    );
-    const credentials = result.rows[0];
-    if (!credentials || credentials.username !== username ||
-        !(await bcrypt.compare(password, credentials.password_hash))) {
-      return res.status(401).json({ error: "Invalid username or password." });
-    }
-
-    const token = jwt.sign(
-      { admin: true, username: credentials.username },
-      JWT_SECRET,
-      { expiresIn: "8h" }
-    );
-    res.json({
-      token,
-      user: { username: credentials.username, role: "admin" }
-    });
-  } catch (err) {
-    console.error("Admin login error:", err);
-    res.status(500).json({ error: "Unable to sign in." });
+  if (cleaned.length <= maxChars) {
+    return cleaned.replace(/\s+/g, " ").trim();
   }
+
+  // Split into ~1,200-char chunks and keep only chunks with real policy/billing data
+  const chunks = [];
+  for (let i = 0; i < cleaned.length; i += 1200) {
+    chunks.push(cleaned.slice(i, i + 1200));
+  }
+
+  const keywords = [
+    /declarations/i, /policy number/i, /policy period/i,
+    /payment/i, /due date/i, /installment/i, /amount due/i, /eft/i,
+    /annual premium/i, /dwelling/i, /personal property/i, /liability/i,
+    /deductible/i, /endorsement/i, /discount/i, /water backup/i,
+    /vacant/i, /roof/i, /vehicle/i, /vin/i, /death benefit/i, /cash value/i
+  ];
+
+  const scored = chunks.map((text, index) => {
+    // Skip county wind/hail percentage tables
+    if (/abbeville.*aiken/i.test(text.replace(/\s+/g, " "))) {
+      return { index, text, score: -1 };
+    }
+    const score = keywords.reduce((sum, rx) => sum + (rx.test(text) ? 1 : 0), 0);
+    return { index, text, score };
+  });
+
+  // Pick highest-scoring chunks up to maxChars, then restore original page order
+  const selected = [];
+  let totalLen = 0;
+  for (const item of [...scored].sort((a, b) => b.score - a.score)) {
+    if (item.score <= 0) continue;
+    if (totalLen + item.text.length > maxChars) continue;
+    selected.push(item);
+    totalLen += item.text.length;
+  }
+
+  selected.sort((a, b) => a.index - b.index);
+  const result = selected.map(s => s.text.replace(/\s+/g, " ").trim()).join("\n\n");
+  return result || cleaned.replace(/\s+/g, " ").trim().slice(0, maxChars);
+}
+
+app.post("/api/admin/extract-policies", requireAdmin, (req, res) => {
+  documentUpload.single("document")(req, res, async uploadError => {
+    if (uploadError) {
+      const status = uploadError.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+      return res.status(status).json({ error: uploadError.message });
+    }
+    if (!req.file) return res.status(400).json({ error: "Choose a PDF, JSON, TXT, or CSV file." });
+
+    try {
+      let documentText;
+      if (req.file.mimetype === "application/pdf") {
+        const parsed = await pdfParse(req.file.buffer);
+        documentText = parsed.text;
+      } else {
+        documentText = req.file.buffer.toString("utf8");
+      }
+
+      documentText = condensePolicyText(documentText, 12000);
+
+      if (!documentText) {
+        return res.status(422).json({ error: "The uploaded file does not contain readable text." });
+      }
+
+      const completion = await openai.chat.completions.create({
+        model: OPENAI_MODEL,
+        response_format: { type: "json_object" },
+        temperature: 0,
+        messages: [
+          {
+            role: "system",
+            content: `Extract insurance policy declarations, complete billing/payment breakdowns (annual premium, initial deposit/first payment, regular installments, service fees, payment method/EFT, and every scheduled future due date and amount), and a concise plain-English policySummary from the uploaded document. Return only valid JSON matching this schema: ${JSON.stringify(POLICY_EXTRACTION_SCHEMA)}. Use empty strings and empty arrays when a value is absent. Never infer or invent values. Preserve displayed currency, percentages, limits, and dates as strings.`
+          },
+          {
+            role: "user",
+            content: documentText
+          }
+        ]
+      });
+
+      const content = completion.choices?.[0]?.message?.content;
+      if (!content) return res.status(502).json({ error: "The extraction model returned no data." });
+
+      let parsed;
+      try {
+        parsed = JSON.parse(content);
+      } catch {
+        return res.status(502).json({ error: "The extraction model returned invalid JSON." });
+      }
+
+      res.json(normalizeExtractedPolicies(parsed));
+    } catch (err) {
+      console.error("Policy extraction error:", err);
+      const detail = err?.error?.message || err?.message || "Unable to extract policy data from this file.";
+      res.status(500).json({ error: `Extraction failed: ${detail}` });
+    }
+  });
 });
 
 app.get("/api/admin/session", requireAdmin, async (req, res) => {
