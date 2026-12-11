@@ -2,113 +2,402 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Admin Mock Test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentZenn Admin</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 700px; margin: 30px auto; padding: 0 15px; }
-    .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
-    .tabs button { padding: 10px 18px; cursor: pointer; }
-    .tabs button.active { background: #222; color: #fff; }
-    .tab-panel { display: none; border: 1px solid #ccc; padding: 20px; border-radius: 6px; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f3f5f8; color: #1f2937; margin: 0; padding: 18px; }
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: #111827; color: #fff; padding: 14px 18px; border-radius: 8px; margin-bottom: 14px; }
+    .top-bar h1 { margin: 0; font-size: 20px; }
+    .client-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .client-controls select { padding: 7px 10px; border-radius: 5px; border: none; }
+
+    .section-box { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+    .section-box h3 { margin: 0 0 12px; font-size: 15px; border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; color: #111827; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tabs button { padding: 10px 18px; border: 1px solid #d1d5db; background: #fff; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .tabs button.active { background: #111827; color: #fff; border-color: #111827; }
+
+    .tab-panel { display: none; }
     .tab-panel.active { display: block; }
-    .upload-box { background: #f4f4f4; padding: 12px; margin-bottom: 18px; border-radius: 4px; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 3px; }
-    .field input[type="text"], .field select { width: 100%; padding: 7px; box-sizing: border-box; }
-    .file-list { margin-top: 10px; font-size: 14px; }
-    .delete-btn { background: #c0392b; color: #fff; border: none; padding: 4px 10px; margin-left: 10px; cursor: pointer; }
+
+    .upload-bar { background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 6px; padding: 12px; margin-bottom: 14px; }
+    .upload-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .file-list { margin-top: 8px; font-size: 13px; }
+    .file-row { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 6px 10px; border-radius: 4px; margin-top: 5px; border: 1px solid #e5e7eb; }
+    .muted { color: #6b7280; }
+
+    .switcher-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .sub-tab { padding: 6px 14px; border: 1px solid #9ca3af; background: #fff; border-radius: 5px; cursor: pointer; }
+    .sub-tab.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+    .btn-primary { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+    .btn-add { background: #059669; color: #fff; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 13px; }
+    .btn-danger { background: #dc2626; color: #fff; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+
+    .field { display: flex; flex-direction: column; margin-bottom: 6px; }
+    .field label { font-size: 12px; font-weight: bold; margin-bottom: 3px; color: #374151; }
+    .field input[type="text"], .field input[type="email"], .field select, .field textarea { width: 100%; padding: 7px 8px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 13px; }
+
+    .checks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+    .checks-grid label { font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    .cov-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    .cov-table th, .cov-table td { border: 1px solid #e5e7eb; padding: 6px; text-align: left; }
+    .cov-table th { background: #f9fafb; }
+    .cov-table input { width: 100%; padding: 5px; border: 1px solid #d1d5db; border-radius: 4px; }
+
+    .card-block { border: 1px solid #d1d5db; border-radius: 6px; padding: 12px; margin-bottom: 12px; background: #fafafa; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .violations-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d1d5db; }
+    .violation-row { background: #fff; padding: 8px; border: 1px solid #e5e7eb; border-radius: 5px; margin-top: 6px; }
+    .mobile-box { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 6px; padding: 12px; margin-top: 10px; }
   </style>
 </head>
 <body>
+<div class="container">
 
-  <h2>Admin Page (Simple Mock)</h2>
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <h1>AgentZenn Admin</h1>
+    <div class="client-controls">
+      <select id="client-switcher">
+        <option value="client-1">Client: Sample Client</option>
+      </select>
+      <button type="button" class="btn-primary" onclick="openCustomerDashboard()">Dashboard</button>
+    </div>
+  </div>
 
+  <!-- CLIENT BASIC INFO & BILLING -->
+  <div class="section-box">
+    <h3>Client Basic Info &amp; Billing</h3>
+    <div class="grid-4">
+      <div class="field"><label>Client Name</label><input type="text" id="client-name" /></div>
+      <div class="field"><label>Email</label><input type="email" id="client-email" /></div>
+      <div class="field"><label>Phone</label><input type="text" id="client-phone" /></div>
+      <div class="field"><label>Billing Status</label><input type="text" id="client-billingStatus" /></div>
+    </div>
+  </div>
+
+  <!-- 4 MAIN TABS -->
   <div class="tabs">
-    <button class="active" onclick="switchTab('home', this)">Home</button>
-    <button onclick="switchTab('auto', this)">Auto</button>
-    <button onclick="switchTab('life', this)">Life</button>
+    <button type="button" class="active" onclick="switchTab('auto', this)">Auto</button>
+    <button type="button" onclick="switchTab('home', this)">Home</button>
+    <button type="button" onclick="switchTab('life', this)">Life</button>
+    <button type="button" onclick="switchTab('quotes', this)">Quotes (3-Tier Display)</button>
   </div>
 
-  <!-- HOME TAB -->
-  <div id="tab-home" class="tab-panel active">
-    <div class="upload-box">
-      <input type="file" id="file-home" />
-      <button onclick="runMockExtract('home')">Upload &amp; Extract Home</button>
-      <div id="filelist-home" class="file-list">No file uploaded.</div>
+  <!-- ==================== AUTO TAB ==================== -->
+  <div id="tab-auto" class="tab-panel active">
+    <div class="upload-bar">
+      <div class="upload-row">
+        <input type="file" id="file-auto" accept=".pdf" />
+        <button type="button" class="btn-primary" onclick="uploadAndExtract('auto')">Upload Auto File</button>
+        <span id="status-auto" class="muted"></span>
+      </div>
+      <div id="filelist-auto" class="file-list"><span class="muted">No files uploaded yet.</span></div>
     </div>
 
-    <div class="field"><label>Carrier</label><input type="text" id="home-carrier" /></div>
-    <div class="field"><label>Policy / Quote #</label><input type="text" id="home-policyNumber" /></div>
-    <div class="field"><label>Property Type</label><input type="text" id="home-propertyType" /></div>
-    <div class="field"><label>Address</label><input type="text" id="home-address" /></div>
-    <div class="field"><label>Dwelling Limit</label><input type="text" id="home-dwellingLimit" /></div>
-    <div class="field"><label>Deductible</label><input type="text" id="home-deductible" /></div>
-    <div class="field"><label>Annual Premium</label><input type="text" id="home-annualPremium" /></div>
-    <div class="field">
-      <label><input type="checkbox" id="home-burglarAlarm" /> Burglar Alarm Discount</label>
-      <label><input type="checkbox" id="home-smartHome" /> Smart Home Discount</label>
+    <div class="section-box">
+      <h3>1. Policy &amp; Billing Info</h3>
+      <div class="grid-4">
+        <div class="field"><label>Carrier</label><input type="text" id="auto-pb-carrier" /></div>
+        <div class="field"><label>Policy / Quote #</label><input type="text" id="auto-pb-policyNumber" /></div>
+        <div class="field"><label>State</label><input type="text" id="auto-pb-state" /></div>
+        <div class="field"><label>Garaging Zip Code</label><input type="text" id="auto-pb-garagingZip" /></div>
+        <div class="field"><label>Policy Term</label><input type="text" id="auto-pb-policyTerm" /></div>
+        <div class="field"><label>Pay Plan</label><input type="text" id="auto-pb-payPlan" /></div>
+        <div class="field"><label>Total Premium</label><input type="text" id="auto-pb-totalPremium" /></div>
+        <div class="field"><label>Down Payment</label><input type="text" id="auto-pb-downPayment" /></div>
+        <div class="field"><label>Installments</label><input type="text" id="auto-pb-installments" /></div>
+        <div class="field"><label>Total Discounts</label><input type="text" id="auto-pb-totalDiscounts" /></div>
+      </div>
+    </div>
+
+    <div class="section-box">
+      <div class="card-header">
+        <h3 style="border:none;margin:0;padding:0;">2. Vehicles &amp; Per-Vehicle Coverages</h3>
+        <button type="button" class="btn-add" onclick="addAutoVehicle()">+ Add Vehicle</button>
+      </div>
+      <div id="auto-vehicles-list"></div>
+    </div>
+
+    <div class="section-box">
+      <div class="card-header">
+        <h3 style="border:none;margin:0;padding:0;">3. Drivers &amp; Violations</h3>
+        <button type="button" class="btn-add" onclick="addAutoDriver()">+ Add Driver</button>
+      </div>
+      <div id="auto-drivers-list"></div>
+    </div>
+
+    <div class="section-box">
+      <h3>4. Prior Insurance &amp; Discounts</h3>
+      <div class="grid-4">
+        <div class="field">
+          <label>Proof of Prior Insurance</label>
+          <select id="auto-prior-proofOfPrior">
+            <option value="">-- Select --</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+        <div class="field"><label>Expiration Date</label><input type="text" id="auto-prior-expirationDate" /></div>
+        <div class="field"><label>Previous Vehicle Limits</label><input type="text" id="auto-prior-previousLimits" /></div>
+        <div class="field">
+          <label>Prior Carrier</label>
+          <select id="auto-prior-priorCarrier" onchange="togglePriorCarrierOther()">
+            <option value="">-- Select --</option>
+            <option>State Farm</option><option>Progressive</option><option>GEICO</option>
+            <option>Allstate</option><option>USAA</option><option>Farmers</option>
+            <option>Liberty Mutual</option><option>Travelers</option><option>AAA</option>
+            <option>American Family</option><option value="Other">Other</option>
+          </select>
+          <input type="text" id="auto-prior-priorCarrierOther" placeholder="Enter prior carrier..." style="display:none;margin-top:4px;" />
+        </div>
+      </div>
+      <div class="checks-grid" style="margin-top:10px;">
+        <label><input type="checkbox" id="auto-disc-homeowner" /> Homeowner</label>
+        <label><input type="checkbox" id="auto-disc-matureSenior" /> Mature/Senior Driver</label>
+        <label><input type="checkbox" id="auto-disc-goodStudent" /> Good Student</label>
+        <label><input type="checkbox" id="auto-disc-antiLockBrakes" /> Anti-Lock Brakes</label>
+        <label><input type="checkbox" id="auto-disc-antiTheftDevice" /> Anti-Theft Device</label>
+        <label><input type="checkbox" id="auto-disc-airBag" /> Air Bag</label>
+        <label><input type="checkbox" id="auto-disc-antiTheftRecovery" /> Anti-Theft Recovery Device</label>
+      </div>
     </div>
   </div>
 
-  <!-- AUTO TAB -->
-  <div id="tab-auto" class="tab-panel">
-    <div class="upload-box">
-      <input type="file" id="file-auto" />
-      <button onclick="runMockExtract('auto')">Upload &amp; Extract Auto</button>
-      <div id="filelist-auto" class="file-list">No file uploaded.</div>
+  <!-- ==================== HOME TAB ==================== -->
+  <div id="tab-home" class="tab-panel">
+    <div class="upload-bar">
+      <div class="upload-row">
+        <input type="file" id="file-home" accept=".pdf" />
+        <button type="button" class="btn-primary" onclick="uploadAndExtract('home')">Upload Home File</button>
+        <span id="status-home" class="muted"></span>
+      </div>
+      <div id="filelist-home" class="file-list"><span class="muted">No files uploaded yet.</span></div>
     </div>
 
-    <div class="field"><label>Carrier</label><input type="text" id="auto-carrier" /></div>
-    <div class="field"><label>Policy / Quote #</label><input type="text" id="auto-policyNumber" /></div>
-    <div class="field"><label>Garaging Zip</label><input type="text" id="auto-garagingZip" /></div>
-    <div class="field"><label>Total Premium</label><input type="text" id="auto-totalPremium" /></div>
-    <div class="field"><label>Vehicle (Year / Make / Model)</label><input type="text" id="auto-vehicle" /></div>
-    <div class="field"><label>VIN #</label><input type="text" id="auto-vin" /></div>
-    <div class="field">
-      <label>Rideshare Use?</label>
-      <select id="auto-rideshare">
-        <option value="">-- Select --</option>
-        <option value="Yes">Yes</option>
-        <option value="No">No</option>
-      </select>
+    <div id="home-property-switcher" class="switcher-bar"></div>
+
+    <div class="section-box">
+      <h3>1. Policy &amp; Property Info</h3>
+      <div class="grid-4">
+        <div class="field"><label>Carrier</label><input type="text" id="home-carrier" /></div>
+        <div class="field"><label>Policy / Quote #</label><input type="text" id="home-policyNumber" /></div>
+        <div class="field"><label>Form</label><input type="text" id="home-form" /></div>
+        <div class="field"><label>Package Tier</label><input type="text" id="home-packageTier" /></div>
+        <div class="field"><label>Inception Date</label><input type="text" id="home-inceptionDate" /></div>
+        <div class="field"><label>Effective Date</label><input type="text" id="home-effectiveDate" /></div>
+        <div class="field"><label>Term Date</label><input type="text" id="home-termDate" /></div>
+        <div class="field"><label>Dwelling Use</label><input type="text" id="home-dwellingUse" /></div>
+        <div class="field">
+          <label>Property Type</label>
+          <select id="home-propertyType" onchange="toggleMobileHomeSection()">
+            <option value="Standard Home">Standard Home</option>
+            <option value="Mobile / Manufactured Home">Mobile / Manufactured Home</option>
+          </select>
+        </div>
+        <div class="field"><label>Address</label><input type="text" id="home-address" /></div>
+        <div class="field"><label>Rating State</label><input type="text" id="home-ratingState" /></div>
+        <div class="field"><label>County</label><input type="text" id="home-county" /></div>
+        <div class="field"><label>Territory</label><input type="text" id="home-territory" /></div>
+        <div class="field"><label>Fire Protection Class</label><input type="text" id="home-fireProtectionClass" /></div>
+        <div class="field"><label>Annual Premium</label><input type="text" id="home-annualPremium" /></div>
+        <div class="field"><label>Taxes / Fees</label><input type="text" id="home-taxesFees" /></div>
+        <div class="field"><label>Total Discounts</label><input type="text" id="home-totalDiscounts" /></div>
+      </div>
+
+      <div id="mobile-home-section" class="mobile-box" style="display:none;">
+        <strong>Mobile / Manufactured Home Details</strong>
+        <div class="grid-4" style="margin-top:8px;">
+          <div class="field"><label>Manufacturer</label><input type="text" id="home-mh-manufacturer" /></div>
+          <div class="field"><label>Model Name / Model #</label><input type="text" id="home-mh-modelNumber" /></div>
+          <div class="field"><label>Serial # / VIN</label><input type="text" id="home-mh-serialVin" /></div>
+          <div class="field"><label>HUD Tag #</label><input type="text" id="home-mh-hudTag" /></div>
+          <div class="field"><label>Width / Size</label><input type="text" id="home-mh-widthSize" /></div>
+          <div class="field"><label>Year Manufactured</label><input type="text" id="home-mh-yearManufactured" /></div>
+          <div class="field"><label>Tie-Down &amp; Skirting</label><input type="text" id="home-mh-tieDownSkirting" /></div>
+        </div>
+      </div>
     </div>
-    <div class="field"><label>Driver Name</label><input type="text" id="auto-driverName" /></div>
-    <div class="field"><label>Violation Type</label><input type="text" id="auto-violationType" /></div>
-    <div class="field">
-      <label>Fault Status</label>
-      <select id="auto-fault">
-        <option value="">-- Select --</option>
-        <option value="At Fault">At Fault</option>
-        <option value="Not At Fault">Not At Fault</option>
-      </select>
+
+    <div class="section-box">
+      <h3>2. Core Coverages</h3>
+      <table class="cov-table">
+        <thead><tr><th>Coverage</th><th>Limit</th><th>Deductible</th><th>Premium</th></tr></thead>
+        <tbody>
+          <tr><td>Dwelling</td><td><input id="home-cov-dwelling-limit"/></td><td><input id="home-cov-dwelling-deductible"/></td><td><input id="home-cov-dwelling-premium"/></td></tr>
+          <tr><td>Extended Replacement Cost</td><td><input id="home-cov-extendedReplacementCost-limit"/></td><td><input id="home-cov-extendedReplacementCost-deductible"/></td><td><input id="home-cov-extendedReplacementCost-premium"/></td></tr>
+          <tr><td>Other Structures</td><td><input id="home-cov-otherStructures-limit"/></td><td><input id="home-cov-otherStructures-deductible"/></td><td><input id="home-cov-otherStructures-premium"/></td></tr>
+          <tr><td>Personal Property</td><td><input id="home-cov-personalProperty-limit"/></td><td><input id="home-cov-personalProperty-deductible"/></td><td><input id="home-cov-personalProperty-premium"/></td></tr>
+          <tr><td>Replacement Cost PP</td><td><input id="home-cov-replacementCostPP-limit"/></td><td><input id="home-cov-replacementCostPP-deductible"/></td><td><input id="home-cov-replacementCostPP-premium"/></td></tr>
+          <tr><td>PP Comprehensive</td><td><input id="home-cov-ppComprehensive-limit"/></td><td><input id="home-cov-ppComprehensive-deductible"/></td><td><input id="home-cov-ppComprehensive-premium"/></td></tr>
+          <tr><td>Scheduled PP</td><td><input id="home-cov-scheduledPP-limit"/></td><td><input id="home-cov-scheduledPP-deductible"/></td><td><input id="home-cov-scheduledPP-premium"/></td></tr>
+          <tr><td>ALE / Loss of Rents</td><td><input id="home-cov-aleLossOfRents-limit"/></td><td><input id="home-cov-aleLossOfRents-deductible"/></td><td><input id="home-cov-aleLossOfRents-premium"/></td></tr>
+          <tr><td>Liability</td><td><input id="home-cov-liability-limit"/></td><td><input id="home-cov-liability-deductible"/></td><td><input id="home-cov-liability-premium"/></td></tr>
+          <tr><td>Medical Payments</td><td><input id="home-cov-medicalPayments-limit"/></td><td><input id="home-cov-medicalPayments-deductible"/></td><td><input id="home-cov-medicalPayments-premium"/></td></tr>
+          <tr><td>Personal Injury Liability</td><td><input id="home-cov-personalInjuryLiability-limit"/></td><td><input id="home-cov-personalInjuryLiability-deductible"/></td><td><input id="home-cov-personalInjuryLiability-premium"/></td></tr>
+        </tbody>
+      </table>
     </div>
-    <div class="field"><label>Prior Carrier</label><input type="text" id="auto-priorCarrier" /></div>
+
+    <div class="section-box">
+      <h3>3. Specialty &amp; Endorsement Slots</h3>
+      <div class="grid-4">
+        <div class="field"><label>Water Backup</label><input type="text" id="home-spec-waterBackup" /></div>
+        <div class="field"><label>Service Line</label><input type="text" id="home-spec-serviceLine" /></div>
+        <div class="field"><label>Equipment Breakdown</label><input type="text" id="home-spec-equipmentBreakdown" /></div>
+        <div class="field"><label>Roof Matching</label><input type="text" id="home-spec-roofMatching" /></div>
+        <div class="field"><label>Marring</label><input type="text" id="home-spec-marring" /></div>
+        <div class="field"><label>Earthquake Incl/Excl Masonry</label><input type="text" id="home-spec-earthquakeMasonry" /></div>
+        <div class="field"><label>Loss Assessment</label><input type="text" id="home-spec-lossAssessment" /></div>
+        <div class="field"><label>Business PP</label><input type="text" id="home-spec-businessPP" /></div>
+        <div class="field"><label>Permitted Incidental Business</label><input type="text" id="home-spec-permittedIncidentalBusiness" /></div>
+        <div class="field"><label>Watercraft</label><input type="text" id="home-spec-watercraft" /></div>
+        <div class="field"><label>Vehicles / Conveyances</label><input type="text" id="home-spec-vehiclesConveyances" /></div>
+        <div class="field"><label>Theft of Construction Material</label><input type="text" id="home-spec-theftConstructionMaterial" /></div>
+        <div class="field"><label>Home Sharing</label><input type="text" id="home-spec-homeSharing" /></div>
+        <div class="field"><label>Unrelated Named Insured</label><input type="text" id="home-spec-unrelatedNamedInsured" /></div>
+        <div class="field"><label>Additional Residences</label><input type="text" id="home-spec-additionalResidences" /></div>
+        <div class="field"><label>On-Premises Structures Rented</label><input type="text" id="home-spec-onPremisesStructuresRented" /></div>
+      </div>
+    </div>
+
+    <div class="section-box">
+      <h3>4. Exclusions</h3>
+      <div class="grid-3">
+        <div class="field"><label>Specific Structure</label><input type="text" id="home-excl-specificStructure" /></div>
+        <div class="field"><label>Trampoline Liability</label><input type="text" id="home-excl-trampolineLiability" /></div>
+        <div class="field"><label>Animal Liability</label><input type="text" id="home-excl-animalLiability" /></div>
+      </div>
+    </div>
+
+    <div class="section-box">
+      <h3>5. Discounts &amp; Surcharges</h3>
+      <div class="checks-grid">
+        <label><input type="checkbox" id="home-disc-burglarAlarm" /> Burglar Alarm</label>
+        <label><input type="checkbox" id="home-disc-centralFireAlarm" /> Central Fire Alarm</label>
+        <label><input type="checkbox" id="home-disc-smokeDetector" /> Smoke Detector</label>
+        <label><input type="checkbox" id="home-disc-deadbolt" /> Deadbolt</label>
+        <label><input type="checkbox" id="home-disc-smartHome" /> Smart Home</label>
+        <label><input type="checkbox" id="home-disc-earlyShopping" /> Early Shopping</label>
+        <label><input type="checkbox" id="home-disc-insuredFullPay" /> Insured Full Pay</label>
+        <label><input type="checkbox" id="home-disc-insuredAge" /> Insured Age</label>
+        <label><input type="checkbox" id="home-disc-claimsFree" /> Claims Free</label>
+        <label><input type="checkbox" id="home-disc-platinumPackage" /> Platinum Package</label>
+      </div>
+    </div>
   </div>
 
-  <!-- LIFE TAB -->
+  <!-- ==================== LIFE TAB ==================== -->
   <div id="tab-life" class="tab-panel">
-    <div class="upload-box">
-      <input type="file" id="file-life" />
-      <button onclick="runMockExtract('life')">Upload &amp; Extract Life</button>
-      <div id="filelist-life" class="file-list">No file uploaded.</div>
+    <div class="upload-bar">
+      <div class="upload-row">
+        <input type="file" id="file-life" accept=".pdf" />
+        <button type="button" class="btn-primary" onclick="uploadAndExtract('life')">Upload Life File</button>
+        <span id="status-life" class="muted"></span>
+      </div>
+      <div id="filelist-life" class="file-list"><span class="muted">No files uploaded yet.</span></div>
     </div>
 
-    <div class="field">
-      <label>Policy Type</label>
-      <select id="life-policyType">
-        <option value="">-- Select --</option>
-        <option value="Term">Term</option>
-        <option value="Universal Life / IUL">Universal Life / IUL</option>
-        <option value="Whole Life">Whole Life</option>
-      </select>
+    <div id="life-policy-switcher" class="switcher-bar"></div>
+
+    <div class="section-box">
+      <h3>Shared Core Life Slots</h3>
+      <div class="grid-4">
+        <div class="field">
+          <label>Policy Type</label>
+          <select id="life-core-policyType" onchange="toggleLifeTypeSections()">
+            <option value="Term">Term</option>
+            <option value="Universal Life / IUL">Universal Life / IUL</option>
+            <option value="Whole Life">Whole Life</option>
+          </select>
+        </div>
+        <div class="field"><label>Carrier</label><input type="text" id="life-core-carrier" /></div>
+        <div class="field"><label>Policy Number</label><input type="text" id="life-core-policyNumber" /></div>
+        <div class="field"><label>Issue Age</label><input type="text" id="life-core-issueAge" /></div>
+        <div class="field"><label>Rate Class</label><input type="text" id="life-core-rateClass" /></div>
+        <div class="field"><label>Death Benefit</label><input type="text" id="life-core-deathBenefit" /></div>
+        <div class="field"><label>Premium Outlay</label><input type="text" id="life-core-premiumOutlay" /></div>
+        <div class="field"><label>Due Date</label><input type="text" id="life-core-dueDate" /></div>
+        <div class="field"><label>Beneficiaries</label><input type="text" id="life-core-beneficiaries" /></div>
+        <div class="field"><label>Living Benefit Riders</label><input type="text" id="life-core-livingBenefitRiders" /></div>
+      </div>
     </div>
-    <div class="field"><label>Carrier</label><input type="text" id="life-carrier" /></div>
-    <div class="field"><label>Policy #</label><input type="text" id="life-policyNumber" /></div>
-    <div class="field"><label>Death Benefit</label><input type="text" id="life-deathBenefit" /></div>
-    <div class="field"><label>Premium Outlay</label><input type="text" id="life-premiumOutlay" /></div>
-    <div class="field"><label>Term Length</label><input type="text" id="life-termLength" /></div>
-    <div class="field"><label>Cash Value</label><input type="text" id="life-cashValue" /></div>
+
+    <div id="life-section-term" class="section-box">
+      <h3>Term Life Slots</h3>
+      <div class="grid-3">
+        <div class="field"><label>Term Length</label><input type="text" id="life-term-termLength" /></div>
+        <div class="field"><label>Guaranteed Level Premium</label><input type="text" id="life-term-guaranteedLevelPremium" /></div>
+        <div class="field"><label>Post-Term Renewal Rate</label><input type="text" id="life-term-postTermRenewalRate" /></div>
+        <div class="field"><label>Convertible? (Yes / No)</label><input type="text" id="life-term-convertible" /></div>
+        <div class="field"><label>Conversion Deadline</label><input type="text" id="life-term-conversionDeadline" /></div>
+      </div>
+    </div>
+
+    <div id="life-section-universal" class="section-box" style="display:none;">
+      <h3>Universal Life / IUL Slots</h3>
+      <div class="grid-3">
+        <div class="field"><label>Current Policy Value (Cash Value)</label><input type="text" id="life-iul-currentPolicyValue" /></div>
+        <div class="field"><label>Cash Surrender Value</label><input type="text" id="life-iul-cashSurrenderValue" /></div>
+        <div class="field"><label>Available Borrow / Loan Amount</label><input type="text" id="life-iul-availableLoanAmount" /></div>
+        <div class="field"><label>Interest / Illustrated IRR %</label><input type="text" id="life-iul-interestIrr" /></div>
+        <div class="field"><label>Floor / Cap</label><input type="text" id="life-iul-floorCap" /></div>
+        <div class="field"><label>Net Premium Outlay</label><input type="text" id="life-iul-netPremiumOutlay" /></div>
+      </div>
+    </div>
+
+    <div id="life-section-whole" class="section-box" style="display:none;">
+      <h3>Whole Life Slots</h3>
+      <div class="grid-3">
+        <div class="field"><label>Cash Value</label><input type="text" id="life-whole-cashValue" /></div>
+        <div class="field"><label>Cash Surrender Value</label><input type="text" id="life-whole-cashSurrenderValue" /></div>
+        <div class="field"><label>Available Borrow / Loan Amount</label><input type="text" id="life-whole-availableLoanAmount" /></div>
+        <div class="field"><label>Current Annual Dividend</label><input type="text" id="life-whole-currentAnnualDividend" /></div>
+        <div class="field"><label>Dividend Option</label><input type="text" id="life-whole-dividendOption" /></div>
+        <div class="field"><label>Cumulative Premium Outlay</label><input type="text" id="life-whole-cumulativePremiumOutlay" /></div>
+        <div class="field"><label>Paid-Up Status</label><input type="text" id="life-whole-paidUpStatus" /></div>
+      </div>
+    </div>
   </div>
 
-  <script src="script.js"></script>
+  <!-- ==================== QUOTES TAB ==================== -->
+  <div id="tab-quotes" class="tab-panel">
+    <div class="section-box">
+      <h3>Quotes (3-Tier Display)</h3>
+      <div class="grid-3">
+        <div class="card-block">
+          <strong>Tier 1 — Good</strong>
+          <div class="field"><label>Carrier / Plan</label><input type="text" id="quote-t1-plan" /></div>
+          <div class="field"><label>Monthly / Annual Price</label><input type="text" id="quote-t1-price" /></div>
+          <div class="field"><label>Highlights</label><textarea id="quote-t1-notes" rows="3"></textarea></div>
+        </div>
+        <div class="card-block">
+          <strong>Tier 2 — Better</strong>
+          <div class="field"><label>Carrier / Plan</label><input type="text" id="quote-t2-plan" /></div>
+          <div class="field"><label>Monthly / Annual Price</label><input type="text" id="quote-t2-price" /></div>
+          <div class="field"><label>Highlights</label><textarea id="quote-t2-notes" rows="3"></textarea></div>
+        </div>
+        <div class="card-block">
+          <strong>Tier 3 — Best</strong>
+          <div class="field"><label>Carrier / Plan</label><input type="text" id="quote-t3-plan" /></div>
+          <div class="field"><label>Monthly / Annual Price</label><input type="text" id="quote-t3-price" /></div>
+          <div class="field"><label>Highlights</label><textarea id="quote-t3-notes" rows="3"></textarea></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script src="script.js"></script>
 </body>
 </html>
