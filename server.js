@@ -124,9 +124,9 @@ const tabSchemas = {
       "cashValue": "", "cashSurrenderValue": "", "availableLoanAmount": "",
       "currentAnnualDividend": "", "dividendOption": "", "cumulativePremiumOutlay": "", "paidUpStatus": ""
     }
-  }`
-};
-billing: `Return ONLY a valid JSON object with this exact structure (use "" for missing text):
+  }`,
+
+  billing: `Return ONLY a valid JSON object with this exact structure (use "" for missing text):
   {
     "account": {
       "carrier": "", "policyNumber": "", "policyType": "", "status": "",
@@ -146,6 +146,7 @@ billing: `Return ONLY a valid JSON object with this exact structure (use "" for 
       "pendingPayments": "", "scheduledFutureActivity": "", "processDate": ""
     }
   }`
+};
 // ==========================================
 // PDF EXTRACTION ROUTE -> USES GEMINI
 // ==========================================
