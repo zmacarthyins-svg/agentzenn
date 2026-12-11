@@ -1,17 +1,20 @@
 const express = require("express");
 const multer = require("multer");
 const path = require("path");
-const pdfParse = require("pdf-parse");
 const OpenAI = require("openai");
 
 const app = express();
 const upload = multer({ storage: multer.memoryStorage() });
 
-// Point to Groq using your existing Render OPENAI_API_KEY
+// 1. GROQ CLIENT (For chat & everything else)
 const groq = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
   baseURL: "https://api.groq.com/openai/v1"
 });
+
+// 2. GEMINI CONFIG (Strictly for reading scanned/digital PDFs)
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
 app.use(express.static(path.join(__dirname, "public")));
 app.use(express.json());
@@ -124,46 +127,87 @@ const tabSchemas = {
   }`
 };
 
+// ==========================================
+// PDF EXTRACTION ROUTE -> USES GEMINI
+// ==========================================
 app.post("/api/extract/:tab", upload.single("file"), async (req, res) => {
   try {
     const tab = req.params.tab;
     if (!tabSchemas[tab]) return res.status(400).json({ error: "Invalid tab." });
     if (!req.file) return res.status(400).json({ error: "No file uploaded." });
-
-    // Extract text from the uploaded PDF
-    const pdfData = await pdfParse(req.file.buffer);
-    const pdfText = (pdfData.text || "").trim();
-
-    if (!pdfText) {
-      return res.status(400).json({ error: "Could not read text from this PDF (it may be a scanned image)." });
+    if (!GEMINI_API_KEY) {
+      return res.status(500).json({ error: "GEMINI_API_KEY is missing in Render." });
     }
 
-    // Send PDF text to Groq for structured JSON extraction
-    const completion = await groq.chat.completions.create({
-      model: process.env.OPENAI_MODEL || "openai/gpt-oss-120b",
-      response_format: { type: "json_object" },
-      temperature: 0,
-      messages: [
-        {
-          role: "system",
-          content: `You are an expert insurance declaration page extractor. Read the ${tab.toUpperCase()} insurance document text and populate every matching slot. ${tabSchemas[tab]}`
-        },
-        {
-          role: "user",
-          content: pdfText
+    const pdfBase64 = req.file.buffer.toString("base64");
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [
+          {
+            role: "user",
+            parts: [
+              {
+                text: `You are an expert insurance declaration page extractor. Visually read this ${tab.toUpperCase()} insurance PDF (even if scanned) and populate every matching slot accurately. ${tabSchemas[tab]}`
+              },
+              {
+                inline_data: {
+                  mime_type: "application/pdf",
+                  data: pdfBase64
+                }
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          temperature: 0,
+          responseMimeType: "application/json"
         }
-      ]
+      })
     });
 
-    const extracted = JSON.parse(completion.choices[0].message.content);
+    const geminiResult = await response.json();
+    if (!response.ok) {
+      throw new Error(geminiResult.error?.message || "Gemini PDF extraction failed.");
+    }
+
+    const rawText = geminiResult.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+    const extracted = JSON.parse(rawText);
     res.json({ success: true, data: extracted });
   } catch (err) {
-    console.error("Extraction error:", err);
+    console.error("PDF Extraction error:", err);
     res.status(500).json({ error: err.message || "Extraction failed." });
+  }
+});
+
+// ==========================================
+// CHAT / GENERAL AI ROUTE -> KEEPS GROQ
+// ==========================================
+app.post("/api/chat", async (req, res) => {
+  try {
+    const { messages, message } = req.body;
+    const chatMessages = messages || [{ role: "user", content: message || "" }];
+
+    const completion = await groq.chat.completions.create({
+      model: process.env.OPENAI_MODEL || "openai/gpt-oss-120b",
+      temperature: 0.7,
+      messages: chatMessages
+    });
+
+    res.json({
+      success: true,
+      reply: completion.choices[0]?.message?.content || ""
+    });
+  } catch (err) {
+    console.error("Groq chat error:", err);
+    res.status(500).json({ error: err.message || "Chat failed." });
   }
 });
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`AgentZenn (Groq) running on port ${PORT}`);
+  console.log(`AgentZenn running on port ${PORT} (PDF: Gemini | Chat: Groq)`);
 });
