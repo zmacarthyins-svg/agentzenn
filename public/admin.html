@@ -68,12 +68,18 @@
   <div class="top-bar">
     <h1>AgentZenn Admin</h1>
     <div class="client-controls">
-      <select id="client-switcher">
+      <select id="client-switcher" onchange="switchClient(this.value)">
         <option value="client-1">Client: Sample Client</option>
       </select>
-      <button type="button" class="btn-primary" onclick="openCustomerDashboard()">Dashboard</button>
+      <button type="button" class="btn-add" onclick="addNewClient()">+ Add Client</button>
+      <button type="button" class="btn-primary" onclick="saveClientFile()">Save Client File</button>
+      <button type="button" id="btn-send-temp-email" class="btn-primary" style="background:#059669;" onclick="sendTempLoginEmail()" disabled>
+        Send Temp Email
+      </button>
+      <button type="button" class="btn-primary" style="background:#0ea5e9;" onclick="openCustomerDashboard()">Dashboard</button>
     </div>
   </div>
+  <div id="admin-action-status" class="muted" style="margin-bottom:10px;font-size:13px;"></div>
 
   <!-- CLIENT BASIC INFO & BILLING -->
   <div class="section-box">

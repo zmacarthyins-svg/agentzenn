@@ -2,6 +2,10 @@
 // 1. APP STATE
 // ==========================================
 const state = {
+  clients: [
+    { id: "client-1", name: "Sample Client", email: "", phone: "", billingStatus: "", saved: false, data: {} }
+  ],
+  activeClientId: "client-1",
   homeProperties: [createEmptyHome("Primary")],
   activeHomeIndex: 0,
   homeFiles: [],
@@ -57,6 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderAutoVehicles();
   renderAutoDrivers();
   renderLifeSwitcher();
+  renderClientSwitcher();
   renderBillingSwitcher();
   toggleMobileHomeSection();
   toggleLifeTypeSections();
@@ -75,8 +80,161 @@ function switchTab(tabName, btn) {
 
 function openCustomerDashboard() {
   const clientSelect = document.getElementById("client-switcher");
-  const clientId = clientSelect ? clientSelect.value : "default";
-  window.open(`index.html?client=${encodeURIComponent(clientId)}`, "_blank");
+  const clientId = clientSelect ? clientSelect.value : "client-1";
+  window.open(`dashboard.html?client=${encodeURIComponent(clientId)}`, "_blank");
+}
+
+function getActiveClient() {
+  return state.clients.find(c => c.id === state.activeClientId) || state.clients[0];
+}
+
+function renderClientSwitcher() {
+  const sel = document.getElementById("client-switcher");
+  if (!sel) return;
+  sel.innerHTML = state.clients
+    .map(c => `<option value="${c.id}" ${c.id === state.activeClientId ? "selected" : ""}>${c.name}${c.email ? ` (${c.email})` : ""}</option>`)
+    .join("");
+
+  const active = getActiveClient();
+  setVal("client-name", active.name);
+  setVal("client-email", active.email);
+  setVal("client-phone", active.phone);
+  setVal("client-billingStatus", active.billingStatus);
+  updateTempEmailButton(active.saved);
+}
+
+function updateTempEmailButton(isSaved) {
+  const btn = document.getElementById("btn-send-temp-email");
+  if (!btn) return;
+  btn.disabled = !isSaved;
+  btn.style.opacity = isSaved ? "1" : "0.5";
+  btn.title = isSaved ? "Send temporary login email to client" : "Save the client file first";
+}
+
+function addNewClient() {
+  const name = prompt("Client Full Name:");
+  if (!name || !name.trim()) return;
+
+  const email = prompt("Client Email Address:");
+  if (!email || !email.trim()) return;
+
+  const newClient = {
+    id: "client-" + Date.now(),
+    name: name.trim(),
+    email: email.trim(),
+    phone: "",
+    billingStatus: "",
+    saved: false,
+    data: {}
+  };
+
+  state.clients.push(newClient);
+  state.activeClientId = newClient.id;
+  renderClientSwitcher();
+  setAdminStatus(`Added ${newClient.name}. Upload/edit their files, then click "Save Client File".`);
+}
+
+function switchClient(clientId) {
+  state.activeClientId = clientId;
+  renderClientSwitcher();
+  setAdminStatus("");
+}
+
+function setAdminStatus(msg, isError = false) {
+  const el = document.getElementById("admin-action-status");
+  if (!el) return;
+  el.style.color = isError ? "#dc2626" : "#059669";
+  el.textContent = msg;
+}
+
+async function saveClientFile() {
+  const client = getActiveClient();
+  client.name = document.getElementById("client-name").value.trim();
+  client.email = document.getElementById("client-email").value.trim();
+  client.phone = document.getElementById("client-phone").value.trim();
+  client.billingStatus = document.getElementById("client-billingStatus").value.trim();
+
+  if (!client.name || !client.email) {
+    setAdminStatus("Client Name and Email are required before saving.", true);
+    return;
+  }
+
+  // Snapshot current admin data for this client
+  client.data = {
+    homeProperties: state.homeProperties,
+    autoVehicles: state.autoVehicles,
+    autoDrivers: state.autoDrivers,
+    lifePolicies: state.lifePolicies,
+    billingPolicies: state.billingPolicies
+  };
+
+  setAdminStatus(`Saving ${client.name}'s file...`);
+
+  try {
+    const token = localStorage.getItem("az_token") || "";
+    const res = await fetch("/api/admin/clients/save", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify(client)
+    });
+
+    const result = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(result.error || "Failed to save client file.");
+
+    client.saved = true;
+    renderClientSwitcher();
+    setAdminStatus(`Saved ${client.name}'s file. You can now click "Send Temp Email".`);
+  } catch (err) {
+    console.error(err);
+    setAdminStatus(`Save error: ${err.message}`, true);
+  }
+}
+
+async function sendTempLoginEmail() {
+  const client = getActiveClient();
+  if (!client.saved) {
+    setAdminStatus("Save the client file first before sending a temp email.", true);
+    return;
+  }
+  if (!client.email) {
+    setAdminStatus("Client email is missing.", true);
+    return;
+  }
+
+  const btn = document.getElementById("btn-send-temp-email");
+  btn.disabled = true;
+  btn.textContent = "Sending...";
+  setAdminStatus(`Sending temporary login email to ${client.email}...`);
+
+  try {
+    const token = localStorage.getItem("az_token") || "";
+    const res = await fetch("/api/auth/admin-send-temp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        clientId: client.id,
+        fullName: client.name,
+        email: client.email
+      })
+    });
+
+    const result = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(result.error || "Failed to send temp email.");
+
+    setAdminStatus(result.message || `Temp login email sent to ${client.email}.`);
+  } catch (err) {
+    console.error(err);
+    setAdminStatus(`Email error: ${err.message}`, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Send Temp Email";
+  }
 }
 
 // ==========================================
