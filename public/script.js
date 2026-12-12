@@ -165,7 +165,8 @@ async function saveClientFile() {
     autoVehicles: state.autoVehicles,
     autoDrivers: state.autoDrivers,
     lifePolicies: state.lifePolicies,
-    billingPolicies: state.billingPolicies
+    billingPolicies: state.billingPolicies,
+    quotes: collectQuotesFromDOM()
   };
 
   setAdminStatus(`Saving ${client.name}'s file...`);
@@ -744,6 +745,42 @@ function populateBillingTab(data) {
     "nextPaymentAmount", "nextPaymentDate", "pendingPayments",
     "scheduledFutureActivity", "processDate"
   ]);
+}
+// ==========================================
+// 7C. QUOTES TAB (AUTO / HOME / LIFE 3-TIER)
+// ==========================================
+function switchQuoteLine(line, btn) {
+  document.querySelectorAll(".quote-line-panel").forEach(p => p.style.display = "none");
+  const target = document.getElementById(`quote-line-${line}`);
+  if (target) target.style.display = "block";
+
+  const bar = btn?.parentElement;
+  if (bar) {
+    bar.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+}
+
+function collectQuotesFromDOM() {
+  const readTier = (line, tier, fields) => {
+    const obj = {
+      recommended: document.getElementById(`quote-${line}-${tier}-recommended`)?.checked || false
+    };
+    fields.forEach(f => {
+      obj[f] = document.getElementById(`quote-${line}-${tier}-${f}`)?.value || "";
+    });
+    return obj;
+  };
+
+  const autoFields = ["plan", "monthly", "downPayment", "termTotal", "biPd", "umUim", "compColl", "rental", "roadside", "medPip", "notes"];
+  const homeFields = ["plan", "annualPrice", "dwelling", "deductible", "waterBackup", "notIncluded"];
+  const lifeFields = ["plan", "monthly", "deathBenefit", "typeTerm", "livingBenefits", "notes"];
+
+  return {
+    auto: ["t1", "t2", "t3"].map(t => readTier("auto", t, autoFields)),
+    home: ["t1", "t2", "t3"].map(t => readTier("home", t, homeFields)),
+    life: ["t1", "t2", "t3"].map(t => readTier("life", t, lifeFields))
+  };
 }
 // ==========================================
 // 8. SMART KEY MATCHER & DOM HELPERS

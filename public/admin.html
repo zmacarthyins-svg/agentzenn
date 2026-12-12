@@ -444,28 +444,166 @@
     </div>
   </div>
   
-  <!-- ==================== QUOTES TAB ==================== -->
+  <!-- =================<!-- ==================== QUOTES TAB ==================== -->
   <div id="tab-quotes" class="tab-panel">
-    <div class="section-box">
-      <h3>Quotes (3-Tier Display)</h3>
-      <div class="grid-3">
-        <div class="card-block">
-          <strong>Tier 1 — Good</strong>
-          <div class="field"><label>Carrier / Plan</label><input type="text" id="quote-t1-plan" /></div>
-          <div class="field"><label>Monthly / Annual Price</label><input type="text" id="quote-t1-price" /></div>
-          <div class="field"><label>Highlights</label><textarea id="quote-t1-notes" rows="3"></textarea></div>
+    <div class="switcher-bar">
+      <button type="button" class="sub-tab active" onclick="switchQuoteLine('auto', this)">Auto Quotes</button>
+      <button type="button" class="sub-tab" onclick="switchQuoteLine('home', this)">Home Quotes</button>
+      <button type="button" class="sub-tab" onclick="switchQuoteLine('life', this)">Life Quotes</button>
+    </div>
+
+    <!-- AUTO QUOTES (3-TIER) -->
+    <div id="quote-line-auto" class="quote-line-panel">
+      <div class="section-box">
+        <h3>Auto Quotes (Good / Better / Best)</h3>
+        <div class="grid-3">
+          <div class="card-block">
+            <div class="card-header">
+              <strong>Tier 1 — Good</strong>
+              <label style="font-size:12px;"><input type="checkbox" id="quote-auto-t1-recommended" /> Recommended</label>
+            </div>
+            <div class="field"><label>Carrier / Plan</label><input type="text" id="quote-auto-t1-plan" /></div>
+            <div class="field"><label>Monthly Payment</label><input type="text" id="quote-auto-t1-monthly" /></div>
+            <div class="field"><label>Down Payment</label><input type="text" id="quote-auto-t1-downPayment" /></div>
+            <div class="field"><label>Term Total (6mo / 12mo)</label><input type="text" id="quote-auto-t1-termTotal" /></div>
+            <div class="field"><label>BI/PD Limits</label><input type="text" id="quote-auto-t1-biPd" /></div>
+            <div class="field"><label>UM/UIM Limits</label><input type="text" id="quote-auto-t1-umUim" /></div>
+            <div class="field"><label>Comp &amp; Coll Deductibles</label><input type="text" id="quote-auto-t1-compColl" /></div>
+            <div class="field"><label>Rental Reimbursement</label><input type="text" id="quote-auto-t1-rental" placeholder="Included / Not Included" /></div>
+            <div class="field"><label>Roadside / Towing</label><input type="text" id="quote-auto-t1-roadside" placeholder="Included / Not Included" /></div>
+            <div class="field"><label>MedPay / PIP</label><input type="text" id="quote-auto-t1-medPip" placeholder="Included / Not Included" /></div>
+            <div class="field"><label>Notes</label><textarea id="quote-auto-t1-notes" rows="2"></textarea></div>
+          </div>
+
+          <div class="card-block">
+            <div class="card-header">
+              <strong>Tier 2 — Better</strong>
+              <label style="font-size:12px;"><input type="checkbox" id="quote-auto-t2-recommended" /> Recommended</label>
+            </div>
+            <div class="field"><label>Carrier / Plan</label><input type="text" id="quote-auto-t2-plan" /></div>
+            <div class="field"><label>Monthly Payment</label><input type="text" id="quote-auto-t2-monthly" /></div>
+            <div class="field"><label>Down Payment</label><input type="text" id="quote-auto-t2-downPayment" /></div>
+            <div class="field"><label>Term Total (6mo / 12mo)</label><input type="text" id="quote-auto-t2-termTotal" /></div>
+            <div class="field"><label>BI/PD Limits</label><input type="text" id="quote-auto-t2-biPd" /></div>
+            <div class="field"><label>UM/UIM Limits</label><input type="text" id="quote-auto-t2-umUim" /></div>
+            <div class="field"><label>Comp &amp; Coll Deductibles</label><input type="text" id="quote-auto-t2-compColl" /></div>
+            <div class="field"><label>Rental Reimbursement</label><input type="text" id="quote-auto-t2-rental" placeholder="Included / Not Included" /></div>
+            <div class="field"><label>Roadside / Towing</label><input type="text" id="quote-auto-t2-roadside" placeholder="Included / Not Included" /></div>
+            <div class="field"><label>MedPay / PIP</label><input type="text" id="quote-auto-t2-medPip" placeholder="Included / Not Included" /></div>
+            <div class="field"><label>Notes</label><textarea id="quote-auto-t2-notes" rows="2"></textarea></div>
+          </div>
+
+          <div class="card-block">
+            <div class="card-header">
+              <strong>Tier 3 — Best</strong>
+              <label style="font-size:12px;"><input type="checkbox" id="quote-auto-t3-recommended" /> Recommended</label>
+            </div>
+            <div class="field"><label>Carrier / Plan</label><input type="text" id="quote-auto-t3-plan" /></div>
+            <div class="field"><label>Monthly Payment</label><input type="text" id="quote-auto-t3-monthly" /></div>
+            <div class="field"><label>Down Payment</label><input type="text" id="quote-auto-t3-downPayment" /></div>
+            <div class="field"><label>Term Total (6mo / 12mo)</label><input type="text" id="quote-auto-t3-termTotal" /></div>
+            <div class="field"><label>BI/PD Limits</label><input type="text" id="quote-auto-t3-biPd" /></div>
+            <div class="field"><label>UM/UIM Limits</label><input type="text" id="quote-auto-t3-umUim" /></div>
+            <div class="field"><label>Comp &amp; Coll Deductibles</label><input type="text" id="quote-auto-t3-compColl" /></div>
+            <div class="field"><label>Rental Reimbursement</label><input type="text" id="quote-auto-t3-rental" placeholder="Included / Not Included" /></div>
+            <div class="field"><label>Roadside / Towing</label><input type="text" id="quote-auto-t3-roadside" placeholder="Included / Not Included" /></div>
+            <div class="field"><label>MedPay / PIP</label><input type="text" id="quote-auto-t3-medPip" placeholder="Included / Not Included" /></div>
+            <div class="field"><label>Notes</label><textarea id="quote-auto-t3-notes" rows="2"></textarea></div>
+          </div>
         </div>
-        <div class="card-block">
-          <strong>Tier 2 — Better</strong>
-          <div class="field"><label>Carrier / Plan</label><input type="text" id="quote-t2-plan" /></div>
-          <div class="field"><label>Monthly / Annual Price</label><input type="text" id="quote-t2-price" /></div>
-          <div class="field"><label>Highlights</label><textarea id="quote-t2-notes" rows="3"></textarea></div>
+      </div>
+    </div>
+
+    <!-- HOME QUOTES (3-TIER) -->
+    <div id="quote-line-home" class="quote-line-panel" style="display:none;">
+      <div class="section-box">
+        <h3>Home Quotes (Good / Better / Best)</h3>
+        <div class="grid-3">
+          <div class="card-block">
+            <div class="card-header">
+              <strong>Tier 1 — Good</strong>
+              <label style="font-size:12px;"><input type="checkbox" id="quote-home-t1-recommended" /> Recommended</label>
+            </div>
+            <div class="field"><label>Carrier / Plan</label><input type="text" id="quote-home-t1-plan" /></div>
+            <div class="field"><label>Full Annual Price</label><input type="text" id="quote-home-t1-annualPrice" /></div>
+            <div class="field"><label>Dwelling Limit</label><input type="text" id="quote-home-t1-dwelling" /></div>
+            <div class="field"><label>Deductible</label><input type="text" id="quote-home-t1-deductible" /></div>
+            <div class="field"><label>Water Backup</label><input type="text" id="quote-home-t1-waterBackup" placeholder="Included ($5k) / Not Included" /></div>
+            <div class="field"><label style="color:#b91c1c;">What's NOT Included</label><textarea id="quote-home-t1-notIncluded" rows="3" style="border-color:#fca5a5;" placeholder="e.g., Flood, Service Line, Roof ACV..."></textarea></div>
+          </div>
+
+          <div class="card-block">
+            <div class="card-header">
+              <strong>Tier 2 — Better</strong>
+              <label style="font-size:12px;"><input type="checkbox" id="quote-home-t2-recommended" /> Recommended</label>
+            </div>
+            <div class="field"><label>Carrier / Plan</label><input type="text" id="quote-home-t2-plan" /></div>
+            <div class="field"><label>Full Annual Price</label><input type="text" id="quote-home-t2-annualPrice" /></div>
+            <div class="field"><label>Dwelling Limit</label><input type="text" id="quote-home-t2-dwelling" /></div>
+            <div class="field"><label>Deductible</label><input type="text" id="quote-home-t2-deductible" /></div>
+            <div class="field"><label>Water Backup</label><input type="text" id="quote-home-t2-waterBackup" placeholder="Included ($10k) / Not Included" /></div>
+            <div class="field"><label style="color:#b91c1c;">What's NOT Included</label><textarea id="quote-home-t2-notIncluded" rows="3" style="border-color:#fca5a5;" placeholder="e.g., Flood, Service Line..."></textarea></div>
+          </div>
+
+          <div class="card-block">
+            <div class="card-header">
+              <strong>Tier 3 — Best</strong>
+              <label style="font-size:12px;"><input type="checkbox" id="quote-home-t3-recommended" /> Recommended</label>
+            </div>
+            <div class="field"><label>Carrier / Plan</label><input type="text" id="quote-home-t3-plan" /></div>
+            <div class="field"><label>Full Annual Price</label><input type="text" id="quote-home-t3-annualPrice" /></div>
+            <div class="field"><label>Dwelling Limit</label><input type="text" id="quote-home-t3-dwelling" /></div>
+            <div class="field"><label>Deductible</label><input type="text" id="quote-home-t3-deductible" /></div>
+            <div class="field"><label>Water Backup</label><input type="text" id="quote-home-t3-waterBackup" placeholder="Included ($25k) / Not Included" /></div>
+            <div class="field"><label style="color:#b91c1c;">What's NOT Included</label><textarea id="quote-home-t3-notIncluded" rows="3" style="border-color:#fca5a5;" placeholder="e.g., Flood..."></textarea></div>
+          </div>
         </div>
-        <div class="card-block">
-          <strong>Tier 3 — Best</strong>
-          <div class="field"><label>Carrier / Plan</label><input type="text" id="quote-t3-plan" /></div>
-          <div class="field"><label>Monthly / Annual Price</label><input type="text" id="quote-t3-price" /></div>
-          <div class="field"><label>Highlights</label><textarea id="quote-t3-notes" rows="3"></textarea></div>
+      </div>
+    </div>
+
+    <!-- LIFE QUOTES (3-TIER) -->
+    <div id="quote-line-life" class="quote-line-panel" style="display:none;">
+      <div class="section-box">
+        <h3>Life Quotes (Good / Better / Best)</h3>
+        <div class="grid-3">
+          <div class="card-block">
+            <div class="card-header">
+              <strong>Tier 1 — Good</strong>
+              <label style="font-size:12px;"><input type="checkbox" id="quote-life-t1-recommended" /> Recommended</label>
+            </div>
+            <div class="field"><label>Carrier / Plan</label><input type="text" id="quote-life-t1-plan" /></div>
+            <div class="field"><label>Monthly Payment</label><input type="text" id="quote-life-t1-monthly" /></div>
+            <div class="field"><label>Death Benefit</label><input type="text" id="quote-life-t1-deathBenefit" /></div>
+            <div class="field"><label>Policy Type / Term Length</label><input type="text" id="quote-life-t1-typeTerm" placeholder="e.g., 20-Yr Term, Whole Life, IUL" /></div>
+            <div class="field"><label>Living Benefits</label><input type="text" id="quote-life-t1-livingBenefits" placeholder="Included / Not Included" /></div>
+            <div class="field"><label>Notes</label><textarea id="quote-life-t1-notes" rows="2"></textarea></div>
+          </div>
+
+          <div class="card-block">
+            <div class="card-header">
+              <strong>Tier 2 — Better</strong>
+              <label style="font-size:12px;"><input type="checkbox" id="quote-life-t2-recommended" /> Recommended</label>
+            </div>
+            <div class="field"><label>Carrier / Plan</label><input type="text" id="quote-life-t2-plan" /></div>
+            <div class="field"><label>Monthly Payment</label><input type="text" id="quote-life-t2-monthly" /></div>
+            <div class="field"><label>Death Benefit</label><input type="text" id="quote-life-t2-deathBenefit" /></div>
+            <div class="field"><label>Policy Type / Term Length</label><input type="text" id="quote-life-t2-typeTerm" placeholder="e.g., 20-Yr Term, Whole Life, IUL" /></div>
+            <div class="field"><label>Living Benefits</label><input type="text" id="quote-life-t2-livingBenefits" placeholder="Included / Not Included" /></div>
+            <div class="field"><label>Notes</label><textarea id="quote-life-t2-notes" rows="2"></textarea></div>
+          </div>
+
+          <div class="card-block">
+            <div class="card-header">
+              <strong>Tier 3 — Best</strong>
+              <label style="font-size:12px;"><input type="checkbox" id="quote-life-t3-recommended" /> Recommended</label>
+            </div>
+            <div class="field"><label>Carrier / Plan</label><input type="text" id="quote-life-t3-plan" /></div>
+            <div class="field"><label>Monthly Payment</label><input type="text" id="quote-life-t3-monthly" /></div>
+            <div class="field"><label>Death Benefit</label><input type="text" id="quote-life-t3-deathBenefit" /></div>
+            <div class="field"><label>Policy Type / Term Length</label><input type="text" id="quote-life-t3-typeTerm" placeholder="e.g., 20-Yr Term, Whole Life, IUL" /></div>
+            <div class="field"><label>Living Benefits</label><input type="text" id="quote-life-t3-livingBenefits" placeholder="Included / Not Included" /></div>
+            <div class="field"><label>Notes</label><textarea id="quote-life-t3-notes" rows="2"></textarea></div>
+          </div>
         </div>
       </div>
     </div>
