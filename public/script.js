@@ -781,7 +781,9 @@ function collectQuotesFromDOM() {
     home: ["t1", "t2", "t3"].map(t => readTier("home", t, homeFields)),
     life: ["t1", "t2", "t3"].map(t => readTier("life", t, lifeFields))
   };
-  async function uploadQuoteAndExtract(line) {
+}
+
+async function uploadQuoteAndExtract(line) {
   const fileInput = document.getElementById(`file-quote-${line}`);
   const tierSelect = document.getElementById(`tier-quote-${line}`);
   const statusEl = document.getElementById(`status-quote-${line}`);
@@ -821,7 +823,6 @@ function collectQuotesFromDOM() {
     console.error(err);
     statusEl.innerHTML = `<span style="color:#dc2626;">Error: ${err.message}</span>`;
   }
-}
 }
 // ==========================================
 // 8. SMART KEY MATCHER & DOM HELPERS
