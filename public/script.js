@@ -781,6 +781,47 @@ function collectQuotesFromDOM() {
     home: ["t1", "t2", "t3"].map(t => readTier("home", t, homeFields)),
     life: ["t1", "t2", "t3"].map(t => readTier("life", t, lifeFields))
   };
+  async function uploadQuoteAndExtract(line) {
+  const fileInput = document.getElementById(`file-quote-${line}`);
+  const tierSelect = document.getElementById(`tier-quote-${line}`);
+  const statusEl = document.getElementById(`status-quote-${line}`);
+
+  if (!fileInput.files[0]) {
+    alert(`Choose a ${line.toUpperCase()} quote PDF or screenshot first.`);
+    return;
+  }
+
+  const file = fileInput.files[0];
+  const tier = tierSelect.value;
+  statusEl.textContent = `Extracting ${file.name} into ${tier.toUpperCase()}...`;
+
+  const formData = new FormData();
+  formData.append("file", file);
+
+  try {
+    const res = await fetch(`/api/extract/quote-${line}`, {
+      method: "POST",
+      body: formData
+    });
+
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || "Quote extraction failed.");
+
+    const data = result.data ?? result;
+    const fieldMap = {
+      auto: ["plan", "monthly", "downPayment", "termTotal", "biPd", "umUim", "compColl", "rental", "roadside", "medPip", "notes"],
+      home: ["plan", "annualPrice", "dwelling", "deductible", "waterBackup", "notIncluded"],
+      life: ["plan", "monthly", "deathBenefit", "typeTerm", "livingBenefits", "notes"]
+    };
+
+    setFields(`quote-${line}-${tier}-`, data, fieldMap[line]);
+    statusEl.textContent = `Loaded ${file.name} into ${tier.toUpperCase()}.`;
+    fileInput.value = "";
+  } catch (err) {
+    console.error(err);
+    statusEl.innerHTML = `<span style="color:#dc2626;">Error: ${err.message}</span>`;
+  }
+}
 }
 // ==========================================
 // 8. SMART KEY MATCHER & DOM HELPERS

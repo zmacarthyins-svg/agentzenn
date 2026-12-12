@@ -456,6 +456,18 @@
     <div id="quote-line-auto" class="quote-line-panel">
       <div class="section-box">
         <h3>Auto Quotes (Good / Better / Best)</h3>
+        <div class="upload-bar">
+          <div class="upload-row">
+            <select id="tier-quote-auto">
+              <option value="t1">Tier 1 — Good</option>
+              <option value="t2">Tier 2 — Better</option>
+              <option value="t3">Tier 3 — Best</option>
+            </select>
+            <input type="file" id="file-quote-auto" accept=".pdf,image/*" />
+            <button type="button" class="btn-primary" onclick="uploadQuoteAndExtract('auto')">Upload Auto Quote</button>
+            <span id="status-quote-auto" class="muted"></span>
+          </div>
+        </div>
         <div class="grid-3">
           <div class="card-block">
             <div class="card-header">
@@ -518,6 +530,18 @@
     <div id="quote-line-home" class="quote-line-panel" style="display:none;">
       <div class="section-box">
         <h3>Home Quotes (Good / Better / Best)</h3>
+        <div class="upload-bar">
+          <div class="upload-row">
+            <select id="tier-quote-home">
+              <option value="t1">Tier 1 — Good</option>
+              <option value="t2">Tier 2 — Better</option>
+              <option value="t3">Tier 3 — Best</option>
+            </select>
+            <input type="file" id="file-quote-home" accept=".pdf,image/*" />
+            <button type="button" class="btn-primary" onclick="uploadQuoteAndExtract('home')">Upload Home Quote</button>
+            <span id="status-quote-home" class="muted"></span>
+          </div>
+        </div>
         <div class="grid-3">
           <div class="card-block">
             <div class="card-header">
@@ -565,6 +589,18 @@
     <div id="quote-line-life" class="quote-line-panel" style="display:none;">
       <div class="section-box">
         <h3>Life Quotes (Good / Better / Best)</h3>
+        <div class="upload-bar">
+          <div class="upload-row">
+            <select id="tier-quote-life">
+              <option value="t1">Tier 1 — Good</option>
+              <option value="t2">Tier 2 — Better</option>
+              <option value="t3">Tier 3 — Best</option>
+            </select>
+            <input type="file" id="file-quote-life" accept=".pdf,image/*" />
+            <button type="button" class="btn-primary" onclick="uploadQuoteAndExtract('life')">Upload Life Quote</button>
+            <span id="status-quote-life" class="muted"></span>
+          </div>
+        </div>
         <div class="grid-3">
           <div class="card-block">
             <div class="card-header">

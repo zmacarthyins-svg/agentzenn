@@ -145,6 +145,24 @@ const tabSchemas = {
       "nextPaymentAmount": "", "nextPaymentDate": "",
       "pendingPayments": "", "scheduledFutureActivity": "", "processDate": ""
     }
+  }`,
+  "quote-auto": `Return ONLY a valid JSON object with this exact structure (use "" for missing text):
+  {
+    "plan": "", "monthly": "", "downPayment": "", "termTotal": "",
+    "biPd": "", "umUim": "", "compColl": "",
+    "rental": "", "roadside": "", "medPip": "", "notes": ""
+  }`,
+
+  "quote-home": `Return ONLY a valid JSON object with this exact structure (use "" for missing text; for notIncluded, list key exclusions or missing coverages like Flood, Service Line, Roof ACV, or excluded perils):
+  {
+    "plan": "", "annualPrice": "", "dwelling": "", "deductible": "",
+    "waterBackup": "", "notIncluded": ""
+  }`,
+
+  "quote-life": `Return ONLY a valid JSON object with this exact structure (use "" for missing text):
+  {
+    "plan": "", "monthly": "", "deathBenefit": "",
+    "typeTerm": "", "livingBenefits": "", "notes": ""
   }`
 };
 // ==========================================
@@ -175,7 +193,7 @@ app.post("/api/extract/:tab", upload.single("file"), async (req, res) => {
               },
               {
                 inline_data: {
-                  mime_type: "application/pdf",
+                  mime_type: req.file.mimetype || "application/pdf",
                   data: pdfBase64
                 }
               }
